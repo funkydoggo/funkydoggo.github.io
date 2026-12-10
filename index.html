@@ -1,75 +1,125 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Funky Doggo</title>
-<link href="https://googleapis.com" rel="stylesheet">
-<style>
-:root{--bg:#0b0d13;--cd:#141824;--tl:#1c2131;--ln:#2b3246;--pk:#ff2a85;--cy:#00e5ff;--gd:#ffd000;--gr:#00e676;--tx:#f4f6fa;--mt:#8e97ad}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;padding:16px;background:radial-gradient(circle at top,#171d30 0%,var(--bg) 60%);color:var(--tx);font-family:'Space Grotesk',sans-serif;font-size:16px;min-height:100vh}
-.w{max-width:460px;margin:0 auto;padding-bottom:30px}
-.top{display:flex;justify-content:space-between;align-items:center;background:var(--cd);border:1.5px solid var(--ln);padding:10px 14px;border-radius:14px;margin-bottom:16px}
-.ub{background:var(--tl);border:1px solid var(--ln);color:var(--tx);font:700 14px inherit;padding:6px 11px;border-radius:10px;cursor:pointer}
-.ps{background:var(--tl);border:1px solid var(--ln);font-weight:700;padding:6px 10px;border-radius:10px;font-size:14px;margin-left:6px}
-.bx{background:var(--cd);border:1.5px solid var(--ln);border-radius:20px;padding:20px;margin-bottom:14px}
-.hb{text-align:center;border-color:rgba(0,229,255,.45);box-shadow:0 0 26px rgba(0,229,255,.12)}
-.dp{display:inline-block;background:rgba(0,229,255,.12);color:var(--cy);border:1px solid rgba(0,229,255,.4);font:700 12px inherit;padding:4px 12px;border-radius:999px;margin-bottom:10px}
-h1{font-size:36px;line-height:1.05;margin:4px 0 6px}
-.dg{width:92px;height:92px;margin:0 auto 14px;background:var(--tl);border:2px solid var(--cy);box-shadow:0 0 18px rgba(0,229,255,.3);border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:50px;position:relative;cursor:pointer}
-.ht{position:absolute;top:-13px;font-size:26px}
-.ed{position:absolute;bottom:-9px;background:var(--cd);border:1px solid var(--cy);color:var(--cy);font:700 10px inherit;padding:2px 8px;border-radius:999px}
-.bt{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--ln);background:var(--cd);color:var(--tx);font:700 15px inherit;cursor:pointer;margin-bottom:10px}
-.bt:active{transform:translateY(2px)}
-.bp{background:rgba(255,42,133,.18);border:2px solid var(--pk);box-shadow:0 0 18px rgba(255,42,133,.5),inset 0 0 12px rgba(255,42,133,.25);color:#fff;text-shadow:0 0 10px rgba(255,42,133,.8);font-size:18px;padding:16px}
-.bs{width:auto;padding:7px 12px;font-size:13px;margin:0;border-radius:10px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.g2 .bt{margin:0}
-.hd{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:10px}
-.bg{width:100%;height:8px;background:var(--tl);border-radius:6px;overflow:hidden;margin-bottom:16px}
-.bf{height:100%;background:var(--cy);transition:width .25s linear}
-.ct{display:inline-block;background:var(--tl);color:var(--pk);border:1px solid rgba(255,42,133,.4);font:700 12px inherit;padding:3px 10px;border-radius:6px;margin-bottom:8px}
-.op{width:100%;padding:15px;margin:8px 0;border-radius:14px;background:var(--tl);border:1.5px solid var(--ln);color:var(--tx);font:600 15px inherit;text-align:left;cursor:pointer}
-.op.ok{border-color:var(--gr);background:#102b20}.op.no{border-color:var(--pk);background:#2e1420}.op.fd{opacity:.45}
-.nt{margin-top:12px;padding:12px;border-radius:12px;background:var(--tl);border-left:4px solid var(--gd);font-size:14px}
-.rw{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln)}.rw:last-child{border:none}
-.tb{display:flex;gap:8px;margin-bottom:12px}
-.t{flex:1;padding:9px;border-radius:10px;background:var(--tl);border:1.5px solid var(--ln);color:var(--mt);font:700 13px inherit;cursor:pointer}
-.t.ac{border-color:var(--cy);color:var(--cy);background:rgba(0,229,255,.1)}
-.cd{font:700 24px inherit;letter-spacing:4px;background:var(--tl);border:2px dashed var(--cy);color:var(--cy);padding:12px;border-radius:12px;text-align:center;margin:10px 0}
-input{width:100%;padding:12px;border-radius:12px;background:var(--tl);border:1.5px solid var(--ln);color:var(--tx);font:700 16px inherit;text-align:center;text-transform:uppercase;margin-bottom:8px}
-.ts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--gr);color:#08170e;font-weight:700;padding:10px 20px;border-radius:10px;display:none;z-index:50}
-</style>
-</head>
-<body>
-<div class="w" id="app"></div><div class="ts" id="ts"></div>
-<script>
-const PZ=Array.of(
-{id:1,t:"Daily #1 • Classic Mix",q:Array.of(
-{c:"GAMES",f:"Pac-Man was originally called 'Cheese Chaser'.",r:Array.of("Mario was first called 'Jumpman'.","Tetris was created in the Soviet Union.","PlayStation began as a Nintendo project."),e:"It was originally called 'Puck-Man'!"},
-{c:"SPACE",f:"Venus is the closest planet to the Sun.",r:Array.of("A day on Venus is longer than its year.","Neutron stars spin 600 times a second.","Moon footprints last millions of years."),e:"Mercury is closest to the Sun!"},
-{c:"ANIMALS",f:"Octopuses have two hearts and green blood.",r:Array.of("Wombats produce cube-shaped poop.","A group of flamingos is a flamboyance.","Sea otters hold hands while sleeping."),e:"Octopuses have 3 hearts and blue blood!"},
-{c:"FOOD",f:"White chocolate is made from roasted cocoa solids.",r:Array.of("Honey never spoils in sealed jars.","Peanuts are legumes, not tree nuts.","Carrots were originally purple and yellow."),e:"White chocolate uses cocoa butter, not solids!"},
-{c:"MOVIES",f:"Gandalf in Lord of the Rings was played by Patrick Stewart.",r:Array.of("Jurassic Park T-Rex roars used baby elephants.","Toy Story was the first full CGI feature film.","Darth Vader has ~12 mins of screen time in Star Wars."),e:"Gandalf was played by Ian McKellen!"},
-{c:"SCIENCE",f:"Sound travels faster through air than water.",r:Array.of("Hot water can freeze faster than cold.","Bananas are naturally slightly radioactive.","Lightning is 5x hotter than the Sun's surface."),e:"Sound travels 4x faster in water!"},
-{c:"HISTORY",f:"Oxford University is younger than the Aztec Empire.",r:Array.of("Cleopatra lived closer to the Moon landing than the Pyramids.","Nintendo was founded in 1889 making cards.","Sharks existed before trees."),e:"Oxford began around 1096—200+ years before the Aztecs!"},
-{c:"WORLD",f:"Australia is narrower than the Moon's diameter.",r:Array.of("Canada has more lakes than the rest of the world.","Africa sits in all four hemispheres.","Mount Everest grows a few millimeters yearly."),e:"Australia (~4,000 km) is wider than the Moon (3,474 km)!"}
-)},
-{id:0,t:"Archive #0 • Launch Warmup",q:Array.of(
-{c:"TECH",f:"The first computer mouse was made of solid aluminum.",r:Array.of("The first webcam watched a coffee pot.","Email existed before the World Wide Web.","The 'Save' icon is a 3.5-inch floppy disk."),e:"Douglas Engelbart's first mouse in 1964 was carved from wood!"},
-{c:"NATURE",f:"Bananas grow on tall hardwood trees.",r:Array.of("Strawberries aren't technically berries.","Bamboo can grow up to 35 inches in a single day.","A group of crows is called a murder."),e:"Banana plants are giant herbs, not trees!"},
-{c:"BODY",f:"Humans share 99% of their DNA with pineapples.",r:Array.of("Your nose and ears never stop growing.","Stomach acid can dissolve razor blades.","Humans glow faintly in the dark."),e:"Humans share ~60% of DNA with bananas!"},
-{c:"GEOGRAPHY",f:"Iceland is covered in 90% permanent ice sheets.",r:Array.of("Russia spans 11 time zones.","Vatican City is the smallest country on Earth.","Istanbul sits on two continents."),e:"Only ~11% of Iceland has glaciers—Greenland is the icy one!"},
-{c:"SPORTS",f:"Golf balls have exactly 100 dimples.",r:Array.of("Olympic gold medals are mostly sterling silver.","Basketball was originally played with a soccer ball.","A standard marathon is 26.2 miles."),e:"Most golf balls have 300 to 500 dimples!"},
-{c:"ANIMALS",f:"Dalmatian puppies are born with all their spots.",r:Array.of("Sloths take up to two weeks to digest a meal.","Koalas have fingerprints almost identical to humans.","Cows have best friends."),e:"Dalmatians are born completely white!"},
-{c:"MUSIC",f:"Beethoven wrote his 9th Symphony while completely blind.",r:Array.of("Mozart wrote his first symphony at age eight.","Vinyl records are played from the outside in.","Queen's 'Bohemian Rhapsody' has no chorus."),e:"Beethoven was deaf, not blind!"},
-{c:"FOOD",f:"French fries were invented in Paris, France.",r:Array.of("Apples float because they are 25% air.","Almonds belong to the peach family.","Ketchup was sold as medicine in the 1830s."),e:"French fries originated in Belgium!"}
-)}
-);
-const SH=Array.of({id:"c1",t:"c",i:"🐶",n:"Funky Doggo",p:0},{id:"c2",t:"c",i:"🦊",n:"Neon Fox",p:40},{id:"c3",t:"c",i:"🤖",n:"Cyber Pup",p:75},{id:"c4",t:"c",i:"🐺",n:"Void Wolf",p:110},{id:"c5",t:"c",i:"🐉",n:"Plasma Dragon",p:160},{id:"h1",t:"h",i:"🕶️",n:"Shades",p:45},{id:"h2",t:"h",i:"👑",n:"Gold Crown",p:65},{id:"h3",t:"h",i:"🎧",n:"Headphones",p:85},{id:"h4",t:"h",i:"⚡",n:"Plasma Bolt",p:100});
-const A=Array.of("Funky","Sneaky","Crispy","Turbo","Soggy","Spicy","Dizzy","Neon"),N=Array.of("Doggo","Pickle","Nugget","Pupper","Biscuit","Waffle","Badger","Taco");
-const mkC=()=>Array.from({length:5},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789".charAt(Math.floor(Math.random()*32))).join("");
-const mkN=()=>A.at(Math.floor(Math.random()*8))+N.at(Math.floor(Math.random()*8));
-let S=JSON.parse(localStorage.getItem("dgV12"))||{nm:mkN(),cd:mkC(),cn:50,st:1,ow:Array.of("c1"),ch:"🐶",ht:"",gm:0,pf:0,bs:0};
-let sc="home",lt="daily",pz=PZ.at(0),ar=false,qi=0,pt=0,tm=30,gr=new Array(),an=false,pk=-1,op=new Array(),iv=null;
-const sv=()=>localStorage.setItem("dgV12",JSON.stringify(S));
-const tst=m=>{const t=document.getElementById("ts");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",1800)};
+
+/* FUNKY DOGGO — PLAYFUL NEON */
+
+:root {
+  --bg: #09090f;
+  --cd: #141421;
+  --tl: #202033;
+  --ln: #38384e;
+  --pk: #ff168b;
+  --cy: #00f5ff;
+  --gr: #baff00;
+  --gd: #ffe600;
+}
+
+/* Background */
+body {
+  background:
+    radial-gradient(ellipse at 10% 10%, #21102d 0%, transparent 40%),
+    radial-gradient(ellipse at 90% 50%, #08242b 0%, transparent 45%),
+    #09090f;
+}
+
+/* Main cards */
+.bx {
+  border: 1.5px solid #38384e;
+  background: #141421;
+  border-radius: 17px;
+  box-shadow: 0 4px 0 #08080d;
+}
+
+/* Main play button */
+.bp {
+  background: #111c29;
+  border: 2px solid var(--cy);
+  color: var(--cy);
+  text-shadow: 0 0 8px var(--cy);
+  box-shadow:
+    0 0 8px #00f5ff,
+    0 0 20px #00f5ff55,
+    inset 0 0 12px #00f5ff22;
+  border-radius: 13px;
+  transition: .2s ease;
+}
+
+.bp:hover {
+  background: #00343a;
+  box-shadow:
+    0 0 12px var(--cy),
+    0 0 30px #00f5ff88;
+  transform: translateY(-2px);
+}
+
+/* All other buttons */
+.bt {
+  border: 1.5px solid #41415b;
+  background: #191927;
+  color: white;
+  border-radius: 13px;
+  transition: .18s ease;
+  cursor: pointer;
+}
+
+.bt:hover {
+  border-color: var(--pk);
+  color: var(--pk);
+  box-shadow: 0 0 12px #ff168b55;
+  transform: translateY(-2px);
+}
+
+/* Puzzle answer buttons */
+.op {
+  background: #191927;
+  border: 1.5px solid #41415b;
+  border-radius: 12px;
+  transition: .18s ease;
+}
+
+.op:hover {
+  border-color: var(--cy);
+  box-shadow: 0 0 10px #00f5ff44;
+}
+
+/* Dog logo */
+.dg {
+  border: 2px solid var(--cy);
+  box-shadow: 0 0 15px #00f5ff66;
+  border-radius: 23px;
+}
+
+/* Selected tabs */
+.t.ac {
+  border-color: var(--gr);
+  color: var(--gr);
+  background: #baff0015;
+  box-shadow: 0 0 9px #baff0033;
+}
+
+/* Progress */
+.bf {
+  background: linear-gradient(90deg, var(--cy), var(--pk));
+}
+
+/* Little details */
+.dp {
+  border-color: var(--gr);
+  color: var(--gr);
+  background: #baff0015;
+}
+
+/* Countdown */
+.cd {
+  border-color: var(--pk);
+  color: var(--pk);
+  text-shadow: 0 0 8px var(--pk);
+  box-shadow: 0 0 12px #ff168b33;
+}
+
+/* Smooth interactions */
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:active {
+  transform: scale(.97);
+}
