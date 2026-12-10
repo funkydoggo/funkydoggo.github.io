@@ -3,241 +3,604 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Funky Doggo Games • Find the Fake</title>
+<title>Funky Doggo • Find the Fake</title>
 <link rel="preconnect" href="https://googleapis.com">
 <link rel="preconnect" href="https://gstatic.com" crossorigin>
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
 :root{
-  --bg:#090b10;
-  --surface:#121520;
-  --surface-2:#191e2e;
-  --border:rgba(255,255,255,0.08);
-  --pk:#ff2a85;
-  --pk-glow:rgba(255,42,133,0.35);
-  --cy:#00e5ff;
-  --yl:#ffd60a;
-  --gr:#00f59b;
-  --tx:#f5f7fc;
-  --mt:#8b94b0;
+  --bg:#0d0f14;
+  --card:#161922;
+  --tile:#1f2430;
+  --line:#2b3140;
+  --pink:#ff2e7e;
+  --cyan:#00e1ff;
+  --gold:#ffd000;
+  --green:#00e676;
+  --text:#f3f5f8;
+  --muted:#8a93a6;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{
-  margin:0;padding:16px;
-  background:radial-gradient(circle at 50% -10%,#191d36 0%,var(--bg) 55%);
-  color:var(--tx);
-  font-family:'Plus Jakarta Sans',sans-serif;
+  margin:0;
+  padding:16px;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Space Grotesk',sans-serif;
   font-size:16px;
-  min-height:100vh;
 }
-.wrap{max-width:480px;margin:0 auto;padding-bottom:32px}
-
-/* Top Pill Header */
-.topbar{
-  display:flex;justify-content:space-between;align-items:center;
-  background:var(--surface);border:1px solid var(--border);
-  padding:10px 14px;border-radius:999px;margin-bottom:20px;
+.wrap{max-width:460px;margin:0 auto;padding-bottom:30px}
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:var(--card);
+  border:2px solid var(--line);
+  padding:10px 14px;
+  border-radius:14px;
+  margin-bottom:16px;
 }
-.user-pill{
-  display:flex;align-items:center;gap:8px;cursor:pointer;
-  font-weight:700;font-size:14px;color:var(--tx);
+.user-btn{
+  background:none;
+  border:none;
+  color:var(--text);
+  font-family:inherit;
+  font-weight:700;
+  font-size:15px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  cursor:pointer;
+  padding:0;
 }
-.mini-av{
-  width:28px;height:28px;border-radius:50%;background:var(--surface-2);
-  display:flex;align-items:center;justify-content:center;font-size:16px;position:relative;
-  border:1px solid var(--cy);
+.coin-tag{
+  background:var(--tile);
+  border:1px solid var(--line);
+  color:var(--gold);
+  font-weight:700;
+  padding:5px 11px;
+  border-radius:10px;
+  font-size:14px;
 }
-.mini-av span:first-child{position:absolute;top:-6px;font-size:11px}
-.coin-pill{
-  background:rgba(255,214,10,0.12);border:1px solid rgba(255,214,10,0.3);
-  color:var(--yl);font-weight:800;font-size:14px;
-  padding:5px 12px;border-radius:999px;
-}
-
-/* Hero & Cards */
-.card{
-  background:var(--surface);border:1px solid var(--border);
-  border-radius:24px;padding:22px;margin-bottom:14px;
-  box-shadow:0 12px 32px rgba(0,0,0,0.35);
-}
-.hero{text-align:center;padding:26px 20px}
-.badge{
-  display:inline-block;background:rgba(0,229,255,0.12);color:var(--cy);
-  border:1px solid rgba(0,229,255,0.3);border-radius:999px;
-  padding:4px 12px;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+.box{
+  background:var(--card);
+  border:2px solid var(--line);
+  border-radius:18px;
+  padding:20px;
+  margin-bottom:14px;
 }
 h1{
-  font-family:'Outfit',sans-serif;font-weight:900;font-size:38px;line-height:1.05;
-  margin:12px 0 6px;letter-spacing:-0.5px;
+  font-size:34px;
+  line-height:1.05;
+  margin:8px 0 6px;
+  letter-spacing:-0.5px;
 }
-h1 span{
-  background:linear-gradient(90deg,var(--cy),var(--pk));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+.accent{color:var(--cyan)}
+.sub{color:var(--muted);font-size:14px;margin-bottom:18px}
+.doggo-box{
+  width:88px;
+  height:88px;
+  margin:0 auto 14px;
+  background:var(--tile);
+  border:2px solid var(--cyan);
+  border-radius:20px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:48px;
+  position:relative;
+  cursor:pointer;
 }
-.sub{color:var(--mt);font-size:14px;margin-bottom:20px;font-weight:600}
-
-/* Avatar Showcase */
-.av-stage{
-  width:96px;height:96px;margin:0 auto 16px;border-radius:28px;
-  background:linear-gradient(145deg,#1f2538,#131724);
-  border:2px solid var(--cy);
-  box-shadow:0 0 24px rgba(0,229,255,0.2);
-  display:flex;align-items:center;justify-content:center;
-  font-size:50px;position:relative;cursor:pointer;transition:transform .15s;
-}
-.av-stage:active{transform:scale(0.96)}
-.av-hat{position:absolute;top:-10px;font-size:28px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.6))}
-.av-tag{
-  position:absolute;bottom:-9px;background:var(--surface-2);border:1px solid var(--border);
-  font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;color:var(--cy);text-transform:uppercase;
-}
-
-/* Buttons */
+.doggo-hat{position:absolute;top:-12px;font-size:26px}
 .btn{
-  width:100%;padding:15px 16px;border-radius:16px;border:1px solid var(--border);
-  background:var(--surface);color:var(--tx);
-  font-family:'Outfit',sans-serif;font-weight:700;font-size:16px;
-  cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;
+  padding:14px 16px;
+  border-radius:14px;
+  border:2px solid var(--line);
+  background:var(--card);
+  color:var(--text);
+  font-family:inherit;
+  font-weight:700;
+  font-size:16px;
+  cursor:pointer;
+  margin-bottom:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
 }
-.btn:hover{background:var(--surface-2);border-color:rgba(255,255,255,0.18)}
-.btn:active{transform:scale(0.98)}
-.btn-primary{
-  background:linear-gradient(135deg,var(--pk),#c81dff);
-  border:none;font-size:19px;font-weight:800;padding:18px;
-  box-shadow:0 8px 25px var(--pk-glow);margin-bottom:12px;
+.btn:active{transform:translateY(2px)}
+.btn-play{
+  background:var(--pink);
+  border-color:var(--pink);
+  color:#fff;
+  font-size:18px;
+  padding:16px;
 }
-.btn-primary:hover{filter:brightness(1.08)}
-.btn-sm{padding:8px 14px;font-size:13px;border-radius:12px;width:auto}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-
-/* Screens */
-.sc{display:none;animation:fadeIn .2s ease}
-.sc.act{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
-
-/* Gameplay */
-.hud-row{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;margin-bottom:10px}
-.timer-bar{width:100%;height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-bottom:16px}
-.timer-fill{height:100%;width:100%;background:linear-gradient(90deg,var(--cy),var(--pk));transition:width 0.25s linear}
-.cat-pill{
-  display:inline-block;background:rgba(255,42,133,0.14);color:var(--pk);
-  font-size:12px;font-weight:800;padding:4px 10px;border-radius:8px;letter-spacing:1px;
+.btn-sm{
+  width:auto;
+  padding:8px 12px;
+  font-size:13px;
+  margin-bottom:0;
+  border-radius:10px;
 }
-.choice{
-  width:100%;padding:16px;margin:8px 0;border-radius:16px;
-  background:var(--surface-2);border:1px solid var(--border);
-  color:var(--tx);font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:15px;
-  text-align:left;cursor:pointer;transition:all .15s;line-height:1.35;
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 .btn{margin-bottom:0}
+.screen{display:none}
+.screen.active{display:block}
+.hud{
+  display:flex;
+  justify-content:space-between;
+  font-weight:700;
+  font-size:14px;
+  margin-bottom:10px;
 }
-.choice:hover:not(:disabled){border-color:var(--cy);transform:translateX(3px)}
-.choice.ok{background:rgba(0,245,155,0.16);border-color:var(--gr);color:#fff}
-.choice.no{background:rgba(255,42,133,0.18);border-color:var(--pk);opacity:0.85}
-.choice.dim{opacity:0.45}
-.explain{
-  margin-top:14px;padding:14px;border-radius:14px;
-  background:rgba(255,214,10,0.08);border:1px solid rgba(255,214,10,0.25);
-  color:var(--yl);font-size:14px;font-weight:600;display:none;text-align:left;
+.bar-bg{
+  width:100%;
+  height:8px;
+  background:var(--tile);
+  border-radius:6px;
+  overflow:hidden;
+  margin-bottom:16px;
 }
-
-/* Lists (Shop, Leaderboard, Awards, Archive) */
-.list-row{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:12px 0;border-bottom:1px solid var(--border);text-align:left;
+.bar-fill{
+  height:100%;
+  width:100%;
+  background:var(--cyan);
+  transition:width 0.25s linear;
 }
-.list-row:last-child{border-bottom:none}
-.sale-tag{
-  background:var(--pk);color:#fff;font-size:10px;font-weight:800;
-  padding:2px 6px;border-radius:6px;margin-left:6px;vertical-align:middle;
+.cat{
+  display:inline-block;
+  background:var(--tile);
+  color:var(--pink);
+  border:1px solid var(--line);
+  font-size:12px;
+  font-weight:700;
+  padding:3px 9px;
+  border-radius:6px;
+  margin-bottom:8px;
 }
-.tabs{display:flex;gap:8px;margin-bottom:14px}
-.tab{
-  flex:1;padding:10px;border-radius:12px;background:var(--surface-2);
-  border:1px solid var(--border);color:var(--mt);font-weight:700;font-size:13px;cursor:pointer;
+.opt{
+  width:100%;
+  padding:15px;
+  margin:8px 0;
+  border-radius:14px;
+  background:var(--tile);
+  border:2px solid var(--line);
+  color:var(--text);
+  font-family:inherit;
+  font-weight:600;
+  font-size:15px;
+  text-align:left;
+  cursor:pointer;
+  line-height:1.35;
 }
-.tab.act{background:rgba(0,229,255,0.14);border-color:var(--cy);color:var(--cy)}
-
-/* Secret Code Box */
-.code-box{
-  font-family:'Outfit',sans-serif;font-size:26px;font-weight:900;letter-spacing:4px;
-  background:var(--surface-2);border:1px dashed var(--cy);color:var(--cy);
-  padding:12px;border-radius:14px;margin:10px 0;text-align:center;
+.opt.right{border-color:var(--green);background:#122b22}
+.opt.wrong{border-color:var(--pink);background:#2e1622}
+.opt.faded{opacity:0.45}
+.note{
+  margin-top:12px;
+  padding:12px;
+  border-radius:12px;
+  background:var(--tile);
+  border-left:4px solid var(--gold);
+  color:var(--text);
+  font-size:14px;
+  display:none;
 }
-input.inp{
-  width:100%;padding:12px;border-radius:12px;background:var(--surface-2);
-  border:1px solid var(--border);color:var(--tx);font-family:'Outfit',sans-serif;
-  font-size:16px;font-weight:700;text-align:center;text-transform:uppercase;margin-bottom:8px;
+.row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 0;
+  border-bottom:1px solid var(--line);
 }
-
+.row:last-child{border-bottom:none}
+.code{
+  font-size:24px;
+  font-weight:700;
+  letter-spacing:4px;
+  background:var(--tile);
+  border:2px dashed var(--cyan);
+  color:var(--cyan);
+  padding:12px;
+  border-radius:12px;
+  text-align:center;
+  margin:10px 0;
+}
+input.field{
+  width:100%;
+  padding:12px;
+  border-radius:12px;
+  background:var(--tile);
+  border:2px solid var(--line);
+  color:var(--text);
+  font-family:inherit;
+  font-size:16px;
+  font-weight:700;
+  text-align:center;
+  text-transform:uppercase;
+  margin-bottom:8px;
+}
 .toast{
-  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
-  background:var(--gr);color:#04140d;font-family:'Outfit',sans-serif;font-weight:800;
-  padding:12px 22px;border-radius:999px;box-shadow:0 8px 20px rgba(0,245,155,0.3);
-  display:none;z-index:99;font-size:14px;
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:var(--green);
+  color:#08170e;
+  font-weight:700;
+  padding:10px 20px;
+  border-radius:10px;
+  display:none;
+  z-index:50;
 }
 </style>
 </head>
 <body>
 
 <div class="wrap">
-  <!-- Top Bar -->
-  <div class="topbar">
-    <div class="user-pill" onclick="sh('accSc')">
-      <div class="mini-av"><span id="tHat"></span><span id="tChar">🐶</span></div>
-      <span id="tName">FunkyPup</span>
-      <span style="color:var(--mt);font-size:12px">▾</span>
-    </div>
-    <div class="coin-pill">🪙 <span id="cc">50</span></div>
+  <div class="top">
+    <button class="user-btn" id="btnProfile">
+      <span id="topAvatar">🐶</span>
+      <span id="topName">FunkyPup</span>
+      <span style="color:var(--muted);font-size:12px">▼</span>
+    </button>
+    <div class="coin-tag">🪙 <span id="coinCount">50</span></div>
   </div>
 
-  <!-- MAIN MENU -->
-  <div id="mSc" class="sc act">
-    <div class="card hero">
-      <div class="badge" id="puzBadge">DAILY PUZZLE #1</div>
-      <h1>FUNKY <span>DOGGO</span></h1>
-      <div class="sub">3 True Facts. 1 Fake. Spot the Lie.</div>
-
-      <div class="av-stage" onclick="sh('sSc')" title="Customize Doggo">
-        <span class="av-hat" id="mHat"></span>
-        <span id="mChar">🐶</span>
-        <span class="av-tag">Customize</span>
+  <div id="scrHome" class="screen active">
+    <div class="box" style="text-align:center">
+      <div class="doggo-box" id="homeDoggoBox">
+        <span class="doggo-hat" id="homeHat"></span>
+        <span id="homeChar">🐶</span>
       </div>
-
-      <button class="btn btn-primary" onclick="startGame(false)">▶ PLAY TODAY'S PUZZLE</button>
-      <div style="font-size:12px;color:var(--mt);font-weight:600">
-        Next daily puzzle in <span id="cdTimer" style="color:var(--cy)">00:00:00</span>
-      </div>
+      <h1>FUNKY <span class="accent">DOGGO</span></h1>
+      <div class="sub">Spot the 1 fake fact out of 4 • 8 Rounds</div>
+      <button class="btn btn-play" id="btnStart">▶ PLAY TODAY'S PUZZLE</button>
+      <div style="font-size:13px;color:var(--muted)">Next puzzle in <span id="clock" style="color:var(--cyan)">00:00:00</span></div>
     </div>
 
-    <div class="grid-2">
-      <button class="btn" onclick="sh('sSc')">🎨 Customize</button>
-      <button class="btn" onclick="sh('lSc')">🏆 Leaderboard</button>
-      <button class="btn" onclick="sh('arSc')">📅 Archive</button>
-      <button class="btn" onclick="sh('aSc')">🏅 Awards</button>
-    </div>
-    <button class="btn" onclick="sh('hSc')">📘 How to Play</button>
-  </div>
-
-  <!-- GAMEPLAY SCREEN -->
-  <div id="gSc" class="sc">
-    <div class="card">
-      <div class="hud-row">
-        <span>ROUND <span id="qN">1</span>/8</span>
-        <span style="color:var(--yl)">⏱️ <span id="tL">30</span>s</span>
-        <span style="color:var(--cy)">PTS: <span id="sV">0</span></span>
-      </div>
-      <div class="timer-bar"><div class="timer-fill" id="tBar"></div></div>
-      <div class="cat-pill" id="cT">CATEGORY</div>
-      <h2 style="font-family:'Outfit',sans-serif;font-size:22px;margin:10px 0 14px">Which statement is FAKE?</h2>
-      <div id="cB"></div>
-      <div class="explain" id="ex"></div>
-      <button id="nB" class="btn btn-primary" style="display:none;margin-top:16px;margin-bottom:0" onclick="nxQ()">NEXT ROUND ➔</button>
+    <div class="grid2" style="margin-bottom:10px">
+      <button class="btn" id="btnShop">🎨 Customize</button>
+      <button class="btn" id="btnBoard">🏆 Leaderboard</button>
+      <button class="btn" id="btnAwards">🏅 Awards</button>
+      <button class="btn" id="btnHow">📘 How to Play</button>
     </div>
   </div>
 
-  <!-- RESULTS SCREEN -->
-  <div id="rSc" class="sc">
-    <div class="card" style="text-align:center">
-      <div class="av-stage"><span class="av-hat" id="rH"></span><span id="rC">🐶</span></div>
-      <div class="badge" id="rModeBadge">DAILY COMPLETE</div>
-      <h2 style="font-family:'Outfit',sans-serif;font-size:28px;color:var(--gr);margin:10px 0 4px">PUZZLE SOLVED!</h2>
-      <p id="fS" style="font-size:20px;font-weight:800;margin:6px 0"></p>
+  <div id="scrGame" class="screen">
+    <div class="box">
+      <div class="hud">
+        <span>Q <span id="qNum">1</span>/8</span>
+        <span style="color:var(--gold)">⏱️ <span id="timeTxt">30</span>s</span>
+        <span style="color:var(--cyan)">PTS: <span id="ptsTxt">0</span></span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" id="timeBar"></div></div>
+      <div class="cat" id="catTxt">CATEGORY</div>
+      <h2 style="margin:4px 0 12px;font-size:21px">Which statement is FAKE?</h2>
+      <div id="optList"></div>
+      <div class="note" id="expBox"></div>
+      <button class="btn btn-play" id="btnNext" style="display:none;margin-top:14px;margin-bottom:0">NEXT QUESTION ➔</button>
+    </div>
+  </div>
+
+  <div id="scrEnd" class="screen">
+    <div class="box" style="text-align:center">
+      <div class="doggo-box"><span class="doggo-hat" id="endHat"></span><span id="endChar">🐶</span></div>
+      <h2 style="color:var(--green);margin:6px 0">PUZZLE DONE!</h2>
+      <div id="finalScore" style="font-size:20px;font-weight:700;margin:8px 0"></div>
+      <div id="emojiGrid" style="font-size:24px;letter-spacing:3px;margin:12px 0"></div>
+      <button class="btn btn-play" id="btnShare">📋 SHARE RESULT</button>
+      <button class="btn" data-go="scrHome">⬅ Back to Menu</button>
+    </div>
+  </div>
+
+  <div id="scrShop" class="screen">
+    <div class="box">
+      <h2 style="margin-top:0;text-align:center;color:var(--cyan)">CUSTOMIZE DOGGO</h2>
+      <div class="doggo-box"><span class="doggo-hat" id="shopHat"></span><span id="shopChar">🐶</span></div>
+      <div id="shopList"></div>
+    </div>
+    <button class="btn" data-go="scrHome">⬅ Back to Menu</button>
+  </div>
+
+  <div id="scrBoard" class="screen">
+    <div class="box">
+      <h2 style="margin-top:0;text-align:center;color:var(--cyan)">DAILY LEADERBOARD</h2>
+      <div id="boardList"></div>
+    </div>
+    <button class="btn" data-go="scrHome">⬅ Back to Menu</button>
+  </div>
+
+  <div id="scrAwards" class="screen">
+    <div class="box">
+      <h2 style="margin-top:0;text-align:center;color:var(--gold)">AWARDS</h2>
+      <div id="awardList"></div>
+    </div>
+    <button class="btn" data-go="scrHome">⬅ Back to Menu</button>
+  </div>
+
+  <div id="scrProfile" class="screen">
+    <div class="box" style="text-align:center">
+      <h2 style="margin-top:0;color:var(--pink)">PLAYER PASS</h2>
+      <div id="profName" style="font-size:22px;font-weight:700;margin-bottom:8px">FunkyPup</div>
+      <button class="btn btn-sm" id="btnReroll" style="margin:0 auto 14px">🎲 Reroll Name</button>
+      <div style="font-size:13px;color:var(--muted)">YOUR 5-LETTER SECRET CODE</div>
+      <div class="code" id="profCode">DG7K2</div>
+      <input class="field" id="codeInput" maxlength="5" placeholder="ENTER 5-LETTER CODE">
+      <button class="btn" id="btnLoadCode">Load Secret Code</button>
+    </div>
+    <button class="btn" data-go="scrHome">⬅ Back to Menu</button>
+  </div>
+
+  <div id="scrHow" class="screen">
+    <div class="box">
+      <h2 style="margin-top:0;color:var(--pink)">HOW TO PLAY</h2>
+      <p style="color:var(--muted);line-height:1.55">
+        1. Each game has <b>8 rounds</b>.<br><br>
+        2. Read all 4 statements: <b>3 are true</b> and <b>1 is fake</b>.<br><br>
+        3. Tap the fake statement before the 30-second timer runs out to score points and earn coins!
+      </p>
+    </div>
+    <button class="btn" data-go="scrHome">⬅ Back to Menu</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">COPIED!</div>
+
+<script>
+const QUESTIONS = [
+  {c:"GAMES",f:"Pac-Man was originally called 'Cheese Chaser'.",r:["Mario was first called 'Jumpman'.","Tetris was created in the Soviet Union.","PlayStation began as a Nintendo project."],e:"It was originally called 'Puck-Man'!"},
+Use code with caution.
+{c:"SPACE",f:"Venus is the closest planet to the Sun.",r:["A day on Venus is longer than its year.","Neutron stars spin 600 times a second.","Moon footprints last millions of years."],e:"Mercury is closest to the Sun!"},
+{c:"ANIMALS",f:"Octopuses have two hearts and green blood.",r:["Wombats produce cube-shaped poop.","A group of flamingos is a flamboyance.","Sea otters hold hands while sleeping."],e:"Octopuses have 3 hearts and blue blood!"},
+{c:"FOOD",f:"White chocolate is made from roasted cocoa solids.",r:["Honey never spoils in sealed jars.","Peanuts are legumes, not tree nuts.","Carrots were originally purple and yellow."],e:"White chocolate uses cocoa butter, not solids!"},
+{c:"MOVIES",f:"Gandalf in Lord of the Rings was played by Patrick Stewart.",r:["Jurassic Park T-Rex roars used baby elephants.","Toy Story was the first full CGI feature film.","Darth Vader has ~12 mins of screen time in Star Wars."],e:"Gandalf was played by Ian McKellen!"},
+{c:"SCIENCE",f:"Sound travels faster through air than water.",r:["Hot water can freeze faster than cold.","Bananas are naturally slightly radioactive.","Lightning is 5x hotter than the Sun's surface."],e:"Sound travels 4x faster in water!"},
+{c:"HISTORY",f:"Oxford University is younger than the Aztec Empire.",r:["Cleopatra lived closer to the Moon landing than the Pyramids.","Nintendo was founded in 1889 making cards.","Sharks existed before trees."],e:"Oxford began around 1096—200+ years before the Aztecs!"},
+{c:"WORLD",f:"Australia is narrower than the Moon's diameter.",r:["Canada has more lakes than the rest of the world.","Africa sits in all four hemispheres.","Mount Everest grows a few millimeters yearly."],e:"Australia (~4,000 km) is wider than the Moon (3,474 km)!"}
+];
+const SHOP_ITEMS = [
+{id:"c1",type:"c",icon:"🐶",name:"Funky Doggo",price:0},
+{id:"c2",type:"c",icon:"🦊",name:"Neon Fox",price:40},
+{id:"c3",type:"c",icon:"🤖",name:"Cyber Pup",price:75},
+{id:"c4",type:"c",icon:"🐺",name:"Void Wolf",price:110},
+{id:"c5",type:"c",icon:"🐉",name:"Plasma Dragon",price:160},
+{id:"h1",type:"h",icon:"🕶️",name:"Shades",price:45},
+{id:"h2",type:"h",icon:"👑",name:"Gold Crown",price:65},
+{id:"h3",type:"h",icon:"🎧",name:"Headphones",price:85}
+];
+const ADJ = ["Funky","Sneaky","Crispy","Turbo","Soggy","Spicy","Dizzy","Neon"];
+const NOUN = ["Doggo","Pickle","Nugget","Pupper","Biscuit","Waffle","Badger","Taco"];
+function makeCode(){
+const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+let out = "";
+for(let i=0;i<5;i++) out += chars[Math.floor(Math.random()*chars.length)];
+return out;
+}
+function makeName(){
+return ADJ[Math.floor(Math.random()*ADJ.length)] + NOUN[Math.floor(Math.random()*NOUN.length)];
+}
+let state = JSON.parse(localStorage.getItem("doggoSaveV5")) || {
+name: makeName(),
+code: makeCode(),
+coins: 50,
+owned: ["c1"],
+char: "🐶",
+hat: "",
+games: 0,
+perfects: 0,
+best: 0
+};
+function save(){
+localStorage.setItem("doggoSaveV5", JSON.stringify(state));
+document.getElementById("coinCount").textContent = state.coins;
+document.getElementById("topName").textContent = state.name;
+document.getElementById("topAvatar").textContent = state.char;
+document.getElementById("profName").textContent = state.name;
+document.getElementById("profCode").textContent = state.code;
+["home","end","shop"].forEach(prefix => {
+document.getElementById(prefix + "Char").textContent = state.char;
+document.getElementById(prefix + "Hat").textContent = state.hat;
+});
+}
+function showToast(msg){
+const t = document.getElementById("toast");
+t.textContent = msg;
+t.style.display = "block";
+setTimeout(() => t.style.display = "none", 1800);
+}
+function goScreen(id){
+document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+if(id === "scrShop") buildShop();
+if(id === "scrBoard") buildBoard();
+if(id === "scrAwards") buildAwards();
+}
+setInterval(() => {
+const now = new Date();
+const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+const diff = Math.floor((next - now) / 1000);
+const h = String(Math.floor(diff / 3600)).padStart(2, "0");
+const m = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+const s = String(diff % 60).padStart(2, "0");
+document.getElementById("clock").textContent = h + ":" + m + ":" + s;
+}, 1000);
+let qIndex = 0;
+let score = 0;
+let timerId = null;
+let seconds = 30;
+let resultsGrid = [];
+let answered = false;
+function startGame(){
+qIndex = 0;
+score = 0;
+resultsGrid = [];
+goScreen("scrGame");
+renderQuestion();
+}
+function renderQuestion(){
+clearInterval(timerId);
+answered = false;
+seconds = 30;
+const q = QUESTIONS[qIndex];
+document.getElementById("qNum").textContent = qIndex + 1;
+document.getElementById("ptsTxt").textContent = score;
+document.getElementById("timeTxt").textContent = seconds;
+document.getElementById("timeBar").style.width = "100%";
+document.getElementById("catTxt").textContent = q.c;
+document.getElementById("expBox").style.display = "none";
+document.getElementById("btnNext").style.display = "none";
+const choices = [
+{text: q.f, isFake: true},
+...q.r.map(txt => ({text: txt, isFake: false}))
+].sort(() => Math.random() - 0.5);
+const list = document.getElementById("optList");
+list.innerHTML = "";
+choices.forEach(item => {
+const btn = document.createElement("button");
+btn.className = "opt";
+btn.textContent = item.text;
+btn.addEventListener("click", () => handlePick(btn, item.isFake, q));
+list.appendChild(btn);
+});
+timerId = setInterval(() => {
+seconds--;
+document.getElementById("timeTxt").textContent = seconds;
+document.getElementById("timeBar").style.width = ((seconds / 30) * 100) + "%";
+if(seconds <= 0){
+clearInterval(timerId);
+handlePick(null, false, q, true);
+}
+}, 1000);
+}
+function handlePick(clickedBtn, isFake, q, timedOut = false){
+if(answered) return;
+answered = true;
+clearInterval(timerId);
+document.querySelectorAll(".opt").forEach(btn => {
+btn.disabled = true;
+if(btn.textContent === q.f) btn.classList.add("right");
+else if(btn === clickedBtn) btn.classList.add("wrong");
+else btn.classList.add("faded");
+});
+if(isFake){
+score += 100 + (seconds * 3);
+resultsGrid.push("🟩");
+document.getElementById("ptsTxt").textContent = score;
+} else {
+resultsGrid.push("🟥");
+}
+const exp = document.getElementById("expBox");
+exp.textContent = (isFake ? "✅ Correct! " : (timedOut ? "⏰ Time's up! " : "❌ Wrong! ")) + q.e;
+exp.style.display = "block";
+document.getElementById("btnNext").style.display = "flex";
+}
+function nextQuestion(){
+qIndex++;
+if(qIndex < QUESTIONS.length) renderQuestion();
+else finishGame();
+}
+function finishGame(){
+const rightCount = resultsGrid.filter(x => x === "🟩").length;
+const coinsWon = Math.max(10, Math.round(score / 15));
+state.coins += coinsWon;
+state.games++;
+if(rightCount === QUESTIONS.length) state.perfects++;
+if(score > state.best) state.best = score;
+save();
+document.getElementById("finalScore").textContent = score + " PTS  •  +" + coinsWon + " 🪙";
+document.getElementById("emojiGrid").textContent = resultsGrid.join("");
+goScreen("scrEnd");
+}
+function buildShop(){
+const list = document.getElementById("shopList");
+list.innerHTML = "";
+SHOP_ITEMS.forEach(item => {
+const owned = state.owned.includes(item.id);
+const equipped = (item.type === "c" && state.char === item.icon) || (item.type === "h" && state.hat === item.icon);
+const row = document.createElement("div");
+row.className = "row";
+row.innerHTML = '' + item.icon + '' + item.name + '' + (item.type === "c" ? "Character" : "Hat") + '';
+const btn = document.createElement("button");
+btn.className = "btn btn-sm";
+if(equipped){
+btn.textContent = item.type === "h" ? "Remove" : "Equipped";
+btn.style.borderColor = "var(--green)";
+btn.style.color = "var(--green)";
+btn.addEventListener("click", () => {
+if(item.type === "h"){ state.hat = ""; save(); buildShop(); }
+});
+} else if(owned){
+btn.textContent = "Equip";
+btn.addEventListener("click", () => {
+if(item.type === "c") state.char = item.icon;
+else state.hat = item.icon;
+save();
+buildShop();
+});
+} else {
+btn.textContent = "🪙 " + item.price;
+btn.style.color = "var(--gold)";
+btn.addEventListener("click", () => {
+if(state.coins < item.price) return showToast("NOT ENOUGH COINS");
+state.coins -= item.price;
+state.owned.push(item.id);
+if(item.type === "c") state.char = item.icon;
+else state.hat = item.icon;
+save();
+buildShop();
+showToast("UNLOCKED!");
+});
+}
+row.appendChild(btn);
+list.appendChild(row);
+});
+}
+function buildBoard(){
+const rows = [
+{n:"CrispyPickle", av:"🦊", pts:1380},
+{n:"TurboNugget", av:"🤖", pts:1290},
+{n:state.name + " (You)", av:state.char, pts:state.best, me:true},
+{n:"SneakyWaffle", av:"🐺", pts:940}
+].sort((a,b) => b.pts - a.pts);
+document.getElementById("boardList").innerHTML = rows.map((r, i) => '#' + (i+1) + '  ' + r.av + ' ' + r.n + '' + r.pts + ' PTS').join("");
+}
+function buildAwards(){
+const list = [
+{t:"First Sniff", d:"Finish 1 puzzle", ok: state.games >= 1},
+{t:"Lie Detector", d:"Get 8/8 in a puzzle", ok: state.perfects >= 1},
+{t:"Fashion Doggo", d:"Unlock 3 items", ok: state.owned.length >= 3}
+];
+document.getElementById("awardList").innerHTML = list.map(a => '' + (a.ok ? '✅' : '🔒') + ' ' + a.t + '' + a.d + '').join("");
+}
+document.getElementById("btnStart").addEventListener("click", startGame);
+document.getElementById("btnNext").addEventListener("click", nextQuestion);
+document.getElementById("btnShop").addEventListener("click", () => goScreen("scrShop"));
+document.getElementById("homeDoggoBox").addEventListener("click", () => goScreen("scrShop"));
+document.getElementById("btnBoard").addEventListener("click", () => goScreen("scrBoard"));
+document.getElementById("btnAwards").addEventListener("click", () => goScreen("scrAwards"));
+document.getElementById("btnHow").addEventListener("click", () => goScreen("scrHow"));
+document.getElementById("btnProfile").addEventListener("click", () => goScreen("scrProfile"));
+document.querySelectorAll("[data-go]").forEach(btn => {
+btn.addEventListener("click", () => goScreen(btn.getAttribute("data-go")));
+});
+document.getElementById("btnShare").addEventListener("click", () => {
+const txt = "🐶 Funky Doggo\nScore: " + score + " PTS\n" + resultsGrid.join("") + "\nunkydoggo.github.io";
+if(navigator.clipboard) navigator.clipboard.writeText(txt);
+showToast("COPIED!");
+});
+document.getElementById("btnReroll").addEventListener("click", () => {
+state.name = makeName();
+save();
+showToast("NEW NAME!");
+});
+document.getElementById("btnLoadCode").addEventListener("click", () => {
+const val = document.getElementById("codeInput").value.trim().toUpperCase();
+if(val.length !== 5) return showToast("ENTER 5 CHARACTERS");
+state.code = val;
+save();
+showToast("CODE LOADED!");
+});
+save();
