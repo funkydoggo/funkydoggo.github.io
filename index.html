@@ -1,57 +1,243 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Funky Doggo Games</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Funky Doggo Games • Find the Fake</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
-:root{--bg:#090a10;--cd:#131622;--cd2:#1a1e2e;--pk:#ff2e93;--cy:#00f0ff;--yl:#ffd60a;--gr:#00f59b;--tx:#f4f6fb;--mt:#8e96b0}
-*{box-sizing:border-box}body{margin:0;padding:18px;background:radial-gradient(circle at top,#161b30,var(--bg) 65%);color:var(--tx);font-family:'Plus Jakarta Sans',sans-serif;font-size:17px;text-align:center;min-height:100vh}
-.c{max-width:520px;margin:0 auto}.bar{display:flex;justify-content:space-between;background:var(--cd);border:1px solid rgba(0,240,255,.35);padding:12px 18px;border-radius:16px;margin-bottom:24px;font-weight:800}
-.cn{color:var(--yl)}h1{font-family:'Outfit',sans-serif;font-weight:900;font-size:40px;line-height:1.05;background:linear-gradient(90deg,var(--cy),var(--pk));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:14px 0 8px}
-.sub{color:var(--mt);margin-bottom:26px;font-size:14px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
-.btn{display:block;width:100%;padding:16px;margin:10px 0;font-family:'Outfit',sans-serif;font-weight:700;font-size:18px;color:var(--tx);background:var(--cd);border:1px solid rgba(0,240,255,.4);border-radius:14px;cursor:pointer}
-.bp{background:linear-gradient(135deg,var(--pk),#b81dff);border:none;box-shadow:0 6px 24px rgba(255,46,147,.45);font-size:20px;padding:19px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sc{display:none}.sc.act{display:block}
-.cd{background:var(--cd);border:1px solid rgba(255,46,147,.35);border-radius:20px;padding:20px;margin-bottom:16px}
-.cb{width:100%;padding:15px;margin:8px 0;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:16px;background:var(--cd2);color:var(--tx);border:1px solid rgba(0,240,255,.35);border-radius:14px;cursor:pointer;text-align:left}
-.cb.ok{background:rgba(0,245,155,.18);border-color:var(--gr)}.cb.no{background:rgba(255,46,147,.2);border-color:var(--pk)}
-.av{width:86px;height:86px;margin:0 auto 14px;background:var(--cd2);border:2px solid var(--cy);border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:44px;position:relative}
-.ht{font-size:24px;position:absolute;top:2px}.si{display:flex;justify-content:space-between;align-items:center;padding:11px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
-.ts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--gr);color:#05130d;font-family:'Outfit',sans-serif;font-weight:800;padding:12px 22px;border-radius:14px;display:none}
+:root{
+  --bg:#090b10;
+  --surface:#121520;
+  --surface-2:#191e2e;
+  --border:rgba(255,255,255,0.08);
+  --pk:#ff2a85;
+  --pk-glow:rgba(255,42,133,0.35);
+  --cy:#00e5ff;
+  --yl:#ffd60a;
+  --gr:#00f59b;
+  --tx:#f5f7fc;
+  --mt:#8b94b0;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;padding:16px;
+  background:radial-gradient(circle at 50% -10%,#191d36 0%,var(--bg) 55%);
+  color:var(--tx);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:16px;
+  min-height:100vh;
+}
+.wrap{max-width:480px;margin:0 auto;padding-bottom:32px}
+
+/* Top Pill Header */
+.topbar{
+  display:flex;justify-content:space-between;align-items:center;
+  background:var(--surface);border:1px solid var(--border);
+  padding:10px 14px;border-radius:999px;margin-bottom:20px;
+}
+.user-pill{
+  display:flex;align-items:center;gap:8px;cursor:pointer;
+  font-weight:700;font-size:14px;color:var(--tx);
+}
+.mini-av{
+  width:28px;height:28px;border-radius:50%;background:var(--surface-2);
+  display:flex;align-items:center;justify-content:center;font-size:16px;position:relative;
+  border:1px solid var(--cy);
+}
+.mini-av span:first-child{position:absolute;top:-6px;font-size:11px}
+.coin-pill{
+  background:rgba(255,214,10,0.12);border:1px solid rgba(255,214,10,0.3);
+  color:var(--yl);font-weight:800;font-size:14px;
+  padding:5px 12px;border-radius:999px;
+}
+
+/* Hero & Cards */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:24px;padding:22px;margin-bottom:14px;
+  box-shadow:0 12px 32px rgba(0,0,0,0.35);
+}
+.hero{text-align:center;padding:26px 20px}
+.badge{
+  display:inline-block;background:rgba(0,229,255,0.12);color:var(--cy);
+  border:1px solid rgba(0,229,255,0.3);border-radius:999px;
+  padding:4px 12px;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+}
+h1{
+  font-family:'Outfit',sans-serif;font-weight:900;font-size:38px;line-height:1.05;
+  margin:12px 0 6px;letter-spacing:-0.5px;
+}
+h1 span{
+  background:linear-gradient(90deg,var(--cy),var(--pk));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.sub{color:var(--mt);font-size:14px;margin-bottom:20px;font-weight:600}
+
+/* Avatar Showcase */
+.av-stage{
+  width:96px;height:96px;margin:0 auto 16px;border-radius:28px;
+  background:linear-gradient(145deg,#1f2538,#131724);
+  border:2px solid var(--cy);
+  box-shadow:0 0 24px rgba(0,229,255,0.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:50px;position:relative;cursor:pointer;transition:transform .15s;
+}
+.av-stage:active{transform:scale(0.96)}
+.av-hat{position:absolute;top:-10px;font-size:28px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.6))}
+.av-tag{
+  position:absolute;bottom:-9px;background:var(--surface-2);border:1px solid var(--border);
+  font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;color:var(--cy);text-transform:uppercase;
+}
+
+/* Buttons */
+.btn{
+  width:100%;padding:15px 16px;border-radius:16px;border:1px solid var(--border);
+  background:var(--surface);color:var(--tx);
+  font-family:'Outfit',sans-serif;font-weight:700;font-size:16px;
+  cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn:hover{background:var(--surface-2);border-color:rgba(255,255,255,0.18)}
+.btn:active{transform:scale(0.98)}
+.btn-primary{
+  background:linear-gradient(135deg,var(--pk),#c81dff);
+  border:none;font-size:19px;font-weight:800;padding:18px;
+  box-shadow:0 8px 25px var(--pk-glow);margin-bottom:12px;
+}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-sm{padding:8px 14px;font-size:13px;border-radius:12px;width:auto}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+
+/* Screens */
+.sc{display:none;animation:fadeIn .2s ease}
+.sc.act{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* Gameplay */
+.hud-row{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;margin-bottom:10px}
+.timer-bar{width:100%;height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-bottom:16px}
+.timer-fill{height:100%;width:100%;background:linear-gradient(90deg,var(--cy),var(--pk));transition:width 0.25s linear}
+.cat-pill{
+  display:inline-block;background:rgba(255,42,133,0.14);color:var(--pk);
+  font-size:12px;font-weight:800;padding:4px 10px;border-radius:8px;letter-spacing:1px;
+}
+.choice{
+  width:100%;padding:16px;margin:8px 0;border-radius:16px;
+  background:var(--surface-2);border:1px solid var(--border);
+  color:var(--tx);font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:15px;
+  text-align:left;cursor:pointer;transition:all .15s;line-height:1.35;
+}
+.choice:hover:not(:disabled){border-color:var(--cy);transform:translateX(3px)}
+.choice.ok{background:rgba(0,245,155,0.16);border-color:var(--gr);color:#fff}
+.choice.no{background:rgba(255,42,133,0.18);border-color:var(--pk);opacity:0.85}
+.choice.dim{opacity:0.45}
+.explain{
+  margin-top:14px;padding:14px;border-radius:14px;
+  background:rgba(255,214,10,0.08);border:1px solid rgba(255,214,10,0.25);
+  color:var(--yl);font-size:14px;font-weight:600;display:none;text-align:left;
+}
+
+/* Lists (Shop, Leaderboard, Awards, Archive) */
+.list-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 0;border-bottom:1px solid var(--border);text-align:left;
+}
+.list-row:last-child{border-bottom:none}
+.sale-tag{
+  background:var(--pk);color:#fff;font-size:10px;font-weight:800;
+  padding:2px 6px;border-radius:6px;margin-left:6px;vertical-align:middle;
+}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{
+  flex:1;padding:10px;border-radius:12px;background:var(--surface-2);
+  border:1px solid var(--border);color:var(--mt);font-weight:700;font-size:13px;cursor:pointer;
+}
+.tab.act{background:rgba(0,229,255,0.14);border-color:var(--cy);color:var(--cy)}
+
+/* Secret Code Box */
+.code-box{
+  font-family:'Outfit',sans-serif;font-size:26px;font-weight:900;letter-spacing:4px;
+  background:var(--surface-2);border:1px dashed var(--cy);color:var(--cy);
+  padding:12px;border-radius:14px;margin:10px 0;text-align:center;
+}
+input.inp{
+  width:100%;padding:12px;border-radius:12px;background:var(--surface-2);
+  border:1px solid var(--border);color:var(--tx);font-family:'Outfit',sans-serif;
+  font-size:16px;font-weight:700;text-align:center;text-transform:uppercase;margin-bottom:8px;
+}
+
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  background:var(--gr);color:#04140d;font-family:'Outfit',sans-serif;font-weight:800;
+  padding:12px 22px;border-radius:999px;box-shadow:0 8px 20px rgba(0,245,155,0.3);
+  display:none;z-index:99;font-size:14px;
+}
 </style>
 </head>
 <body>
-<div class="c">
-<div class="bar"><span id="hud">👾 PLAYER 1</span><span class="cn">🪙 <span id="cc">0</span></span></div>
-<div id="mSc" class="sc act"><h1>FUNKY DOGGO<br>GAMES</h1><div class="sub">Spot The Fake • 8-Round Challenge</div><button class="btn bp" onclick="stG()">▶ PLAY TODAY'S PUZZLE</button><div class="g2"><button class="btn" onclick="sh('sSc')">🎭 CHARACTERS</button><button class="btn" onclick="sh('aSc')">🏅 AWARDS</button></div><button class="btn" onclick="sh('hSc')">📘 HOW TO PLAY</button></div>
-<div id="gSc" class="sc"><div class="cd"><div style="display:flex;justify-content:space-between;margin-bottom:10px;font-weight:800"><span>Q <span id="qN">1</span>/8</span><span style="color:var(--yl)">⏱️ <span id="tL">30</span>s</span><span style="color:var(--cy)">PTS: <span id="sV">0</span></span></div><div id="cT" style="color:var(--pk);font-size:13px;font-weight:800"></div><h2 style="margin:8px 0 14px;font-family:'Outfit',sans-serif;font-size:24px">Which statement is FAKE?</h2><div id="cB"></div><p id="ex" style="color:var(--yl);font-weight:700;font-size:15px"></p><button id="nB" class="btn bp" style="display:none" onclick="nxQ()">NEXT ➡</button></div></div>
-<div id="rSc" class="sc"><div class="cd"><div class="av"><span class="ht" id="rH"></span><span id="rC">👾</span></div><h2 style="font-family:'Outfit',sans-serif;font-size:28px;color:var(--gr);margin:4px 0">PUZZLE COMPLETE!</h2><p id="fS" style="font-size:22px;font-weight:800"></p><p id="eG" style="font-size:25px;letter-spacing:2px"></p><button class="btn bp" onclick="shR()">📋 SHARE RESULT</button><button class="btn" onclick="sh('mSc')">⬅ MENU</button></div></div>
-<div id="sSc" class="sc"><div class="cd"><h2 style="font-family:'Outfit',sans-serif;font-size:24px;color:var(--cy);margin-top:0">EQUIP CHARACTER</h2><div class="av"><span class="ht" id="sH"></span><span id="sC">👾</span></div><div id="sL"></div></div><button class="btn" onclick="sh('mSc')">⬅ MENU</button></div>
-<div id="aSc" class="sc"><div class="cd"><h2 style="font-family:'Outfit',sans-serif;font-size:24px;color:var(--yl);margin-top:0">ACHIEVEMENTS</h2><div id="aL" style="text-align:left"></div></div><button class="btn" onclick="sh('mSc')">⬅ MENU</button></div>
-<div id="hSc" class="sc"><div class="cd"><h2 style="font-family:'Outfit',sans-serif;font-size:24px;color:var(--pk);margin-top:0">HOW TO PLAY</h2><p style="color:var(--mt)">8 rounds, 4 facts each—3 are TRUE and 1 is FAKE. Tap the FAKE before time runs out to earn 🪙 Coins and unlock characters!</p></div><button class="btn" onclick="sh('mSc')">⬅ MENU</button></div>
-</div>
-<div id="ts" class="ts">COPIED!</div>
-<script>
-const Q=[
-{c:"GAMES",f:"Pac-Man was originally called 'Cheese Chaser'.",r:["Mario was first called 'Jumpman'.","Tetris was created in the Soviet Union.","PlayStation began as a Nintendo project."],e:"It was originally called 'Puck-Man'!"},
-{c:"SPACE",f:"Venus is the closest planet to the Sun.",r:["A day on Venus is longer than its year.","Neutron stars spin 600 times a second.","Moon footprints last millions of years."],e:"Mercury is closest to the Sun!"},
-{c:"ANIMALS",f:"Octopuses have two hearts and green blood.",r:["Wombats produce cube-shaped poop.","A group of flamingos is a flamboyance.","Sea otters hold hands while sleeping."],e:"Octopuses have 3 hearts and blue blood!"},
-{c:"FOOD",f:"White chocolate is made from roasted cocoa solids.",r:["Honey never spoils in sealed jars.","Peanuts are legumes, not tree nuts.","Carrots were originally purple and yellow."],e:"White chocolate uses cocoa butter, not solids!"},
-{c:"MOVIES",f:"Gandalf in Lord of the Rings was played by Patrick Stewart.",r:["Jurassic Park T-Rex roars used baby elephants.","Toy Story was the first full CGI feature film.","Darth Vader has ~12 mins of screen time in Star Wars."],e:"Gandalf was played by Ian McKellen!"},
-{c:"SCIENCE",f:"Sound travels faster through air than water.",r:["Hot water can freeze faster than cold.","Bananas are naturally slightly radioactive.","Lightning is 5x hotter than the Sun's surface."],e:"Sound travels 4x faster in water!"},
-{c:"HISTORY",f:"Oxford University is younger than the Aztec Empire.",r:["Cleopatra lived closer to the Moon landing than the Pyramids.","Nintendo was founded in 1889 making cards.","Sharks existed before trees."],e:"Oxford began around 1096—200+ years before the Aztecs!"},
-{c:"WORLD",f:"Australia is narrower than the Moon's diameter.",r:["Canada has more lakes than the rest of the world.","Africa sits in all four hemispheres.","Mount Everest grows a few millimeters yearly."],e:"Australia (~4,000 km) is wider than the Moon (3,474 km)!"}
-];
-const I=[{id:"c1",t:"c",i:"👾",n:"Neon Invader",p:0},{id:"c2",t:"c",i:"👻",n:"Cyber Ghost",p:40},{id:"c3",t:"c",i:"🤖",n:"Mecha Bot",p:75},{id:"c4",t:"c",i:"🦊",n:"Laser Fox",p:110},{id:"c5",t:"c",i:"🐉",n:"Void Dragon",p:160},{id:"c6",t:"c",i:"💀",n:"Glitch Skull",p:220},{id:"h1",t:"h",i:"👑",n:"Voltage Crown",p:60},{id:"h2",t:"h",i:"🕶️",n:"Midnight Visor",p:45},{id:"h3",t:"h",i:"⚡",n:"Plasma Bolt",p:90}];
-let S=JSON.parse(localStorage.getItem("fdMod"))||{c:50,o:["c1"],ch:"👾",ht:"",g:0,pf:0};
-function sv(){localStorage.setItem("fdMod",JSON.stringify(S));cc.textContent=S.c;hud.textContent=`${S.ch}${S.ht} PLAYER 1`;sC.textContent=S.ch;sH.textContent=S.ht;rC.textContent=S.ch;rH.textContent=S.ht}
-function toast(m){ts.textContent=m;ts.style.display="block";setTimeout(()=>ts.style.display="none",1800)}
-function sh(id){document.querySelectorAll(".sc").forEach(x=>x.classList.remove("act"));document.getElementById(id).classList.add("act");if(id=="sSc")rS();if(id=="aSc")rA()}
-let cq=0,sc=0,tl=30,ti=null,em=[];
-function stG(){cq=0;sc=0;em=[];sh("gSc");ldQ()}
-function ldQ(){clearInterval(ti);tl=30;tL.textContent=tl;qN.textContent=cq+1;sV.textContent=sc;ex.textContent="";nB.style.display="none";let q=Q[cq];cT.textContent=q.c;let op=[{t:q.f,fk:1},...q.r.map(x=>({t:x,fk:0}))].sort(()=>Math.random()-.5);cB.innerHTML="";op.forEach(o=>{let b=document.createElement("button");b.className="cb";b.textContent=o.t;b.onclick=()=>ans(b,o.fk,q.e);cB.appendChild(b)});ti=setInterval(()=>{tl--;tL.textContent=tl;if(tl<=0){clearInterval(ti);ans(null,0,"Time up! "+q.e)}},1000)}
-function ans(b,fk,e){clearInterval(ti);document.querySelectorAll(".cb").forEach(x=>x.disabled=1);if(fk){if(b)b.classList.add("ok");sc+=10+tl;S.c+=15;em.push("🟩");ex.textContent="✅ FAKE SPOTTED! (+15🪙) "+e}else{if(b)b.classList.add("no");em.push("🟥");ex.textContent="❌ THAT WAS TRUE! "+e}sV.textContent=sc;sv();nB.style.display="block"}
-function nxQ(){cq++;cq<Q.length?ldQ():fin()}
-function fin(){S.g++;if(!em.includes("🟥"))S.pf++;sv();fS.textContent=`Final Score: ${sc} pts`;eG.textContent=em.join("");sh("rSc")}
-function shR(){navigator.clipboard.writeText(`${S.ch} Funky Doggo Games\nScore: ${sc}/320\n${em.join("")}\nhttps://funkydoggo.github.io/funkydoggogames`);toast("COPIED!")}
+
+<div class="wrap">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="user-pill" onclick="sh('accSc')">
+      <div class="mini-av"><span id="tHat"></span><span id="tChar">🐶</span></div>
+      <span id="tName">FunkyPup</span>
+      <span style="color:var(--mt);font-size:12px">▾</span>
+    </div>
+    <div class="coin-pill">🪙 <span id="cc">50</span></div>
+  </div>
+
+  <!-- MAIN MENU -->
+  <div id="mSc" class="sc act">
+    <div class="card hero">
+      <div class="badge" id="puzBadge">DAILY PUZZLE #1</div>
+      <h1>FUNKY <span>DOGGO</span></h1>
+      <div class="sub">3 True Facts. 1 Fake. Spot the Lie.</div>
+
+      <div class="av-stage" onclick="sh('sSc')" title="Customize Doggo">
+        <span class="av-hat" id="mHat"></span>
+        <span id="mChar">🐶</span>
+        <span class="av-tag">Customize</span>
+      </div>
+
+      <button class="btn btn-primary" onclick="startGame(false)">▶ PLAY TODAY'S PUZZLE</button>
+      <div style="font-size:12px;color:var(--mt);font-weight:600">
+        Next daily puzzle in <span id="cdTimer" style="color:var(--cy)">00:00:00</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <button class="btn" onclick="sh('sSc')">🎨 Customize</button>
+      <button class="btn" onclick="sh('lSc')">🏆 Leaderboard</button>
+      <button class="btn" onclick="sh('arSc')">📅 Archive</button>
+      <button class="btn" onclick="sh('aSc')">🏅 Awards</button>
+    </div>
+    <button class="btn" onclick="sh('hSc')">📘 How to Play</button>
+  </div>
+
+  <!-- GAMEPLAY SCREEN -->
+  <div id="gSc" class="sc">
+    <div class="card">
+      <div class="hud-row">
+        <span>ROUND <span id="qN">1</span>/8</span>
+        <span style="color:var(--yl)">⏱️ <span id="tL">30</span>s</span>
+        <span style="color:var(--cy)">PTS: <span id="sV">0</span></span>
+      </div>
+      <div class="timer-bar"><div class="timer-fill" id="tBar"></div></div>
+      <div class="cat-pill" id="cT">CATEGORY</div>
+      <h2 style="font-family:'Outfit',sans-serif;font-size:22px;margin:10px 0 14px">Which statement is FAKE?</h2>
+      <div id="cB"></div>
+      <div class="explain" id="ex"></div>
+      <button id="nB" class="btn btn-primary" style="display:none;margin-top:16px;margin-bottom:0" onclick="nxQ()">NEXT ROUND ➔</button>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="rSc" class="sc">
+    <div class="card" style="text-align:center">
+      <div class="av-stage"><span class="av-hat" id="rH"></span><span id="rC">🐶</span></div>
+      <div class="badge" id="rModeBadge">DAILY COMPLETE</div>
+      <h2 style="font-family:'Outfit',sans-serif;font-size:28px;color:var(--gr);margin:10px 0 4px">PUZZLE SOLVED!</h2>
+      <p id="fS" style="font-size:20px;font-weight:800;margin:6px 0"></p>
