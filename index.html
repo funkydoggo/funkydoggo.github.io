@@ -43,138 +43,33 @@ input{width:100%;padding:12px;border-radius:12px;background:var(--tl);border:1.5
 <body>
 <div class="w" id="app"></div><div class="ts" id="ts"></div>
 <script>
-const PZ=[
-{id:1,t:"Daily #1 • Classic Mix",q:[
-{c:"GAMES",f:"Pac-Man was originally called 'Cheese Chaser'.",r:["Mario was first called 'Jumpman'.","Tetris was created in the Soviet Union.","PlayStation began as a Nintendo project."],e:"It was originally called 'Puck-Man'!"},
-{c:"SPACE",f:"Venus is the closest planet to the Sun.",r:["A day on Venus is longer than its year.","Neutron stars spin 600 times a second.","Moon footprints last millions of years."],e:"Mercury is closest to the Sun!"},
-{c:"ANIMALS",f:"Octopuses have two hearts and green blood.",r:["Wombats produce cube-shaped poop.","A group of flamingos is a flamboyance.","Sea otters hold hands while sleeping."],e:"Octopuses have 3 hearts and blue blood!"},
-{c:"FOOD",f:"White chocolate is made from roasted cocoa solids.",r:["Honey never spoils in sealed jars.","Peanuts are legumes, not tree nuts.","Carrots were originally purple and yellow."],e:"White chocolate uses cocoa butter, not solids!"},
-{c:"MOVIES",f:"Gandalf in Lord of the Rings was played by Patrick Stewart.",r:["Jurassic Park T-Rex roars used baby elephants.","Toy Story was the first full CGI feature film.","Darth Vader has ~12 mins of screen time in Star Wars."],e:"Gandalf was played by Ian McKellen!"},
-{c:"SCIENCE",f:"Sound travels faster through air than water.",r:["Hot water can freeze faster than cold.","Bananas are naturally slightly radioactive.","Lightning is 5x hotter than the Sun's surface."],e:"Sound travels 4x faster in water!"},
-{c:"HISTORY",f:"Oxford University is younger than the Aztec Empire.",r:["Cleopatra lived closer to the Moon landing than the Pyramids.","Nintendo was founded in 1889 making cards.","Sharks existed before trees."],e:"Oxford began around 1096—200+ years before the Aztecs!"},
-{c:"WORLD",f:"Australia is narrower than the Moon's diameter.",r:["Canada has more lakes than the rest of the world.","Africa sits in all four hemispheres.","Mount Everest grows a few millimeters yearly."],e:"Australia (~4,000 km) is wider than the Moon (3,474 km)!"}
-]},
-{id:0,t:"Archive #0 • Launch Warmup",q:[
-{c:"TECH",f:"The first computer mouse was made of solid aluminum.",r:["The first webcam watched a coffee pot.","Email existed before the World Wide Web.","The 'Save' icon is a 3.5-inch floppy disk."],e:"Douglas Engelbart's first mouse in 1964 was carved from wood!"},
-{c:"NATURE",f:"Bananas grow on tall hardwood trees.",r:["Strawberries aren't technically berries.","Bamboo can grow up to 35 inches in a single day.","A group of crows is called a murder."],e:"Banana plants are giant herbs, not trees!"},
-{c:"BODY",f:"Humans share 99% of their DNA with pineapples.",r:["Your nose and ears never stop growing.","Stomach acid can dissolve razor blades.","Humans glow faintly in the dark."],e:"Humans share ~60% of DNA with bananas!"},
-{c:"GEOGRAPHY",f:"Iceland is covered in 90% permanent ice sheets.",r:["Russia spans 11 time zones.","Vatican City is the smallest country on Earth.","Istanbul sits on two continents."],e:"Only ~11% of Iceland has glaciers—Greenland is the icy one!"},
-{c:"SPORTS",f:"Golf balls have exactly 100 dimples.",r:["Olympic gold medals are mostly sterling silver.","Basketball was originally played with a soccer ball.","A standard marathon is 26.2 miles."],e:"Most golf balls have 300 to 500 dimples!"},
-{c:"ANIMALS",f:"Dalmatian puppies are born with all their spots.",r:["Sloths take up to two weeks to digest a meal.","Koalas have fingerprints almost identical to humans.","Cows have best friends."],e:"Dalmatians are born completely white!"},
-{c:"MUSIC",f:"Beethoven wrote his 9th Symphony while completely blind.",r:["Mozart wrote his first symphony at age eight.","Vinyl records are played from the outside in.","Queen's 'Bohemian Rhapsody' has no chorus."],e:"Beethoven was deaf, not blind!"},
-{c:"FOOD",f:"French fries were invented in Paris, France.",r:["Apples float because they are 25% air.","Almonds belong to the peach family.","Ketchup was sold as medicine in the 1830s."],e:"French fries originated in Belgium!"}
-]}
-];
-const SH=[{id:"c1",t:"c",i:"🐶",n:"Funky Doggo",p:0},{id:"c2",t:"c",i:"🦊",n:"Neon Fox",p:40},{id:"c3",t:"c",i:"🤖",n:"Cyber Pup",p:75},{id:"c4",t:"c",i:"🐺",n:"Void Wolf",p:110},{id:"c5",t:"c",i:"🐉",n:"Plasma Dragon",p:160},{id:"h1",t:"h",i:"🕶️",n:"Shades",p:45},{id:"h2",t:"h",i:"👑",n:"Gold Crown",p:65},{id:"h3",t:"h",i:"🎧",n:"Headphones",p:85},{id:"h4",t:"h",i:"⚡",n:"Plasma Bolt",p:100}];
-const A=["Funky","Sneaky","Crispy","Turbo","Soggy","Spicy","Dizzy","Neon"],N=["Doggo","Pickle","Nugget","Pupper","Biscuit","Waffle","Badger","Taco"];
-const mkC=()=>Array.from({length:5},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join("");
-const mkN=()=>A[Math.floor(Math.random()*8)]+N[Math.floor(Math.random()*8)];
-let S=JSON.parse(localStorage.getItem("dgV10"))||{nm:mkN(),cd:mkC(),cn:50,st:1,ow:["c1"],ch:"🐶",ht:"",gm:0,pf:0,bs:0};
-let sc="home",lt="daily",pz=PZ[0],ar=false,qi=0,pt=0,tm=30,gr=[],an=false,pk=-1,op=[],iv=null;
-const sv=()=>localStorage.setItem("dgV10",JSON.stringify(S));
+const PZ=Array.of(
+{id:1,t:"Daily #1 • Classic Mix",q:Array.of(
+{c:"GAMES",f:"Pac-Man was originally called 'Cheese Chaser'.",r:Array.of("Mario was first called 'Jumpman'.","Tetris was created in the Soviet Union.","PlayStation began as a Nintendo project."),e:"It was originally called 'Puck-Man'!"},
+{c:"SPACE",f:"Venus is the closest planet to the Sun.",r:Array.of("A day on Venus is longer than its year.","Neutron stars spin 600 times a second.","Moon footprints last millions of years."),e:"Mercury is closest to the Sun!"},
+{c:"ANIMALS",f:"Octopuses have two hearts and green blood.",r:Array.of("Wombats produce cube-shaped poop.","A group of flamingos is a flamboyance.","Sea otters hold hands while sleeping."),e:"Octopuses have 3 hearts and blue blood!"},
+{c:"FOOD",f:"White chocolate is made from roasted cocoa solids.",r:Array.of("Honey never spoils in sealed jars.","Peanuts are legumes, not tree nuts.","Carrots were originally purple and yellow."),e:"White chocolate uses cocoa butter, not solids!"},
+{c:"MOVIES",f:"Gandalf in Lord of the Rings was played by Patrick Stewart.",r:Array.of("Jurassic Park T-Rex roars used baby elephants.","Toy Story was the first full CGI feature film.","Darth Vader has ~12 mins of screen time in Star Wars."),e:"Gandalf was played by Ian McKellen!"},
+{c:"SCIENCE",f:"Sound travels faster through air than water.",r:Array.of("Hot water can freeze faster than cold.","Bananas are naturally slightly radioactive.","Lightning is 5x hotter than the Sun's surface."),e:"Sound travels 4x faster in water!"},
+{c:"HISTORY",f:"Oxford University is younger than the Aztec Empire.",r:Array.of("Cleopatra lived closer to the Moon landing than the Pyramids.","Nintendo was founded in 1889 making cards.","Sharks existed before trees."),e:"Oxford began around 1096—200+ years before the Aztecs!"},
+{c:"WORLD",f:"Australia is narrower than the Moon's diameter.",r:Array.of("Canada has more lakes than the rest of the world.","Africa sits in all four hemispheres.","Mount Everest grows a few millimeters yearly."),e:"Australia (~4,000 km) is wider than the Moon (3,474 km)!"}
+)},
+{id:0,t:"Archive #0 • Launch Warmup",q:Array.of(
+{c:"TECH",f:"The first computer mouse was made of solid aluminum.",r:Array.of("The first webcam watched a coffee pot.","Email existed before the World Wide Web.","The 'Save' icon is a 3.5-inch floppy disk."),e:"Douglas Engelbart's first mouse in 1964 was carved from wood!"},
+{c:"NATURE",f:"Bananas grow on tall hardwood trees.",r:Array.of("Strawberries aren't technically berries.","Bamboo can grow up to 35 inches in a single day.","A group of crows is called a murder."),e:"Banana plants are giant herbs, not trees!"},
+{c:"BODY",f:"Humans share 99% of their DNA with pineapples.",r:Array.of("Your nose and ears never stop growing.","Stomach acid can dissolve razor blades.","Humans glow faintly in the dark."),e:"Humans share ~60% of DNA with bananas!"},
+{c:"GEOGRAPHY",f:"Iceland is covered in 90% permanent ice sheets.",r:Array.of("Russia spans 11 time zones.","Vatican City is the smallest country on Earth.","Istanbul sits on two continents."),e:"Only ~11% of Iceland has glaciers—Greenland is the icy one!"},
+{c:"SPORTS",f:"Golf balls have exactly 100 dimples.",r:Array.of("Olympic gold medals are mostly sterling silver.","Basketball was originally played with a soccer ball.","A standard marathon is 26.2 miles."),e:"Most golf balls have 300 to 500 dimples!"},
+{c:"ANIMALS",f:"Dalmatian puppies are born with all their spots.",r:Array.of("Sloths take up to two weeks to digest a meal.","Koalas have fingerprints almost identical to humans.","Cows have best friends."),e:"Dalmatians are born completely white!"},
+{c:"MUSIC",f:"Beethoven wrote his 9th Symphony while completely blind.",r:Array.of("Mozart wrote his first symphony at age eight.","Vinyl records are played from the outside in.","Queen's 'Bohemian Rhapsody' has no chorus."),e:"Beethoven was deaf, not blind!"},
+{c:"FOOD",f:"French fries were invented in Paris, France.",r:Array.of("Apples float because they are 25% air.","Almonds belong to the peach family.","Ketchup was sold as medicine in the 1830s."),e:"French fries originated in Belgium!"}
+)}
+);
+const SH=Array.of({id:"c1",t:"c",i:"🐶",n:"Funky Doggo",p:0},{id:"c2",t:"c",i:"🦊",n:"Neon Fox",p:40},{id:"c3",t:"c",i:"🤖",n:"Cyber Pup",p:75},{id:"c4",t:"c",i:"🐺",n:"Void Wolf",p:110},{id:"c5",t:"c",i:"🐉",n:"Plasma Dragon",p:160},{id:"h1",t:"h",i:"🕶️",n:"Shades",p:45},{id:"h2",t:"h",i:"👑",n:"Gold Crown",p:65},{id:"h3",t:"h",i:"🎧",n:"Headphones",p:85},{id:"h4",t:"h",i:"⚡",n:"Plasma Bolt",p:100});
+const A=Array.of("Funky","Sneaky","Crispy","Turbo","Soggy","Spicy","Dizzy","Neon"),N=Array.of("Doggo","Pickle","Nugget","Pupper","Biscuit","Waffle","Badger","Taco");
+const mkC=()=>Array.from({length:5},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789".charAt(Math.floor(Math.random()*32))).join("");
+const mkN=()=>A.at(Math.floor(Math.random()*8))+N.at(Math.floor(Math.random()*8));
+let S=JSON.parse(localStorage.getItem("dgV12"))||{nm:mkN(),cd:mkC(),cn:50,st:1,ow:Array.of("c1"),ch:"🐶",ht:"",gm:0,pf:0,bs:0};
+let sc="home",lt="daily",pz=PZ.at(0),ar=false,qi=0,pt=0,tm=30,gr=new Array(),an=false,pk=-1,op=new Array(),iv=null;
+const sv=()=>localStorage.setItem("dgV12",JSON.stringify(S));
 const tst=m=>{const t=document.getElementById("ts");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",1800)};
-const clk=()=>{const n=new Date(),x=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),d=Math.floor((x-n)/1000);return[Math.floor(d/3600),Math.floor((d%3600)/60),d%60].map(v=>String(v).padStart(2,"0")).join(":")};
-setInterval(()=>{const c=document.getElementById("ck");if(c)c.textContent=clk()},1000);
-const nav=s=>{clearInterval(iv);sc=s;rn()};
-const stG=(a,i)=>{ar=a;pz=PZ[i];qi=0;pt=0;gr=[];sc="game";ldQ()};
-function ldQ(){
-clearInterval(iv);an=false;pk=-1;tm=30;const q=pz.q[qi];
-op=[{x:q.f,f:1},...q.r.map(x=>({x,f:0}))].sort(()=>Math.random()-.5);rn();
-iv=setInterval(()=>{tm--;const t=document.getElementById("tt"),b=document.getElementById("tb");if(t)t.textContent=tm;if(b)b.style.width=(tm/30100)+"%";if(tm<=0){clearInterval(iv);chK(-1)}},1000);
-}
-function chK(i){if(an)return;an=true;pk=i;clearInterval(iv);if(i>=0&&op[i].f){pt+=100+tm3;gr.push("🟩")}else gr.push("🟥");rn()}
-function nxQ(){
-qi++;if(qi<pz.q.length){ldQ();return}
-const ok=gr.filter(x=>x==="🟩").length,rw=Math.max(10,Math.round(pt/15)),wn=ar?Math.floor(rw/2):rw;
-S.cn+=wn;S.gm++;if(ok===pz.q.length)S.pf++;if(!ar&&pt>S.bs)S.bs=pt;S.lw=wn;sv();sc="end";rn();
-}
-const E=(g,c,t)=>{const e=document.createElement(g);if(c)e.className=c;if(t!==undefined)e.textContent=t;return e};
-const DG=()=>{const d=E("div","dg");d.append(E("span","ht",S.ht),E("span","",S.ch));return d};
-const BK=()=>{const b=E("button","bt","⬅ Back to Menu");b.onclick=()=>nav("home");return b};
-function rn(){
-const app=document.getElementById("app");app.innerHTML="";
-const tp=E("div","top"),ub=E("button","ub",S.ch+" "+S.nm+" ▼");ub.onclick=()=>nav("prof");
-const tr=E("div",""),s1=E("span","ps","🔥 "+S.st),s2=E("span","ps","🪙 "+S.cn);s1.style.color="var(--pk)";s2.style.color="var(--gd)";
-tr.append(s1,s2);tp.append(ub,tr);app.appendChild(tp);
-if(sc==="home"){
-const bx=E("div","bx hb");bx.appendChild(E("div","dp","DAILY PUZZLE • 8 ROUNDS"));
-const dg=DG();dg.appendChild(E("span","ed","EDIT"));dg.onclick=()=>nav("shop");bx.appendChild(dg);
-const h1=E("h1");h1.append("FUNKY ");const sp=E("span","","DOGGO");sp.style.color="var(--cy)";h1.appendChild(sp);bx.appendChild(h1);
-const sb=E("div","","3 True Facts • 1 Fake • Spot the Lie");sb.style.cssText="color:var(--mt);font-size:14px;margin-bottom:18px";bx.appendChild(sb);
-const pl=E("button","bt bp","▶ PLAY TODAY'S PUZZLE");pl.onclick=()=>stG(false,0);bx.appendChild(pl);
-const cd=E("div","");cd.style.cssText="font-size:13px;color:var(--mt)";cd.append("Next puzzle in ");const ck=E("span","",clk());ck.id="ck";ck.style.cssText="color:var(--cy);font-weight:700";cd.appendChild(ck);bx.appendChild(cd);
-app.appendChild(bx);
-const g2=E("div","g2");
-[["🎨 Shop & Locker","shop"],["🏆 Leaderboard","board"],["📅 Archive","arch"],["🏅 Awards","awd"]].forEach(([l,k])=>{const b=E("button","bt",l);b.onclick=()=>nav(k);g2.appendChild(b)});
-app.appendChild(g2);const hw=E("button","bt","📘 How to Play");hw.onclick=()=>nav("how");app.appendChild(hw);
-}
-if(sc==="game"){
-const q=pz.q[qi],bx=E("div","bx"),hd=E("div","hd");
-const s1=E("span","","ROUND "+(qi+1)+"/8"),s2=E("span",""),tt=E("span","",tm),s3=E("span","","PTS: "+pt);
-s2.style.color="var(--gd)";s3.style.color="var(--cy)";tt.id="tt";s2.append("⏱️ ",tt,"s");hd.append(s1,s2,s3);
-bx.appendChild(hd);const bg=E("div","bg"),bf=E("div","bf");bf.id="tb";bf.style.width=(tm/30100)+"%";bg.appendChild(bf);bx.appendChild(bg);
-bx.appendChild(E("div","ct",q.c));const h2=E("h2","","Which statement is FAKE?");h2.style.cssText="margin:4px 0 12px;font-size:21px";bx.appendChild(h2);
-op.forEach((o,i)=>{const b=E("button","op",o.x);if(an){b.disabled=true;if(o.f)b.classList.add("ok");else if(i===pk)b.classList.add("no");else b.classList.add("fd")}else b.onclick=()=>chK(i);bx.appendChild(b)});
-if(an){const ok=pk>=0&&op[pk].f;bx.appendChild(E("div","nt",(ok?"✅ Correct! ":(pk===-1?"⏰ Time's up! ":"❌ Wrong! "))+q.e));const nx=E("button","bt bp","NEXT QUESTION ➔");nx.style.cssText="margin-top:14px;margin-bottom:0";nx.onclick=nxQ;bx.appendChild(nx)}
-app.appendChild(bx);
-}
-if(sc==="end"){
-const bx=E("div","bx");bx.style.textAlign="center";bx.appendChild(DG());
-const h2=E("h2","","PUZZLE DONE!");h2.style.cssText="color:var(--gr);margin:6px 0";bx.appendChild(h2);
-const fs=E("div","",pt+" PTS  •  +"+(S.lw||10)+" 🪙");fs.style.cssText="font-size:20px;font-weight:700;margin:8px 0";bx.appendChild(fs);
-const eg=E("div","",gr.join(""));eg.style.cssText="font-size:24px;letter-spacing:3px;margin:12px 0";bx.appendChild(eg);
-const sh=E("button","bt bp","📋 SHARE RESULT");sh.onclick=()=>{navigator.clipboard?.writeText("🐶 Funky Doggo\nScore: "+pt+" PTS\n"+gr.join("")+"\nunkydoggo.github.io");tst("COPIED!")};
-bx.append(sh,BK());app.appendChild(bx);
-}
-if(sc==="shop"){
-const bx=E("div","bx"),h2=E("h2","","SHOP & LOCKER");h2.style.cssText="margin-top:0;text-align:center;color:var(--cy)";bx.append(h2,DG());
-SH.forEach(it=>{
-const ow=S.ow.includes(it.id),eq=(it.t==="c"&&S.ch===it.i)||(it.t==="h"&&S.ht===it.i),rw=E("div","rw");
-const lf=E("div","");lf.style.cssText="display:flex;align-items:center;gap:10px";
-const ic=E("span","",it.i);ic.style.fontSize="28px";const inf=E("div",""),nm=E("div","",it.n),tp=E("div","",it.t==="c"?"Character":"Hat");
-nm.style.fontWeight="700";tp.style.cssText="font-size:12px;color:var(--mt)";inf.append(nm,tp);lf.append(ic,inf);
-const b=E("button","bt bs");
-if(eq){b.textContent=it.t==="h"?"Remove":"Equipped";b.style.cssText="border-color:var(--gr);color:var(--gr)";b.onclick=()=>{if(it.t==="h"){S.ht="";sv();rn()}}}
-else if(ow){b.textContent="Equip";b.onclick=()=>{if(it.t==="c")S.ch=it.i;else S.hat=it.i;sv();rn()}}
-else{b.textContent="🪙 "+it.p;b.style.color="var(--gd)";b.onclick=()=>{if(S.cn<it.p)return tst("NOT ENOUGH COINS");S.cn-=it.p;S.ow.push(it.id);if(it.t==="c")S.ch=it.i;else S.hat=it.i;sv();rn();tst("UNLOCKED!")}}
-rw.append(lf,b);bx.appendChild(rw);
-});app.append(bx,BK());
-}
-if(sc==="board"){
-const bx=E("div","bx"),h2=E("h2","","LEADERBOARD");h2.style.cssText="margin-top:0;text-align:center;color:var(--cy)";bx.appendChild(h2);
-const tb=E("div","tb");[["Daily","daily"],["Weekly","weekly"],["All-Time","all"]].forEach(([l,k])=>{const t=E("button","t"+(lt===k?" ac":""),l);t.onclick=()=>{lt=k;rn()};tb.appendChild(t)});bx.appendChild(tb);
-const m=lt==="daily"?1:lt==="weekly"?4:10;
-[{n:"CrispyPickle",a:"🦊👑",p:1380m},{n:"TurboNugget",a:"🤖🕶️",p:1290m},{n:S.nm+" (You)",a:S.ch+S.hat,p:S.bs(lt==="daily"?1:Math.max(1,S.gm)),me:1},{n:"SneakyWaffle",a:"🐺🎧",p:940*m}].sort((a,b)=>b.p-a.p).forEach((r,i)=>{
-const rw=E("div","rw");if(r.me)rw.style.cssText="background:var(--tl);padding:12px 10px;border-radius:10px";
-const lf=E("div","","#"+(i+1)+"  "+r.a+" "+r.n),rt=E("div","",r.p+" PTS");lf.style.fontWeight="700";rt.style.cssText="color:var(--cy);font-weight:700";
-rw.append(lf,rt);bx.appendChild(rw);
-});app.append(bx,BK());
-}
-if(sc==="arch"){
-const bx=E("div","bx"),h2=E("h2","","PUZZLE ARCHIVE");h2.style.cssText="margin-top:0;text-align:center;color:var(--pk)";bx.appendChild(h2);
-PZ.forEach((p,i)=>{const rw=E("div","rw"),inf=E("div",""),t=E("div","",p.t),s=E("div","","8 Rounds • Half Coins");t.style.fontWeight="700";s.style.cssText="font-size:12px;color:var(--mt)";inf.append(t,s);const b=E("button","bt bs","Play");b.onclick=()=>stG(true,i);rw.append(inf,b);bx.appendChild(rw)});
-app.append(bx,BK());
-}
-if(sc==="awd"){
-const bx=E("div","bx"),h2=E("h2","","AWARDS");h2.style.cssText="margin-top:0;text-align:center;color:var(--gd)";bx.appendChild(h2);
-[{t:"First Sniff",d:"Finish 1 puzzle",o:S.gm>=1},{t:"Lie Detector",d:"Get 8/8 in a puzzle",o:S.pf>=1},{t:"Fashion Doggo",d:"Unlock 3 items",o:S.ow.length>=3}].forEach(a=>{
-const rw=E("div","rw"),inf=E("div",""),t=E("div","",(a.o?"✅ ":"🔒 ")+a.t),d=E("div","",a.d);t.style.cssText="font-weight:700;color:"+(a.o?"var(--gr)":"var(--tx)");d.style.cssText="font-size:13px;color:var(--mt)";inf.append(t,d);rw.appendChild(inf);bx.appendChild(rw);
-});app.append(bx,BK());
-}
-if(sc==="prof"){
-const bx=E("div","bx");bx.style.textAlign="center";
-const h2=E("h2","","PLAYER PASS");h2.style.cssText="margin-top:0;color:var(--pk)";bx.appendChild(h2);
-const nm=E("div","",S.nm);nm.style.cssText="font-size:22px;font-weight:700;margin-bottom:8px";bx.appendChild(nm);
-const rr=E("button","bt bs","🎲 Reroll Name");rr.style.margin="0 auto 14px";rr.onclick=()=>{S.nm=mkN();sv();rn();tst("NEW NAME!")};bx.appendChild(rr);
-bx.appendChild(E("div","cd",S.cd));
-const ip=E("input");ip.maxLength=5;ip.placeholder="ENTER 5-LETTER CODE";bx.appendChild(ip);
-const ld=E("button","bt","Load Secret Code");ld.onclick=()=>{const v=ip.value.trim().toUpperCase();if(v.length!==5)return tst("ENTER 5 CHARACTERS");S.cd=v;sv();rn();tst("CODE LOADED!")};
-bx.appendChild(ld);app.appendChild(bx,BK());
-}
-if(sc==="how"){
-const bx=E("div","bx"),h2=E("h2","","HOW TO PLAY");h2.style.cssText="margin-top:0;color:var(--pk)";bx.appendChild(h2);
-["1. Each game has 8 rounds.","2. Read all 4 statements: 3 are true and 1 is fake.","3. Tap the fake statement before the 30-second timer runs out!"].forEach(l=>{const p=E("p","",l);p.style.color="var(--mt)";bx.appendChild(p)});
-app.appendChild(bx,BK());
-}
-}
-rn();
