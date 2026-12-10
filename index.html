@@ -38,7 +38,7 @@ const Q=[
 {c:"SPACE",f:"Venus is the closest planet to the Sun.",r:["A day on Venus is longer than its year.","Neutron stars spin 600 times a second.","Moon footprints last millions of years."],e:"Mercury is closest to the Sun!"},
 {c:"ANIMALS",f:"Octopuses have two hearts and green blood.",r:["Wombats produce cube-shaped poop.","A group of flamingos is a flamboyance.","Sea otters hold hands while sleeping."],e:"Octopuses have 3 hearts and blue blood!"},
 {c:"FOOD",f:"White chocolate is made from roasted cocoa solids.",r:["Honey never spoils in sealed jars.","Peanuts are legumes, not tree nuts.","Carrots were originally purple and yellow."],e:"White chocolate uses cocoa butter, not solids!"},
-{c:"MOVIES",f:"Gandalf in Lord of the Rings was played by Patrick Stewart.",r:["Jurassic Park T-Rex roars used baby elephants.","Toy Story was the first full CGI feature film.","Darth Vader has ~12 mins of screen time in Star Wars."],e:"Gandalf was played by Ian McKellen!"},
+{c:"MOVIES",f:"Gandalf in Lord of the Rings was played by Patrick Stewart.",r:["Jurassic Park T-Rex roars used baby elephant noises.","Toy Story was the first full CGI feature film.","Darth Vader has ~12 mins of screen time in Star Wars."],e:"Gandalf was played by Ian McKellen!"},
 {c:"SCIENCE",f:"Sound travels faster through air than water.",r:["Hot water can freeze faster than cold.","Bananas are naturally slightly radioactive.","Lightning is 5x hotter than the Sun's surface."],e:"Sound travels 4x faster in water!"},
 {c:"HISTORY",f:"Oxford University is younger than the Aztec Empire.",r:["Cleopatra lived closer to the Moon landing than the Pyramids.","Nintendo was founded in 1889 making cards.","Sharks existed before trees."],e:"Oxford began around 1096—200+ years before the Aztecs!"},
 {c:"WORLD",f:"Australia is narrower than the Moon's diameter.",r:["Canada has more lakes than the rest of the world.","Africa sits in all four hemispheres.","Mount Everest grows a few millimeters yearly."],e:"Australia (~4,000 km) is wider than the Moon (3,474 km)!"}
@@ -55,8 +55,4 @@ function ans(b,fk,e){clearInterval(ti);document.querySelectorAll(".cb").forEach(
 function nxQ(){cq++;cq<Q.length?ldQ():fin()}
 function fin(){S.g++;if(!em.includes("🟥"))S.pf++;sv();fS.textContent=`Final Score: ${sc} pts`;eG.textContent=em.join("");sh("rSc")}
 function shR(){navigator.clipboard.writeText(`${S.ch} Funky Doggo Games\nScore: ${sc}/320\n${em.join("")}\nhttps://github.io`);toast("COPIED!")}
-Use code with caution.
-function rS(){sL.innerHTML="";I.forEach(x=>{let ow=S.o.includes(x.id),eq=(S.ch==x.i||S.ht==x.i);sL.innerHTML+=<div class="si"><span><b>${x.i} ${x.n}</b></span><button class="btn" style="width:auto;padding:8px 14px;margin:0;font-size:14px" onclick="buy('${x.id}')">${eq?"EQUIPPED":ow?"EQUIP":"🪙 "+x.p}</button></div>})}
-function buy(id){let x=I.find(z=>z.id==id);if(!S.o.includes(id)){if(S.c<x.p)return toast("NEED COINS!");S.c-=x.p;S.o.push(id)}if(x.t=="c")S.ch=x.i;else S.ht=(S.ht==x.i?"":x.i);sv();rS();toast("UPDATED!")}
-function rA(){let a=[{t:"First Run",d:"Complete an 8-question puzzle",ok:S.g>=1},{t:"Flawless 8/8",d:"Spot all 8 fakes in one run",ok:S.pf>=1},{t:"Neon Collector",d:"Unlock 3+ shop items",ok:S.o.length>=3},{t:"Coin Hoarder",d:"Hold 150 coins at once",ok:S.c>=150}];aL.innerHTML=a.map(x=><p style="color:${x.ok?'var(--gr)':'var(--mt)'};margin:12px 0">${x.ok?'✅':'🔒'} <b>${x.t}</b> — ${x.d}</p>).join("")}
-sv();
+function rS(){sL.innerHTML="";I.forEach(x=>{let ow=S.o.includes(x.id),eq=(S.ch==x.i||S.ht==x.i);sL.innerHTML+=`<div class="si"><span><b>${x.i} ${x.n}</b></span><button class="btn" style="width:auto;padding:8px 14px;margin:0;font-size:14px" onclick="buy('${x.id}')">${eq?"EQUIPPED":ow?"EQUIP":"🪙 "+x.p}</button></div>`})}
