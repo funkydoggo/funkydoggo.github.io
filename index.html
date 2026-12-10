@@ -3,85 +3,76 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Funky Doggo Games</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
-:root{--bg:#070514;--p:#120c2e;--pk:#ff2a85;--cy:#00f3ff;--yl:#ffe600;--gr:#00ff66}
-*{box-sizing:border-box}body{margin:0;padding:16px;background:var(--bg);background-image:linear-gradient(rgba(0,243,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,42,133,.08) 1px,transparent 1px);background-size:30px 30px;color:#fff;font-family:'VT323',monospace;font-size:22px;text-align:center}
-.c{max-width:520px;margin:0 auto}.bar{display:flex;justify-content:space-between;background:var(--p);border:2px solid var(--cy);box-shadow:0 0 12px rgba(0,243,255,.4);padding:10px 14px;border-radius:10px;margin-bottom:18px}
-.cn{color:var(--yl);text-shadow:0 0 8px var(--yl);font-weight:bold}h1{font-family:'Press Start 2P',cursive;font-size:21px;line-height:1.5;color:var(--pk);text-shadow:0 0 12px var(--pk);margin:10px 0}
-.sub{color:var(--cy);text-shadow:0 0 8px var(--cy);margin-bottom:18px;font-size:24px}.av{width:105px;height:105px;margin:0 auto 18px;background:#1a1145;border:3px solid var(--pk);box-shadow:0 0 18px var(--pk);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:50px;position:relative}
-.ht{font-size:28px;position:absolute;top:2px}.btn{display:block;width:100%;padding:14px;margin:10px 0;font-family:'Press Start 2P',cursive;font-size:12px;color:#fff;background:var(--p);border:2px solid var(--cy);box-shadow:0 0 10px rgba(0,243,255,.35);border-radius:8px;cursor:pointer}
-.bp{background:var(--pk);border-color:#fff;box-shadow:0 0 18px var(--pk);font-size:14px;padding:18px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sc{display:none}.sc.act{display:block}.cd{background:var(--p);border:2px solid var(--pk);box-shadow:0 0 15px rgba(255,42,133,.3);border-radius:12px;padding:16px;margin-bottom:14px}
-.cb{width:100%;padding:13px;margin:8px 0;font-family:'VT323',monospace;font-size:24px;background:#1b1340;color:#fff;border:2px solid var(--cy);border-radius:8px;cursor:pointer}
-.cb.ok{background:#004d26;border-color:var(--gr);box-shadow:0 0 14px var(--gr)}.cb.no{background:#590024;border-color:var(--pk)}
-.si{display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid rgba(0,243,255,.2)}
-.ts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--gr);color:#000;font-family:'Press Start 2P',cursive;font-size:11px;padding:12px 16px;border-radius:8px;display:none}
+:root{--bg:#090a10;--card:#131622;--card2:#1a1e2e;--pk:#ff2e93;--cy:#00f0ff;--yl:#ffd60a;--gr:#00f59b;--tx:#f4f6fb;--mt:#8e96b0}
+*{box-sizing:border-box}body{margin:0;padding:18px;background:radial-gradient(circle at top,#161b30 0%,var(--bg) 65%);color:var(--tx);font-family:'Plus Jakarta Sans',sans-serif;font-size:17px;text-align:center;min-height:100vh}
+.c{max-width:520px;margin:0 auto}.bar{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid rgba(0,240,255,.35);box-shadow:0 4px 20px rgba(0,240,255,.12);padding:12px 18px;border-radius:16px;margin-bottom:24px;font-weight:800}
+.cn{color:var(--yl);text-shadow:0 0 10px rgba(255,214,10,.5)}h1{font-family:'Outfit',sans-serif;font-weight:900;font-size:40px;line-height:1.05;background:linear-gradient(90deg,var(--cy),var(--pk));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:14px 0 8px}
+.sub{color:var(--mt);margin-bottom:26px;font-size:15px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.btn{display:block;width:100%;padding:16px;margin:10px 0;font-family:'Outfit',sans-serif;font-weight:700;font-size:18px;letter-spacing:.4px;color:var(--tx);background:var(--card);border:1px solid rgba(0,240,255,.4);box-shadow:0 4px 14px rgba(0,240,255,.1);border-radius:14px;cursor:pointer;transition:.15s}
+.btn:active{transform:scale(.98)}.bp{background:linear-gradient(135deg,var(--pk),#b81dff);border:none;box-shadow:0 6px 24px rgba(255,46,147,.45);font-size:20px;padding:19px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sc{display:none}.sc.act{display:block}
+.cd{background:var(--card);border:1px solid rgba(255,46,147,.35);box-shadow:0 8px 30px rgba(0,0,0,.45);border-radius:20px;padding:20px;margin-bottom:16px}
+.cb{width:100%;padding:15px;margin:8px 0;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:16px;background:var(--card2);color:var(--tx);border:1px solid rgba(0,240,255,.35);border-radius:14px;cursor:pointer;text-align:left;transition:.15s}
+.cb.ok{background:rgba(0,245,155,.18);border-color:var(--gr);box-shadow:0 0 16px rgba(0,245,155,.35)}.cb.no{background:rgba(255,46,147,.2);border-color:var(--pk)}
+.av-preview{width:88px;height:88px;margin:0 auto 14px;background:var(--card2);border:2px solid var(--cy);box-shadow:0 0 18px rgba(0,240,255,.25);border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:44px;position:relative}
+.av-hat{font-size:24px;position:absolute;top:2px}.si{display:flex;justify-content:space-between;align-items:center;padding:12px 6px;border-bottom:1px solid rgba(255,255,255,.08)}
+.ts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--gr);color:#05130d;font-family:'Outfit',sans-serif;font-weight:800;font-size:15px;padding:12px 22px;border-radius:14px;display:none;z-index:99}
 </style>
 </head>
 <body>
 <div class="c">
-<div class="bar"><span>🕹️ ARCADE HUB</span><span class="cn">🪙 <span id="cc">0</span></span></div>
+<div class="bar"><span id="hudChar">👾 PLAYER 1</span><span class="cn">🪙 <span id="cc">0</span></span></div>
 <div id="mSc" class="sc act">
-<h1>FUNKY DOGGO<br>GAMES</h1><div class="sub">FIND THE FAKE • DAILY</div>
-<div class="av"><span class="ht" id="eH"></span><span id="eD">🐶</span></div>
+<h1>FUNKY DOGGO<br>GAMES</h1><div class="sub">Spot The Fake • 8-Round Challenge</div>
 <button class="btn bp" onclick="stG()">▶ PLAY TODAY'S PUZZLE</button>
-<div class="g2"><button class="btn" onclick="sh('sSc')">🎨 SHOP</button><button class="btn" onclick="sh('aSc')">🏅 AWARDS</button></div>
-<button class="btn" onclick="sh('hSc')">📜 HOW TO PLAY</button>
+<div class="g2"><button class="btn" onclick="sh('sSc')">🎭 CHARACTERS</button><button class="btn" onclick="sh('aSc')">🏅 AWARDS</button></div>
+<button class="btn" onclick="sh('hSc')">📘 HOW TO PLAY</button>
 </div>
 <div id="gSc" class="sc"><div class="cd">
-<div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Q <span id="qN">1</span>/3</span><span style="color:var(--yl)">⏱️ <span id="tL">30</span>s</span><span>PTS: <span id="sV">0</span></span></div>
-<div id="cT" style="color:var(--pk)"></div><h2 style="margin:8px 0;color:var(--cy)">Spot the FAKE fact!</h2>
-<div id="cB"></div><p id="ex" style="color:var(--yl)"></p>
-<button id="nB" class="btn bp" style="display:none" onclick="nxQ()">NEXT ➡</button>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:800"><span>Q <span id="qN">1</span>/8</span><span style="color:var(--yl)">⏱️ <span id="tL">30</span>s</span><span style="color:var(--cy)">PTS: <span id="sV">0</span></span></div>
+<div id="cT" style="color:var(--pk);font-size:13px;font-weight:800;letter-spacing:1.5px"></div><h2 style="margin:8px 0 14px;font-family:'Outfit',sans-serif;font-size:24px;color:var(--tx)">Which statement is FAKE?</h2>
+<div id="cB"></div><p id="ex" style="color:var(--yl);font-weight:700;font-size:15px;min-height:22px"></p>
+<button id="nB" class="btn bp" style="display:none" onclick="nxQ()">NEXT QUESTION ➡</button>
 </div></div>
 <div id="rSc" class="sc"><div class="cd">
-<h2 style="font-family:'Press Start 2P',cursive;font-size:17px;color:var(--gr)">GAME OVER!</h2>
-<p id="fS" style="font-size:26px"></p><p id="eG" style="font-size:32px"></p>
+<div class="av-preview"><span class="av-hat" id="rH"></span><span id="rC">👾</span></div>
+<h2 style="font-family:'Outfit',sans-serif;font-size:28px;color:var(--gr);margin:4px 0">PUZZLE COMPLETE!</h2>
+<p id="fS" style="font-size:22px;font-weight:800;margin:8px 0"></p><p id="eG" style="font-size:26px;letter-spacing:3px;margin:12px 0"></p>
 <button class="btn bp" onclick="shR()">📋 SHARE RESULT</button>
-<button class="btn" onclick="sh('mSc')">⬅ MENU</button>
+<button class="btn" onclick="sh('mSc')">⬅ BACK TO MENU</button>
 </div></div>
-<div id="sSc" class="sc"><div class="cd"><h2 style="font-family:'Press Start 2P',cursive;font-size:15px;color:var(--pk)">DOGGO SHOP</h2><div id="sL"></div></div><button class="btn" onclick="sh('mSc')">⬅ MENU</button></div>
-<div id="aSc" class="sc"><div class="cd"><h2 style="font-family:'Press Start 2P',cursive;font-size:15px;color:var(--yl)">ACHIEVEMENTS</h2><div id="aL" style="text-align:left"></div></div><button class="btn" onclick="sh('mSc')">⬅ MENU</button></div>
-<div id="hSc" class="sc"><div class="cd"><h2 style="font-family:'Press Start 2P',cursive;font-size:15px;color:var(--cy)">HOW TO PLAY</h2><p>3 statements are TRUE and 1 is a FAKE! Tap the FAKE before time runs out to earn 🪙 Coins and unlock neon gear.</p></div><button class="btn" onclick="sh('mSc')">⬅ MENU</button></div>
+<div id="sSc" class="sc"><div class="cd">
+<h2 style="font-family:'Outfit',sans-serif;font-size:24px;color:var(--cy);margin-top:0">EQUIP CHARACTER</h2>
+<div class="av-preview"><span class="av-hat" id="sH"></span><span id="sC">👾</span></div>
+<div id="sL"></div></div><button class="btn" onclick="sh('mSc')">⬅ BACK TO MENU</button></div>
+<div id="aSc" class="sc"><div class="cd"><h2 style="font-family:'Outfit',sans-serif;font-size:24px;color:var(--yl);margin-top:0">ACHIEVEMENTS</h2><div id="aL" style="text-align:left"></div></div><button class="btn" onclick="sh('mSc')">⬅ BACK TO MENU</button></div>
+<div id="hSc" class="sc"><div class="cd"><h2 style="font-family:'Outfit',sans-serif;font-size:24px;color:var(--pk);margin-top:0">HOW TO PLAY</h2><p style="color:var(--mt);line-height:1.5">Each of the 8 rounds shows 4 facts—3 are completely TRUE and 1 is a FAKE. Tap the FAKE before the 30-second timer runs out to earn 🪙 Coins and unlock new characters!</p></div><button class="btn" onclick="sh('mSc')">⬅ BACK TO MENU</button></div>
 </div>
 <div id="ts" class="ts">COPIED!</div>
 <script>
 const Q=[
-{c:"VIDEO GAMES",f:"Pac-Man was originally called 'Cheese Chaser'.",r:["Mario was first called 'Jumpman'.","Tetris was created in the Soviet Union.","PlayStation began as a Nintendo project."],e:"Pac-Man was originally called 'Puck-Man'!"},
-{c:"DOGGOS",f:"Dogs sweat mainly through their ears.",r:["A dog's nose print is unique.","Basenji dogs yodel instead of bark.","Puppies are born deaf and blind."],e:"Dogs sweat mainly through their paw pads!"},
-{c:"SPACE",f:"Venus is the closest planet to the Sun.",r:["A day on Venus is longer than its year.","Neutron stars spin 600 times a second.","Moon footprints last millions of years."],e:"Mercury is the closest planet to the Sun!"}
+{c:"VIDEO GAMES",f:"Pac-Man was originally called 'Cheese Chaser' in Japan.",r:["Mario was originally named 'Jumpman' in Donkey Kong.","Tetris was created by a Soviet software engineer.","PlayStation began as a joint project with Nintendo."],e:"Pac-Man was originally called 'Puck-Man' in Japan!"},
+{c:"SPACE",f:"Venus is the closest planet to the Sun.",r:["A day on Venus is longer than a year on Venus.","Neutron stars can spin 600 times per second.","Footprints on the Moon can last millions of years."],e:"Mercury is the closest planet to the Sun, though Venus is hotter!"},
+{c:"ANIMALS",f:"Octopuses have two hearts and green blood.",r:["Wombats are the only animals that produce cube-shaped poop.","A group of flamingos is called a flamboyance.","Sea otters hold hands while sleeping so they don't drift apart."],e:"Octopuses actually have THREE hearts and blue copper-based blood!"},
+{c:"FOOD & DRINK",f:"White chocolate is made from roasted cocoa solids.",r:["Honey never spoils and has been found edible in ancient tombs.","Peanuts are technically legumes, not tree nuts.","Carrots were originally purple and yellow before orange became popular."],e:"White chocolate contains cocoa butter, sugar, and milk—zero cocoa solids!"},
+{c:"MOVIES",f:"The wizard Gandalf in Lord of the Rings was played by Patrick Stewart.",r:["The sound of the T-Rex in Jurassic Park included baby elephant noises.","Toy Story was the first feature-length computer-animated film.","Darth Vader only has about 12 minutes of screen time in the original Star Wars."],e:"Gandalf was played by Ian McKellen, not Patrick Stewart!"},
+{c:"SCIENCE",f:"Sound travels faster through air than through water.",r:["Hot water can sometimes freeze faster than cold water.","Bananas are naturally slightly radioactive due to potassium.","Lightning is roughly five times hotter than the surface of the Sun."],e:"Sound travels more than 4 times faster in water than in air!"},
+{c:"HISTORY",f:"Oxford University is younger than the Aztec Empire.",r:["Cleopatra lived closer in time to the Moon landing than to the Great Pyramid.","Nintendo was founded in 1889 as a playing card company.","Sharks have existed on Earth longer than trees."],e:"Teaching at Oxford began around 1096—over 200 years before the Aztec Empire!"},
+{c:"GEOGRAPHY",f:"Australia is narrower than the Moon's diameter.",r:["Canada has more lakes than the rest of the world combined.","Africa is the only continent situated in all four hemispheres.","Mount Everest grows a few millimeters taller every year."],e:"Australia is about 4,000 km wide, making it wider than the Moon (3,474 km)!"}
 ];
 const I=[
-{id:"d1",t:"d",i:"🐶",n:"Classic Doggo",p:0},{id:"d2",t:"d",i:"🤖",n:"Cyber Pup",p:50},{id:"d3",t:"d",i:"👾",n:"Arcade Alien",p:100},
-{id:"h1",t:"h",i:"👑",n:"Neon Crown",p:40},{id:"h2",t:"h",i:"🕶️",n:"80s Shades",p:30},{id:"h3",t:"h",i:"🔥",n:"Hot Streak",p:80}
+{id:"c1",t:"c",i:"👾",n:"Neon Invader",p:0},{id:"c2",t:"c",i:"👻",n:"Cyber Ghost",p:40},{id:"c3",t:"c",i:"🤖",n:"Mecha Bot",p:75},
+{id:"c4",t:"c",i:"🦊",n:"Laser Fox",p:110},{id:"c5",t:"c",i:"🐉",n:"Void Dragon",p:160},{id:"c6",t:"c",i:"💀",n:"Glitch Skull",p:220},
+{id:"h1",t:"h",i:"👑",n:"Voltage Crown",p:60},{id:"h2",t:"h",i:"🕶️",n:"Midnight Visor",p:45},{id:"h3",t:"h",i:"⚡",n:"Plasma Bolt",p:90}
 ];
-let S=JSON.parse(localStorage.getItem("fdS"))||{c:50,o:["d1"],d:"🐶",h:"",g:0,pf:0};
-function sv(){localStorage.setItem("fdS",JSON.stringify(S));cc.textContent=S.c;eD.textContent=S.d;eH.textContent=S.h}
+let S=JSON.parse(localStorage.getItem("fdModern"))||{c:50,o:["c1"],ch:"👾",ht:"",g:0,pf:0};
+function sv(){localStorage.setItem("fdModern",JSON.stringify(S));cc.textContent=S.c;hudChar.textContent=`${S.ch}${S.ht} PLAYER 1`;sC.textContent=S.ch;sH.textContent=S.ht;rC.textContent=S.ch;rH.textContent=S.ht}
 function toast(m){ts.textContent=m;ts.style.display="block";setTimeout(()=>ts.style.display="none",1800)}
 function sh(id){document.querySelectorAll(".sc").forEach(x=>x.classList.remove("act"));document.getElementById(id).classList.add("act");if(id=="sSc")rS();if(id=="aSc")rA()}
 let cq=0,sc=0,tl=30,ti=null,em=[];
 function stG(){cq=0;sc=0;em=[];sh("gSc");ldQ()}
 function ldQ(){
-clearInterval(ti);tl=30;tL.textContent=tl;qN.textContent=cq+1;sV.textContent=sc;ex.textContent="";nB.style.display="none";
-let q=Q[cq];cT.textContent="★ "+q.c+" ★";
-let op=[{t:q.f,fk:1},...q.r.map(x=>({t:x,fk:0}))].sort(()=>Math.random()-.5);
-cB.innerHTML="";op.forEach(o=>{let b=document.createElement("button");b.className="cb";b.textContent=o.t;b.onclick=()=>ans(b,o.fk,q.e);cB.appendChild(b)});
-ti=setInterval(()=>{tl--;tL.textContent=tl;if(tl<=0){clearInterval(ti);ans(null,0,"Time up! "+q.e)}},1000)
-}
-function ans(b,fk,e){
-clearInterval(ti);document.querySelectorAll(".cb").forEach(x=>x.disabled=1);
-if(fk){if(b)b.classList.add("ok");sc+=10+tl;S.c+=15;em.push("🟩");ex.textContent="✅ FAKE SPOTTED! (+15🪙) "+e}
-else{if(b)b.classList.add("no");em.push("🟥");ex.textContent="❌ THAT WAS TRUE! "+e}
-sV.textContent=sc;sv();nB.style.display="block"
-}
-function nxQ(){cq++;cq<Q.length?ldQ():fin()}
-function fin(){S.g++;if(!em.includes("🟥"))S.pf++;sv();fS.textContent=`Score: ${sc} pts`;eG.textContent=em.join(" ");sh("rSc")}
-function shR(){navigator.clipboard.writeText(`🕹️ Funky Doggo Games\nScore: ${sc}\n${em.join("")}\nhttps://github.io`);toast("COPIED!")}
-function rS(){sL.innerHTML="";I.forEach(x=>{let ow=S.o.includes(x.id);sL.innerHTML+=`<div class="si"><span>${x.i} ${x.n}</span><button class="btn" style="width:auto;padding:8px 12px;margin:0" onclick="buy('${x.id}')">${ow?"EQUIP":"🪙 "+x.p}</button></div>`})}
-function buy(id){let x=I.find(z=>z.id==id);if(!S.o.includes(id)){if(S.c<x.p)return toast("NEED COINS!");S.c-=x.p;S.o.push(id)}if(x.t=="d")S.d=x.i;else S.h=x.i;sv();rS();toast("EQUIPPED!")}
-function rA(){let a=[{t:"First Bark",d:"Play 1 game",ok:S.g>=1},{t:"Neon Master",d:"Score 3/3",ok:S.pf>=1},{t:"High Roller",d:"Hold 100 coins",ok:S.c>=100}];aL.innerHTML=a.map(x=>`<p style="color:${x.ok?'var(--gr)':'#777'}">${x.ok?'✅':'🔒'} <b>${x.t}</b> - ${x.d}</p>`).join("")}
-sv();
-</script>
-</body>
-</html>
