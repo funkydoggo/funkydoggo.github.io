@@ -139,11 +139,28 @@ label{font-weight:800;font-size:14px}
     <div class="section-head"><h2>Leaderboard</h2><button class="back" onclick="goHome()">← HOME</button></div>
     <div class="notice">🌍 Global leaderboard: scores and nicknames are visible to everyone. Please use a nickname, not your full name. Scores are currently community-submitted and are not cheat-proof.</div><button class="btn light" style="width:100%;margin-bottom:12px" onclick="renderLeaderboard()">↻ REFRESH SCORES</button><div id="leaderList"></div>
   </section>
+
   <section id="account" class="screen">
     <div class="section-head"><h2>Your Account</h2><button class="back" onclick="goHome()">← HOME</button></div>
-    <div class="card"><label for="playerName">Player name</label><input id="playerName" maxlength="18" placeholder="Enter a nickname"><button class="btn primary" onclick="saveName()">SAVE NAME</button></div>
-    <p class="muted">Your progress is saved in this browser on this device. Your nickname and scores appear on the public global leaderboard, so don’t use your real full name or other personal details.</p>
+    <div class="card">
+      <h3 style="text-align:center">👤 YOUR DOGGO NAME</h3>
+      <div id="generatedName" style="font-size:28px;font-weight:1000;text-align:center;padding:16px;background:#0b111d;border:2px solid #47617f;border-radius:12px;margin:10px 0;">Sleepy Doggo</div>
+      <p class="muted" style="text-align:center" id="accountStatus">Not logged in yet - re-roll until you love it!</p>
+      <button class="btn lime" style="width:100%;margin-bottom:10px" onclick="rerollName()">🎲 RE-ROLL NAME</button>
+      <button class="btn primary" style="font-size:19px;padding:16px" onclick="createAccount()">CREATE ACCOUNT</button>
+      <div id="accountResult" style="text-align:center;margin-top:14px;font-weight:800;line-height:1.5"></div>
+    </div>
+    <div class="card">
+      <h3>🔑 LOGIN WITH CODE</h3>
+      <p class="muted">Got a code from another device? Type it here.</p>
+      <label for="loginCodeInput">5-digit code</label>
+      <input id="loginCodeInput" maxlength="5" inputmode="numeric" placeholder="e.g. 48291" style="text-align:center;font-size:20px;letter-spacing:4px">
+      <button class="btn light" style="width:100%" onclick="loginWithCode()">LOGIN</button>
+    </div>
+    <button class="btn danger" style="width:100%" onclick="logoutAccount()">LOG OUT</button>
+    <p class="muted">Your 5-digit code is your password. Screenshot it! If you lose it, you can't get your name back.</p>
   </section>
+
   <section id="archive" class="screen">
     <div class="section-head"><h2>Puzzle Archive</h2><button class="back" onclick="goHome()">← HOME</button></div>
     <p class="muted">Replay a practice set whenever you like.</p><button class="btn primary" onclick="startGame(true)">▶ PLAY PRACTICE ROUND</button>
@@ -164,10 +181,10 @@ label{font-weight:800;font-size:14px}
 </main>
 <script>
 const SAVE_KEY='funkydoggo-save-v2';
-// Supabase project connection. The publishable key is intended for browser use.
 const SUPABASE_URL='https://ayxkjvcudbtvweiogjhc.supabase.co';
 const SUPABASE_KEY='sb_publishable_SrL3EpR592I6yId63xe2Jg_yywXvCMI';
 const LEADERBOARD_URL=SUPABASE_URL+'/rest/v1/leaderboard';
+const ACCOUNTS_URL=SUPABASE_URL+'/rest/v1/accounts';
 const defaultSave={coins:0,name:'Player',best:0,games:0,totalCorrect:0,owned:['Classic Doggo'],equipped:'Classic Doggo',theme:'Neon Night',claimedDay:'',scores:[],suggestions:[]};
 let save;
 try{save={...defaultSave,...JSON.parse(localStorage.getItem(SAVE_KEY)||'{}')}}catch(e){save={...defaultSave}}
@@ -196,12 +213,17 @@ const shopItems=[
  {name:'Golden Doggo',emoji:'🐕',price:450,desc:'A shiny legend.'}
 ];
 const themes=[{name:'Neon Night',price:0},{name:'Bubblegum',price:100},{name:'Lime Light',price:100},{name:'Midnight Pink',price:150}];
+const fillerWords = ["Sleepy", "Funny", "Corn", "Hot", "Cute", "Energetic", "Happy", "Tiny", "Giant", "Silly", "Jumpy", "Weird", "Confident", "Bouncy", "Goofy", "Lazy", "Spicy", "Fluffy", "Wiggly", "Chill", "Cheesy", "Zoomy", "Lucky", "Grumpy", "Muddy", "Sneaky", "Cosmic"];
+function getRandomName(){const word=fillerWords[Math.floor(Math.random()*fillerWords.length)];return word+" Doggo";}
+function rerollName(){document.getElementById('generatedName').textContent=getRandomName();document.getElementById('accountResult').textContent='';}
+async function createAccount(){const name=document.getElementById('generatedName').textContent.trim();const result=document.getElementById('accountResult');result.textContent='Creating your account...';const code=String(Math.floor(10000+Math.random()*90000));try{const res=await fetch(ACCOUNTS_URL,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({code:code,player_name:name})});if(!res.ok) throw new Error('Could not save');localStorage.setItem('doggoCode',code);save.name=name;persist();document.getElementById('accountStatus').textContent='Logged in as '+name+' • Code: '+code;result.innerHTML='✅ Account Created!<br>Your name: <b>'+escapeHtml(name)+'</b><br>YOUR CODE: <b style="font-size:32px;letter-spacing:4px">'+code+'</b><br><span style="font-size:13px;color:#aab5c9">Screenshot this code! You need it to log in on another device.</span>';}catch(e){let local=JSON.parse(localStorage.getItem('doggoAccounts')||'{}');local[code]=name;localStorage.setItem('doggoAccounts',JSON.stringify(local));localStorage.setItem('doggoCode',code);save.name=name;persist();document.getElementById('accountStatus').textContent='Logged in as '+name+' • Code: '+code;result.innerHTML='✅ Account Created (this device only)!<br>Your name: <b>'+escapeHtml(name)+'</b><br>YOUR CODE: <b style="font-size:32px;letter-spacing:4px">'+code+'</b>';}}
+async function loginWithCode(){const code=document.getElementById('loginCodeInput').value.trim();const result=document.getElementById('accountResult');if(code.length!==5){result.textContent='Type your 5-digit code first!';return}result.textContent='Logging in...';try{const res=await fetch(ACCOUNTS_URL+'?select=player_name&code=eq.'+code,{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});const rows=await res.json();if(rows && rows.length){const name=rows[0].player_name;localStorage.setItem('doggoCode',code);save.name=name;persist();document.getElementById('generatedName').textContent=name;document.getElementById('accountStatus').textContent='Logged in as '+name+' • Code: '+code;result.innerHTML='✅ Logged in as <b>'+escapeHtml(name)+'</b>';return;}throw new Error('not found');}catch(e){let local=JSON.parse(localStorage.getItem('doggoAccounts')||'{}');if(local[code]){const name=local[code];localStorage.setItem('doggoCode',code);save.name=name;persist();document.getElementById('generatedName').textContent=name;document.getElementById('accountStatus').textContent='Logged in as '+name+' • Code: '+code;result.innerHTML='✅ Logged in as <b>'+escapeHtml(name)+'</b>';}else{result.textContent='❌ That code was not found. Double-check it.';}}}
+function logoutAccount(){localStorage.removeItem('doggoCode');save.name='Player';persist();document.getElementById('generatedName').textContent=getRandomName();document.getElementById('accountStatus').textContent='Not logged in yet - re-roll until you love it!';document.getElementById('accountResult').textContent='Logged out';}
 let timer=null,timeLeft=30,score=0,correct=0,round=[],questionIndex=0,locked=false,practice=false;
 function persist(){localStorage.setItem(SAVE_KEY,JSON.stringify(save));updateCoins()}
-function updateCoins(){document.getElementById('coinCount').textContent=save.coins;document.getElementById('homeName').textContent=save.name;document.getElementById('playerName').value=save.name}
+function updateCoins(){document.getElementById('coinCount').textContent=save.coins;document.getElementById('homeName').textContent=save.name;const gn=document.getElementById('generatedName');const st=document.getElementById('accountStatus');if(gn && save.name && save.name!=='Player'){gn.textContent=save.name}if(st && save.name && save.name!=='Player'){const c=localStorage.getItem('doggoCode')||'';st.textContent='Logged in as '+save.name+(c?' • Code: '+c:'');}}
 function showScreen(id){clearInterval(timer);document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');if(id==='customize')renderShop();if(id==='themes')renderThemes();if(id==='achievements')renderAchievements();if(id==='leaderboard')renderLeaderboard();updateCoins()}
 function goHome(){showScreen('home')}
-function saveName(){let n=document.getElementById('playerName').value.trim();save.name=n||'Player';persist();goHome()}
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 function startGame(isPractice=false){practice=isPractice;score=0;correct=0;questionIndex=0;timeLeft=30;round=shuffle(bank).slice(0,10);locked=false;showScreen('game');document.getElementById('score').textContent='0';document.getElementById('feedback').textContent='';renderQuestion();updateTimer();clearInterval(timer);timer=setInterval(()=>{timeLeft--;updateTimer();if(timeLeft<=0)endGame()},1000)}
 function updateTimer(){document.getElementById('timer').textContent=timeLeft;document.getElementById('timeBar').style.width=(timeLeft/30*100)+'%'}
@@ -250,6 +272,7 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 function claimDaily(){let day=new Date().toDateString();let msg=document.getElementById('dailyMessage');if(save.claimedDay===day){msg.textContent='You have already claimed today’s bonus!'}else{save.claimedDay=day;save.coins+=25;persist();msg.textContent='🎉 +25 coins added to your balance!'}}
 function submitQuestion(){let c=document.getElementById('suggestCategory').value.trim(),t=document.getElementById('suggestTopic').value.trim(),f=document.getElementById('suggestFake').value.trim();let m=document.getElementById('submitMessage');if(!c||!t||!f){m.textContent='Fill in all three boxes first.';return}save.suggestions.push({category:c,topic:t,fake:f});persist();m.textContent='Suggestion saved on this device. Thanks!';document.getElementById('suggestCategory').value='';document.getElementById('suggestTopic').value='';document.getElementById('suggestFake').value=''}
 updateCoins();
+if(!save.name || save.name==='Player'){document.getElementById('generatedName').textContent=getRandomName();}
 </script>
 </body>
 </html>
