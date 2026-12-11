@@ -82,9 +82,9 @@ label{font-weight:800;font-size:14px}
       </div>
       <h1>FUNKY DOGGO</h1>
       <p class="subtitle">10 questions. 20 seconds TOTAL. 500 coins per correct answer. 10/10 = 5,000 coins. Daily, 1 a day.</p>
-      <div class="player-tag">👤 <span id="homeName">Player</span></div>
+      <div class="player-tag">👤 <span id="homeName">Player</span> <span id="creatorBadge" style="display:none;background:#ff58c8;color:#fff;padding:2px 8px;border-radius:99px;font-size:11px;margin-left:6px">👑 CREATOR</span></div>
     </div>
-    <button class="btn primary" onclick="startGame()">▶ PLAY TODAY'S PUZZLE (1 A DAY)</button>
+    <button class="btn primary" onclick="startGame()">▶ PLAY TODAY'S PUZZLE <span id="homePlayLabel">(1 A DAY)</span></button>
     <div class="menu-grid">
       <button class="btn lime" onclick="showScreen('events')">🎄 ADVENT CALENDAR</button>
       <button class="btn light" onclick="showScreen('customize')">🎨 CUSTOMIZE</button>
@@ -114,7 +114,7 @@ label{font-weight:800;font-size:14px}
     <div class="hero"><div class="hero-mark">🏁</div><div class="eyebrow">ROUND COMPLETE</div><h1 id="resultTitle">Nice one!</h1>
     <p class="subtitle">You got <strong id="finalScore">0</strong>/10 right and earned <strong id="earnedCoins">0</strong> coins.</p></div>
     <div class="card"><div class="list-row"><span>Correct answers</span><strong id="correctCount">0</strong></div><div class="list-row"><span>Best score</span><strong id="bestScore">0</strong></div></div>
-    <button class="btn primary" onclick="startGame(true)">▶ PLAY PRACTICE (FREE)</button>
+    <button class="btn primary" id="resultsPlayBtn" onclick="startGame()">↻ PLAY AGAIN</button>
     <button class="btn light" style="width:100%;margin-top:13px" onclick="goHome()">BACK TO HOME</button>
   </section>
 
@@ -171,13 +171,22 @@ label{font-weight:800;font-size:14px}
       <input id="loginCodeInput" maxlength="5" inputmode="numeric" placeholder="e.g. 48291" style="text-align:center;font-size:20px;letter-spacing:4px">
       <button class="btn light" style="width:100%" onclick="loginWithCode()">LOGIN</button>
     </div>
+    <div class="card" style="border:2px dashed #ff58c8">
+      <h3>👑 CREATOR CODE</h3>
+      <p class="muted">Makers only. Unlocks unlimited Daily plays on this device.</p>
+      <p class="small" id="creatorStatus">Status: Not unlocked</p>
+      <label for="creatorCodeInput">Creator code</label>
+      <input id="creatorCodeInput" placeholder="Enter creator code" style="text-align:center;font-size:18px;letter-spacing:2px">
+      <button class="btn pink" style="width:100%" onclick="unlockCreator()">UNLOCK CREATOR MODE</button>
+      <p id="creatorResult" style="text-align:center;font-weight:800;margin-top:10px"></p>
+    </div>
     <button class="btn danger" style="width:100%" onclick="logoutAccount()">LOG OUT</button>
     <p class="muted">Your 5-digit code is your password. Screenshot it!</p>
   </section>
 
   <section id="archive" class="screen">
     <div class="section-head"><h2>Puzzle Archive</h2><button class="back" onclick="goHome()">← HOME</button></div>
-    <p class="muted">Practice is unlimited and free — but practice earns 0 coins. Daily is 1 a day.</p><button class="btn primary" onclick="startGame(true)">▶ PLAY PRACTICE ROUND</button>
+    <p class="muted">Practice is unlimited and free — but practice earns 0 coins. Daily is 1 a day (unless you're the Creator).</p><button class="btn primary" onclick="startGame(true)">▶ PLAY PRACTICE ROUND</button>
   </section>
 
   <section id="events" class="screen">
@@ -204,7 +213,9 @@ var SUPABASE_URL='https://ayxkjvcudbtvweiogjhc.supabase.co';
 var SUPABASE_KEY='sb_publishable_SrL3EpR592I6yId63xe2Jg_yywXvCMI';
 var LEADERBOARD_URL=SUPABASE_URL+'/rest/v1/leaderboard';
 var ACCOUNTS_URL=SUPABASE_URL+'/rest/v1/accounts';
-var defaultSave={coins:0,name:'Player',best:0,games:0,totalCorrect:0,owned:['Default Doggo'],equipped:'Default Doggo',equippedAccs:[],theme:'Neon Night',claimedDay:'',claimedAdvent:[],scores:[],suggestions:[],lastDailyDate:'',lastDailyScore:0,lastDailyCorrect:0};
+// >>> CHANGE THIS TO YOUR OWN SECRET CODE <<<
+var CREATOR_CODE='FUNKYBOSS';
+var defaultSave={coins:0,name:'Player',best:0,games:0,totalCorrect:0,owned:['Default Doggo'],equipped:'Default Doggo',equippedAccs:[],theme:'Neon Night',claimedDay:'',claimedAdvent:[],scores:[],suggestions:[],lastDailyDate:'',lastDailyScore:0,lastDailyCorrect:0,isCreator:false};
 var save;
 try{save=Object.assign({},defaultSave,JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'))}catch(e){save=Object.assign({},defaultSave)}
 if(!Array.isArray(save.claimedAdvent)){save.claimedAdvent=[]}
@@ -319,6 +330,34 @@ var themes=[{name:'Neon Night',price:0},{name:'Bubblegum',price:100},{name:'Lime
 var fillerWords=["Sleepy","Funny","Corn","Hot","Cute","Energetic","Happy","Tiny","Giant","Silly","Jumpy","Weird","Confident","Bouncy","Goofy","Lazy","Spicy","Fluffy","Wiggly","Chill","Cheesy","Zoomy","Lucky","Grumpy","Muddy","Sneaky","Cosmic"];
 function getRandomName(){var w=fillerWords[Math.floor(Math.random()*fillerWords.length)];return w+" Doggo";}
 function rerollName(){document.getElementById('generatedName').textContent=getRandomName();document.getElementById('accountResult').textContent='';}
+// CREATOR MODE
+function unlockCreator(){
+  var input=document.getElementById('creatorCodeInput').value.trim().toUpperCase();
+  var res=document.getElementById('creatorResult');
+  if(input===CREATOR_CODE){
+    save.isCreator=true;persist();
+    res.textContent='👑 Creator Mode UNLOCKED! You can now play the Daily endlessly.';
+    updateCreatorUI();
+  } else {
+    res.textContent='❌ Wrong code.';
+  }
+}
+function updateCreatorUI(){
+  var badge=document.getElementById('creatorBadge');
+  var label=document.getElementById('homePlayLabel');
+  var status=document.getElementById('creatorStatus');
+  var btn=document.getElementById('resultsPlayBtn');
+  if(save.isCreator){
+    if(badge){badge.style.display='inline-block'}
+    if(label){label.textContent='(CREATOR: UNLIMITED)'}
+    if(status){status.textContent='Status: ✅ UNLOCKED — Unlimited Daily plays on this device'}
+    if(btn){btn.textContent='↻ PLAY AGAIN (CREATOR)'}
+  } else {
+    if(badge){badge.style.display='none'}
+    if(label){label.textContent='(1 A DAY)'}
+    if(status){status.textContent='Status: Not unlocked'}
+  }
+}
 function createAccount(){
   var name=document.getElementById('generatedName').textContent.trim();
   var result=document.getElementById('accountResult');
@@ -436,7 +475,6 @@ function claimAdventDay(day){
   else{if(save.owned.indexOf('Accessory: '+reward.item)===-1){save.owned.push('Accessory: '+reward.item)}msg.textContent='🎉 Day '+day+' claimed! You got '+reward.label+'! '+(reward.note||'')}
   persist();renderAdvent();
 }
-// NEW HARD DAILY SETTINGS - SOFTER COINS
 var TOTAL_TIME=20;
 var TOTAL_Q=10;
 var COINS_PER_CORRECT=500;
@@ -449,7 +487,7 @@ function updateCoins(){
   var st=document.getElementById('accountStatus');
   if(gn && save.name && save.name!=='Player'){gn.textContent=save.name}
   if(st && save.name && save.name!=='Player'){var c=localStorage.getItem('doggoCode')||'';st.textContent='Logged in as '+save.name+(c?' • Code: '+c:'')}
-  updatePreview();
+  updatePreview();updateCreatorUI();
 }
 function showScreen(id){
   clearInterval(timer);
@@ -477,7 +515,9 @@ function shuffle(a,seed){
 function shuffleDaily(a){return shuffle(a,getDailySeed());}
 function startGame(isPractice){
   practice=!!isPractice;
-  if(!practice && save.lastDailyDate===getTodayString()){
+  // CREATOR BYPASS - no 1-a-day limit
+  var isCreatorMode=!practice && save.isCreator;
+  if(!practice && !save.isCreator && save.lastDailyDate===getTodayString()){
     alert("You already played today's daily! Come back tomorrow at midnight for a new one.\n\nYou got "+(save.lastDailyCorrect||0)+"/10 today and earned "+(save.lastDailyScore||0)+" coins.\n\nYou can still play PRACTICE for free.");
     showScreen('results');
     document.getElementById('resultTitle').textContent="Already played today!";
@@ -488,6 +528,7 @@ function startGame(isPractice){
   }
   score=0;correct=0;questionIndex=0;timeLeft=TOTAL_TIME;
   if(practice){round=shuffle(bank).slice(0,TOTAL_Q);}
+  else if(isCreatorMode){round=shuffle(bank).slice(0,TOTAL_Q);}
   else{round=shuffleDaily(bank).slice(0,TOTAL_Q);}
   locked=false;showScreen('game');
   document.getElementById('score').textContent='0';document.getElementById('feedback').textContent='';
@@ -525,9 +566,8 @@ function answer(index,button,q){
 }
 function endGame(){
   clearInterval(timer);
-  // SOFTER: Every correct = 500 coins, even if not perfect
   var earned=0;
-  if(!practice){earned=correct*COINS_PER_CORRECT;save.coins+=earned;save.lastDailyDate=getTodayString();save.lastDailyScore=earned;save.lastDailyCorrect=correct;}
+  if(!practice){earned=correct*COINS_PER_CORRECT;save.coins+=earned;if(!save.isCreator){save.lastDailyDate=getTodayString();}save.lastDailyScore=earned;save.lastDailyCorrect=correct;}
   save.games++;save.totalCorrect+=correct;save.best=Math.max(save.best,correct);
   save.scores.push({name:save.name,score:correct,date:new Date().toLocaleDateString()});
   save.scores.sort(function(a,b){return b.score-a.score});save.scores=save.scores.slice(0,10);
@@ -694,7 +734,7 @@ function submitQuestion(){
 }
 updateCoins();
 if(!save.name||save.name==='Player'){document.getElementById('generatedName').textContent=getRandomName()}
-updatePreview();
+updatePreview();updateCreatorUI();
 </script>
 </body>
 </html>
