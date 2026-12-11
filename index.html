@@ -249,7 +249,7 @@ label{font-weight:800;font-size:14px}
   </section>
   <section id="how" class="screen">
     <div class="section-head"><h2>How to Play</h2><button class="back" onclick="goHome()">← HOME</button></div>
-    <div class="card"><h3>🐾 Spot the fake</h3><p class="muted">10 questions. 20 seconds TOTAL. Read fast and tap the answer that doesn't fit.</p><h3>⚡ 500 coins per correct</h3><p class="muted">Every correct answer in the Daily = 500 coins. Get 10/10 = 5,000 coins. Daily is 1 a day, resets at midnight.</p><h3>🏅 Name Tags</h3><p class="muted">Gold name = Bought It All. Silver name = Conqueror (was #1). They show in COLOUR on the leaderboard for everyone.</p><h3>🗂 Archive</h3><p class="muted">Past Dailies save as Puzzle #1, #2, #3... Replay them anytime for practice — 0 coins, unlimited.</p></div>
+    <div class="card"><h3>🐾 Spot the fake</h3><p class="muted">10 questions. 20 seconds TOTAL. Read fast and tap the answer that doesn't fit.</p><h3>⚡ 500 coins per correct</h3><p class="muted">Every correct answer in the Daily = 500 coins. Get 10/10 = 5,000 coins. Daily is 1 a day, resets at midnight.</p><h3>🏅 Name Tags</h3><p class="muted">Gold name = Bought It All. Silver name = Conqueror (was #1). They show in COLOUR on Daily + Weekly leaderboards for everyone.</p><h3>🗂 Archive</h3><p class="muted">Past Dailies save as Puzzle #1, #2, #3... Replay them anytime for practice — 0 coins, unlimited.</p></div>
   </section>
 </main>
 <script>
@@ -317,23 +317,19 @@ function checkConqueror(topName){
     alert('🏆 The Conqueror! UNLOCKED! You are #1 on the leaderboard! You got a permanent SILVER name tag!');
   }
 }
-// FIXED: tag parsing - handles [GOLD], [SILVER], 👑, and plain names
 function parseLeaderTag(raw){
   var tag='';
   var name=String(raw||'').trim();
-  // strip any emoji crowns first
   name=name.replace(/👑/g,'').trim();
   if(name.indexOf('[GOLD]')===0){tag='gold';name=name.replace('[GOLD]','').trim()}
   else if(name.indexOf('[SILVER]')===0){tag='silver';name=name.replace('[SILVER]','').trim()}
-  else if(name.toLowerCase().indexOf('gold:')===0){tag='gold';name=name.slice(5).trim()}
-  else if(name.toLowerCase().indexOf('silver:')===0){tag='silver';name=name.slice(7).trim()}
   return {tag:tag,name:name};
 }
 function tagPriority(t){if(t==='gold'){return 2} if(t==='silver'){return 1} return 0}
 function tagStyle(t){
-  if(t==='gold'){return 'color:#ffe66d;text-shadow:0 0 10px #ffd700;font-weight:1000;'}
-  if(t==='silver'){return 'color:#e8eef7;text-shadow:0 0 8px #c0c8d8;font-weight:1000;'}
-  return '';
+  if(t==='gold'){return 'color:#ffe66d !important;text-shadow:0 0 10px #ffd700;font-weight:1000;'}
+  if(t==='silver'){return 'color:#e8eef7 !important;text-shadow:0 0 8px #c0c8d8;font-weight:1000;'}
+  return 'color:#f4f7ff;';
 }
 function tagBadgeHTML(t){
   if(t==='gold'){return '<span class="tag-badge-gold">⭐ GOLD</span>'}
@@ -489,13 +485,13 @@ var dogAccs=[
  {name:'Eye Patch',file:'images/items/eyepatch.png',price:100,desc:'Pirate pup.'},
  {name:'Magic Wand',file:'images/items/magicwand.png',price:200,desc:'Magic pup.'},
  {name:'Candy Bag',file:'images/items/candybag.png',price:120,desc:'Sweet bag.'},
- {name:'Football',file:'images/items/football.png',price:120,desc:'Sporty pup.'},
- {name:'Mini Cat Friend',file:'images/items/minicatfriend.png',price:150,desc:'Cat friend.'},
  {name:'Mini Robot Friend',file:'images/items/minirobotfriend.png',price:150,desc:'Robot friend.'},
  {name:'Snowman Friend',file:'images/items/snowmanfriend.png',price:120,desc:'Snow friend.'},
  {name:'Angel Wings',file:'images/items/angelwings.png',price:300,desc:'Angel pup.'},
  {name:'Devil Horns',file:'images/items/devilhorns.png',price:300,desc:'Devil pup.'},
- {name:'Sparkles',file:'images/items/sparkles.png',price:250,desc:'Sparkly pup.'}
+ {name:'Sparkles',file:'images/items/sparkles.png',price:250,desc:'Sparkly pup.'},
+ {name:'Mini Cat Friend',file:'images/items/minicatfriend.png',price:150,desc:'Cat friend.'},
+ {name:'Football',file:'images/items/football.png',price:120,desc:'Sporty pup.'}
 ];
 var ACC_POS={
  'Bow':{top:'14%',left:'62%',w:'38%'},
@@ -518,19 +514,19 @@ var ACC_POS={
  'Eye Patch':{top:'38%',left:'50%',w:'52%'},
  'Magic Wand':{top:'58%',left:'88%',w:'30%'},
  'Candy Bag':{top:'72%',left:'14%',w:'32%'},
- 'Football':{top:'72%',left:'84%',w:'28%'},
- 'Mini Cat Friend':{top:'72%',left:'84%',w:'28%'},
  'Mini Robot Friend':{top:'72%',left:'84%',w:'28%'},
  'Snowman Friend':{top:'72%',left:'14%',w:'32%'},
  'Angel Wings':{top:'50%',left:'50%',w:'90%'},
  'Devil Horns':{top:'12%',left:'50%',w:'55%'},
- 'Sparkles':{top:'50%',left:'50%',w:'90%'}
+ 'Sparkles':{top:'50%',left:'50%',w:'90%'},
+ 'Mini Cat Friend':{top:'72%',left:'84%',w:'28%'},
+ 'Football':{top:'72%',left:'84%',w:'28%'}
 };
 function accImgHTML(acc){
   var p=ACC_POS[acc.name]||{top:'50%',left:'50%',w:'40%'};
   return '<img src="'+acc.file+'" style="position:absolute;top:'+p.top+';left:'+p.left+';width:'+p.w+';transform:translate(-50%,-50%);image-rendering:pixelated;object-fit:contain;pointer-events:none" onerror="this.style.display=\'none\'">';
 }
-var themes=[{name:'Neon Night',price:0},{name:'Bubblegum',price:100},{name:'Lime Light',price:100},{name:'Midnight Pink',price:150}];
+var themes=[{name:'Neon Night',price:0},{name:'Bubblegum',price:100},{name:'Lime Light',price:100},{name:'Midnight Pink',price:150},{name:'Ocean Blue',price:100},{name:'Sunset Orange',price:100},{name:'Christmas Cheer',price:250},{name:'Winter Wonderland',price:250},{name:'Golden Luxe',price:1000}];
 var fillerWords=["Sleepy","Funny","Corn","Hot","Cute","Energetic","Happy","Tiny","Giant","Silly","Jumpy","Weird","Confident","Bouncy","Goofy","Lazy","Spicy","Fluffy","Wiggly","Chill","Cheesy","Zoomy","Lucky","Grumpy","Muddy","Sneaky","Cosmic"];
 function getRandomName(){var w=fillerWords[Math.floor(Math.random()*fillerWords.length)];return w+" Doggo";}
 function rerollName(){document.getElementById('generatedName').textContent=getRandomName();document.getElementById('accountResult').textContent='';}
@@ -848,8 +844,13 @@ function updatePreview(){
   if(baseImg){baseImg.src=breed.file; baseImg.style.display='block'; baseImg.onerror=function(){baseImg.style.display='none'}}
   if(homeImg){homeImg.src=breed.file}
   var accHTML='';
-  for(var i=0;i<save.equippedAccs.length;i++){
-    var acc=getAccByName(save.equippedAccs[i]);
+  // Sort: wings/sparkles behind (render first), then rest
+  var ordered=save.equippedAccs.slice().sort(function(a,b){
+    var behind=['Angel Wings','Sparkles'];
+    var aB=behind.indexOf(a)!==-1?0:1; var bB=behind.indexOf(b)!==-1?0:1; return aB-bB;
+  });
+  for(var i=0;i<ordered.length;i++){
+    var acc=getAccByName(ordered[i]);
     if(acc){accHTML+=accImgHTML(acc)}
   }
   if(accDiv){accDiv.innerHTML=accHTML}
@@ -928,6 +929,11 @@ function renderThemes(){
   if(save.theme==='Bubblegum'){cyan='#ff78d2'}
   if(save.theme==='Lime Light'){cyan='#c7ff59'}
   if(save.theme==='Midnight Pink'){cyan='#ff58c8'}
+  if(save.theme==='Ocean Blue'){cyan='#4da6ff'}
+  if(save.theme==='Sunset Orange'){cyan='#ff8c42'}
+  if(save.theme==='Christmas Cheer'){cyan='#ff3b3b'}
+  if(save.theme==='Winter Wonderland'){cyan='#aeeaff'}
+  if(save.theme==='Golden Luxe'){cyan='#ffe66d'}
   document.documentElement.style.setProperty('--cyan',cyan);
 }
 function renderAchievements(){
@@ -963,7 +969,6 @@ function renderLeaderboard(){
     if(!res.ok){throw new Error('Could not load scores ('+res.status+').')}
     return res.json();
   }).then(function(rows){
-    // FIXED DEDUPE: keep best score, but keep BEST tag ever (gold > silver > none) even if best score row had no tag
     var bestByName={};
     for(var k=0;k<rows.length;k++){
       var parsed=parseLeaderTag(rows[k].player_name||'Player');
@@ -976,6 +981,11 @@ function renderLeaderboard(){
         if(tagPriority(parsed.tag)>tagPriority(bestByName[key].tag)){bestByName[key].tag=parsed.tag}
       }
     }
+    // FIX: if this is YOU, use your local unlocked tag even if your old DB rows had no tag yet
+    var myKey=String(save.name||'').toLowerCase();
+    var ceoKey=CEO_NAME.toLowerCase();
+    if(bestByName[myKey] && tagPriority(save.nameTag)>tagPriority(bestByName[myKey].tag)){bestByName[myKey].tag=save.nameTag}
+    if(bestByName[ceoKey] && tagPriority(save.nameTag)>tagPriority(bestByName[ceoKey].tag)){bestByName[ceoKey].tag=save.nameTag}
     var uniq=[];
     for(var key2 in bestByName){uniq.push(bestByName[key2])}
     uniq.sort(function(a,b){return b.score-a.score});
