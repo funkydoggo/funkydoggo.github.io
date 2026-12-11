@@ -135,9 +135,16 @@ label{font-weight:800;font-size:14px}
   <section id="achievements" class="screen">
     <div class="section-head"><h2>Achievements</h2><button class="back" onclick="goHome()">← HOME</button></div><div id="achievementList"></div>
   </section>
+
   <section id="leaderboard" class="screen">
     <div class="section-head"><h2>Leaderboard</h2><button class="back" onclick="goHome()">← HOME</button></div>
-    <div class="notice">🌍 Global leaderboard: scores and nicknames are visible to everyone. Please use a nickname, not your full name. Scores are currently community-submitted and are not cheat-proof.</div><button class="btn light" style="width:100%;margin-bottom:12px" onclick="renderLeaderboard()">↻ REFRESH SCORES</button><div id="leaderList"></div>
+    <div class="notice">🌍 Global leaderboard: scores and nicknames are visible to everyone. Please use a nickname, not your full name. Scores are currently community-submitted and are not cheat-proof.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+      <button id="tabDaily" class="btn lime" style="width:100%" onclick="setLeaderboardTab('daily')">📅 DAILY</button>
+      <button id="tabWeekly" class="btn light" style="width:100%" onclick="setLeaderboardTab('weekly')">🗓️ WEEKLY</button>
+    </div>
+    <p id="leaderboardLabel" class="muted" style="text-align:center">Top scores today</p>
+    <button class="btn light" style="width:100%;margin-bottom:12px" onclick="renderLeaderboard()">↻ REFRESH SCORES</button><div id="leaderList"></div>
   </section>
 
   <section id="account" class="screen">
@@ -233,16 +240,34 @@ function endGame(){clearInterval(timer);let earned=Math.max(5,Math.floor(score/2
 function renderShop(){let el=document.getElementById('shop');el.innerHTML='';shopItems.forEach(item=>{let owned=save.owned.includes(item.name),equipped=save.equipped===item.name;let d=document.createElement('div');d.className='item';d.innerHTML=`<div class="emoji">${item.emoji}</div><strong>${item.name}</strong><div class="small">${item.desc}</div><div style="margin-top:8px;font-weight:900">${item.price===0?'FREE':'🪙 '+item.price}</div>`;let b=document.createElement('button');b.className='btn '+(equipped?'lime':owned?'light':'pink');b.textContent=equipped?'EQUIPPED':owned?'EQUIP':'BUY';b.onclick=()=>{if(owned){save.equipped=item.name}else if(save.coins>=item.price){save.coins-=item.price;save.owned.push(item.name);save.equipped=item.name}else{alert('Not enough coins yet!')}persist();renderShop()};d.appendChild(b);el.appendChild(d)})}
 function renderThemes(){let el=document.getElementById('themeList');el.innerHTML='';themes.forEach(t=>{let owned=t.price===0||save.owned.includes('Theme: '+t.name);let d=document.createElement('div');d.className='item';d.innerHTML=`<div class="emoji">🎨</div><strong>${t.name}</strong><div class="small">${t.price?'🪙 '+t.price:'FREE'}</div>`;let b=document.createElement('button');b.className='btn light';b.textContent=save.theme===t.name?'SELECTED':owned?'USE':'UNLOCK';b.onclick=()=>{if(!owned&&save.coins>=t.price){save.coins-=t.price;save.owned.push('Theme: '+t.name);owned=true}if(owned)save.theme=t.name;persist();renderThemes()};d.appendChild(b);el.appendChild(d)});document.body.style.filter='none';document.documentElement.style.setProperty('--cyan',save.theme==='Bubblegum'?'#ff78d2':save.theme==='Lime Light'?'#c7ff59':save.theme==='Midnight Pink'?'#ff58c8':'#54f4ff')}
 function renderAchievements(){let a=[['First Steps',save.games>=1,'Play your first round'],['Getting the Hang of It',save.totalCorrect>=10,'Get 10 correct answers'],['Coin Collector',save.coins>=100,'Have 100 coins'],['Top Dog',save.best>=70,'Score 70 points in a round'],['Regular Pup',save.games>=5,'Play 5 rounds']];document.getElementById('achievementList').innerHTML=a.map(x=>`<div class="card"><div class="list-row"><strong>${x[1]?'🏅':'🔒'} ${x[0]}</strong><span>${x[1]?'UNLOCKED':'LOCKED'}</span></div><p class="muted">${x[2]}</p></div>`).join('')}
+let leaderboardTab = 'daily';
+function setLeaderboardTab(tab){
+  leaderboardTab = tab;
+  document.getElementById('tabDaily').className = 'btn ' + (tab === 'daily' ? 'lime' : 'light');
+  document.getElementById('tabWeekly').className = 'btn ' + (tab === 'weekly' ? 'lime' : 'light');
+  document.getElementById('leaderboardLabel').textContent = tab === 'daily' ? 'Top scores today' : 'Top scores this week (last 7 days)';
+  renderLeaderboard();
+}
 async function renderLeaderboard(){
  const el=document.getElementById('leaderList');
  el.innerHTML='<div class="card muted">Loading global scores…</div>';
  try{
-  const response=await fetch(LEADERBOARD_URL+'?select=player_name,score,created_at&order=score.desc&limit=10',{
+  const now = new Date();
+  let startDate;
+  if(leaderboardTab === 'daily'){
+    startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+  } else {
+    startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();
+  }
+  const response=await fetch(LEADERBOARD_URL+'?select=player_name,score,created_at&order=score.desc&limit=10&created_at=gte.'+encodeURIComponent(startDate),{
    headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}
   });
   if(!response.ok) throw new Error('Could not load scores ('+response.status+').');
   const rows=await response.json();
-  if(!rows.length){el.innerHTML='<div class="card muted">No global scores yet. Play a round to be first!</div>';return}
+  if(!rows.length){
+    el.innerHTML='<div class="card muted">'+(leaderboardTab==='daily' ? 'No scores yet today. Play a round to be first!' : 'No scores yet this week. Play a round to be first!')+'</div>';
+    return;
+  }
   el.innerHTML=rows.map((s,i)=>`<div class="list-row"><strong>${i+1}. ${escapeHtml(s.player_name)}</strong><span>${Number(s.score)} pts</span></div>`).join('');
  }catch(error){
   el.innerHTML='<div class="card muted">Could not load the global leaderboard. Check your connection and Supabase table permissions, then refresh.</div><p class="small">'+escapeHtml(error.message)+'</p>';
