@@ -119,7 +119,7 @@ label{font-weight:800;font-size:14px}
         <span class="avatar-bauble" style="left:-12px;bottom:18px;background:radial-gradient(circle at 30% 30%,#a4ff9e,#0e8a3a)">🟢</span>
         <span class="avatar-bauble" style="right:-12px;bottom:8px;background:radial-gradient(circle at 30% 30%,#aeeaff,#0a7bd6)">🔵</span>
         <span class="avatar-bauble" style="left:50%;top:-14px;transform:translateX(-50%);background:radial-gradient(circle at 30% 30%,#fff3a0,#e0a800)">⭐</span>
-        <img id="homeDogPreviewImg" src="images/dogs/defaultdoggo.png.png" onerror="this.onerror=null;this.src='images/dogs/defaultdoggo.png';this.onerror=function(){this.style.display='none'}" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated;border-radius:18px">
+        <img id="homeDogPreviewImg" src="images/dogs/defaultdoggo.png.png" onerror="imgFallback(this)" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated;border-radius:18px">
         <div id="homeDogAccs" style="position:absolute;inset:0;pointer-events:none"></div>
       </div>
       <h1>FUNKY DOGGO</h1>
@@ -189,7 +189,7 @@ label{font-weight:800;font-size:14px}
 
   <section id="leaderboard" class="screen">
     <div class="section-head"><h2>Leaderboard</h2><button class="back" onclick="goHome()">← HOME</button></div>
-    <div class="notice">🌍 Global leaderboard: 1 entry per player — your best score. Practice rounds never count. <span style="color:#ffe66d;font-weight:900">⭐ GOLD = Bought It All</span> • <span style="color:#e8eef7;font-weight:900">🥈 SILVER = Conqueror</span> — everyone in the world sees these colours + your dog.</div>
+    <div class="notice">🌍 Global leaderboard: 1 entry per player — best score + latest dog + latest tag. <span style="color:#ffe66d;font-weight:900">⭐ GOLD = Bought It All</span> • <span style="color:#e8eef7;font-weight:900">🥈 SILVER = Conqueror</span> — everyone in the world sees these colours + your dog.</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
       <button id="tabDaily" class="btn lime" style="width:100%" onclick="setLeaderboardTab('daily')">📅 DAILY</button>
       <button id="tabWeekly" class="btn light" style="width:100%" onclick="setLeaderboardTab('weekly')">🗓️ WEEKLY</button>
@@ -271,7 +271,9 @@ if(!Array.isArray(save.unlockedAchievements)){save.unlockedAchievements=[]}
 if(!save.nameTag){save.nameTag=''}
 if(save.equipped==='Classic Doggo'){save.equipped='Default Doggo'}
 if(save.owned.indexOf('Classic Doggo')!==-1){save.owned=['Default Doggo']}
-// FIX: image fallback - tries .png, then .png.png, then .jpg, then hides. Fixes new accessories showing as blank words.
+// CLEANUP: remove deleted items if they were equipped/owned from old version
+save.equippedAccs=save.equippedAccs.filter(function(n){return ['Angel Wings','Mini Robot Friend','Football','Devil Horns','Mini Cat Friend','Sparkles'].indexOf(n)===-1});
+if(save.equipped==='Vampire Doggo'){save.equipped='Default Doggo'}
 function imgFallback(el){
   var src=el.getAttribute('src')||'';
   if(src.indexOf('.png.png')!==-1){el.onerror=function(){el.style.display='none'};el.src=src.replace('.png.png','.jpg');return}
@@ -308,13 +310,21 @@ function shareScore(){
   if(navigator.share){navigator.share({title:'Funky Doggo',text:text,url:location.href}).then(done).catch(function(){try{navigator.clipboard.writeText(text);done();}catch(e){done()}})}
   else{try{navigator.clipboard.writeText(text);}catch(e){} done();}
 }
+// FIX: when tag unlocks, instantly push it to DB so EVERYONE sees it, not just you
+function pushTagAndDogToDB(){
+  if(!save.name || save.name==='Player'){return}
+  var scoreToPush=Math.max(0, save.lastDailyCorrect||0, save.best||0);
+  // push even if score is 0, so tag/dog syncs - use at least 1 so it shows
+  if(scoreToPush===0){scoreToPush=1}
+  submitGlobalScore(save.name, scoreToPush);
+}
 function checkShopComplete(){
   if(hasAchievement('boughtall')){return}
   var allOwned=true;
   for(var i=0;i<dogBreeds.length;i++){if(save.owned.indexOf(dogBreeds[i].name)===-1 && dogBreeds[i].price!==0){allOwned=false}}
   for(var j=0;j<dogAccs.length;j++){if(save.owned.indexOf(dogAccs[j].name)===-1 && save.owned.indexOf('Accessory: '+dogAccs[j].name)===-1){allOwned=false}}
   for(var k=0;k<themes.length;k++){if(themes[k].price!==0 && save.owned.indexOf('Theme: '+themes[k].name)===-1){allOwned=false}}
-  if(allOwned){unlockAchievement('boughtall',500);save.nameTag='gold';persist();alert('🏆 Bought It All! UNLOCKED! You bought everything! +500 coins + GOLD name tag forever!')}
+  if(allOwned){unlockAchievement('boughtall',500);save.nameTag='gold';persist();pushTagAndDogToDB();alert('🏆 Bought It All! UNLOCKED! You bought everything! +500 coins + GOLD name tag forever! Everyone can now see it!')}
 }
 function checkConqueror(topName){
   if(hasAchievement('conqueror')){return}
@@ -322,11 +332,10 @@ function checkConqueror(topName){
   if(myNames.indexOf(String(topName||'').toLowerCase())!==-1){
     unlockAchievement('conqueror',0);
     if(save.nameTag!=='gold'){save.nameTag='silver'}
-    persist();
-    alert('🏆 The Conqueror! UNLOCKED! You are #1 on the leaderboard! You got a permanent SILVER name tag!');
+    persist();pushTagAndDogToDB();
+    alert('🏆 The Conqueror! UNLOCKED! You are #1 on the leaderboard! You got a permanent SILVER name tag! Everyone can now see it!');
   }
 }
-// GLOBAL TAGS + DOG: format is [GOLD][DOG:Robot Doggo]Name or [SILVER][DOG:Default Doggo]Name or plain Name
 function parseLeaderTag(raw){
   var tag=''; var dog=''; var name=String(raw||'').trim();
   name=name.replace(/👑/g,'').trim();
@@ -470,10 +479,9 @@ var dogBreeds=[
  {name:'Spotty Doggo',file:'images/dogs/spottydoggo.png.png',price:250,desc:'Spotty and proud.'},
  {name:'Zombie Doggo',file:'images/dogs/zombiedoggo.png.png',price:300,desc:'Spooky pup.'},
  {name:'Robot Doggo',file:'images/dogs/robotdoggo.png',price:600,desc:'Beep boop pup.'},
- {name:'Vampire Doggo',file:'images/dogs/vampiredoggo.png',price:500,desc:'Spooky fang pup.'},
- {name:'Golden Doggo',file:'images/dogs/goldendoggo.png',price:5000,desc:'Pure gold pup.'},
  {name:'Diamond Doggo',file:'images/dogs/diamonddoggo.png',price:10000,desc:'Sparkly pup.'},
- {name:'Shadow Doggo',file:'images/dogs/shadowdoggo.png',price:8000,desc:'Glowing eyes pup.'}
+ {name:'Golden Doggo',file:'images/dogs/goldendoggo.png',price:5000,desc:'Pure gold pup.'},
+ {name:'Shadow Doggo',file:'images/dogs/shadowdoggo.png',price:8000,desc:'mystery in the shadows.'}
 ];
 var dogAccs=[
  {name:'Bow',file:'images/items/bow.png.png',price:100,desc:'Cute bow.'},
@@ -496,13 +504,7 @@ var dogAccs=[
  {name:'Eye Patch',file:'images/items/eyepatch.png',price:100,desc:'Pirate pup.'},
  {name:'Magic Wand',file:'images/items/magicwand.png',price:200,desc:'Magic pup.'},
  {name:'Candy Bag',file:'images/items/candybag.png',price:120,desc:'Sweet bag.'},
- {name:'Mini Robot Friend',file:'images/items/minirobotfriend.png',price:150,desc:'Robot friend.'},
- {name:'Snowman Friend',file:'images/items/snowmanfriend.png',price:120,desc:'Snow friend.'},
- {name:'Angel Wings',file:'images/items/angelwings.png',price:300,desc:'Angel pup.'},
- {name:'Devil Horns',file:'images/items/devilhorns.png',price:300,desc:'Devil pup.'},
- {name:'Sparkles',file:'images/items/sparkles.png',price:250,desc:'Sparkly pup.'},
- {name:'Mini Cat Friend',file:'images/items/minicatfriend.png',price:150,desc:'Cat friend.'},
- {name:'Football',file:'images/items/football.png',price:120,desc:'Sporty pup.'}
+ {name:'Snowman Friend',file:'images/items/snowmanfriend.png',price:120,desc:'Snow friend.'}
 ];
 var ACC_POS={
  'Bow':{top:'14%',left:'62%',w:'38%'},
@@ -525,20 +527,11 @@ var ACC_POS={
  'Eye Patch':{top:'38%',left:'50%',w:'52%'},
  'Magic Wand':{top:'58%',left:'88%',w:'30%'},
  'Candy Bag':{top:'72%',left:'14%',w:'32%'},
- 'Mini Robot Friend':{top:'72%',left:'84%',w:'28%'},
- 'Snowman Friend':{top:'72%',left:'14%',w:'32%'},
- 'Angel Wings':{top:'50%',left:'50%',w:'90%'},
- 'Devil Horns':{top:'12%',left:'50%',w:'55%'},
- 'Sparkles':{top:'50%',left:'50%',w:'90%'},
- 'Mini Cat Friend':{top:'72%',left:'84%',w:'28%'},
- 'Football':{top:'72%',left:'84%',w:'28%'}
+ 'Snowman Friend':{top:'72%',left:'14%',w:'32%'}
 };
 function accImgHTML(acc){
   var p=ACC_POS[acc.name]||{top:'50%',left:'50%',w:'40%'};
   return '<img src="'+acc.file+'" onerror="imgFallback(this)" style="position:absolute;top:'+p.top+';left:'+p.left+';width:'+p.w+';transform:translate(-50%,-50%);image-rendering:pixelated;object-fit:contain;pointer-events:none">';
-}
-function dogImgHTML(file,cls){
-  return '<img src="'+file+'" onerror="imgFallback(this)" class="'+(cls||'')+'" style="object-fit:contain;image-rendering:pixelated">';
 }
 var themes=[{name:'Neon Night',price:0},{name:'Bubblegum',price:100},{name:'Lime Light',price:100},{name:'Midnight Pink',price:150},{name:'Ocean Blue',price:100},{name:'Sunset Orange',price:100},{name:'Christmas Cheer',price:250},{name:'Winter Wonderland',price:250},{name:'Golden Luxe',price:1000}];
 var fillerWords=["Sleepy","Funny","Corn","Hot","Cute","Energetic","Happy","Tiny","Giant","Silly","Jumpy","Weird","Confident","Bouncy","Goofy","Lazy","Spicy","Fluffy","Wiggly","Chill","Cheesy","Zoomy","Lucky","Grumpy","Muddy","Sneaky","Cosmic"];
@@ -699,6 +692,7 @@ var TOTAL_TIME=20;
 var TOTAL_Q=10;
 var COINS_PER_CORRECT=500;
 var timer=null,timeLeft=TOTAL_TIME,score=0,correct=0,round=[],questionIndex=0,locked=false,practice=false,archivePlaying=false;
+var tagSyncDone=false;
 function persist(){localStorage.setItem(SAVE_KEY,JSON.stringify(save));updateCoins()}
 function updateCoins(){
   document.getElementById('coinCount').textContent=save.coins;
@@ -858,12 +852,8 @@ function updatePreview(){
   if(baseImg){baseImg.src=breed.file; baseImg.onerror=function(){imgFallback(baseImg)}; baseImg.style.display='block'}
   if(homeImg){homeImg.src=breed.file; homeImg.onerror=function(){imgFallback(homeImg)}}
   var accHTML='';
-  var ordered=save.equippedAccs.slice().sort(function(a,b){
-    var behind=['Angel Wings','Sparkles'];
-    var aB=behind.indexOf(a)!==-1?0:1; var bB=behind.indexOf(b)!==-1?0:1; return aB-bB;
-  });
-  for(var i=0;i<ordered.length;i++){
-    var acc=getAccByName(ordered[i]);
+  for(var i=0;i<save.equippedAccs.length;i++){
+    var acc=getAccByName(save.equippedAccs[i]);
     if(acc){accHTML+=accImgHTML(acc)}
   }
   if(accDiv){accDiv.innerHTML=accHTML}
@@ -888,8 +878,8 @@ function renderShop(){
         b.className='btn '+(equipped?'lime':owned?'light':'pink');
         b.textContent=equipped?'EQUIPPED':owned?'EQUIP':'BUY';
         b.onclick=function(){
-          if(owned){save.equipped=item.name}
-          else if(save.coins>=item.price){save.coins-=item.price;save.owned.push(item.name);save.equipped=item.name}
+          if(owned){save.equipped=item.name; tagSyncDone=false; pushTagAndDogToDB();}
+          else if(save.coins>=item.price){save.coins-=item.price;save.owned.push(item.name);save.equipped=item.name; tagSyncDone=false; pushTagAndDogToDB();}
           else{alert('Not enough coins yet!');return}
           persist();renderShop();checkShopComplete();
         };
@@ -978,30 +968,34 @@ function renderLeaderboard(){
   var now=new Date();var startDate;
   if(leaderboardTab==='daily'){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate());startDate=d.toISOString()}
   else{startDate=new Date(now.getTime()-7*24*60*60*1000).toISOString()}
+  // FIX: sync your own tag/dog to DB once per load, so friends see your latest tag/dog even if you haven't played today
+  if(!tagSyncDone && save.name && save.name!=='Player' && (save.nameTag || save.equipped!=='Default Doggo')){
+    tagSyncDone=true; pushTagAndDogToDB();
+  }
   fetch(LEADERBOARD_URL+'?select=player_name,score,created_at&order=score.desc&limit=100&created_at=gte.'+encodeURIComponent(startDate),{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(function(res){
     if(!res.ok){throw new Error('Could not load scores ('+res.status+').')}
     return res.json();
   }).then(function(rows){
+    // FIX: best score from ANY row, but dog + tag from LATEST row (by created_at). Old code used best-score row for dog/tag, so it showed Default + white.
     var bestByName={};
     for(var k=0;k<rows.length;k++){
       var parsed=parseLeaderTag(rows[k].player_name||'Player');
       var key=parsed.name.toLowerCase();
       var sc=Number(rows[k].score)||0;
+      var when=rows[k].created_at||'';
       if(!bestByName[key]){
-        bestByName[key]={name:parsed.name,score:sc,tag:parsed.tag,dog:parsed.dog};
+        bestByName[key]={name:parsed.name,score:sc,tag:parsed.tag,dog:parsed.dog,latest:when};
       } else {
-        if(sc>bestByName[key].score){bestByName[key].score=sc; if(parsed.dog){bestByName[key].dog=parsed.dog}}
+        if(sc>bestByName[key].score){bestByName[key].score=sc}
+        // latest row wins for dog + tag (unless latest has no tag but an older one had gold - then keep gold)
+        if(when>=bestByName[key].latest){
+          bestByName[key].latest=when;
+          if(parsed.dog){bestByName[key].dog=parsed.dog}
+          if(parsed.tag){bestByName[key].tag=parsed.tag}
+        }
         if(tagPriority(parsed.tag)>tagPriority(bestByName[key].tag)){bestByName[key].tag=parsed.tag}
-        if(parsed.dog && !bestByName[key].dog){bestByName[key].dog=parsed.dog}
       }
     }
-    var myKey=String(save.name||'').toLowerCase();
-    var ceoKey=CEO_NAME.toLowerCase();
-    if(bestByName[myKey] && tagPriority(save.nameTag)>tagPriority(bestByName[myKey].tag)){bestByName[myKey].tag=save.nameTag}
-    if(bestByName[ceoKey] && tagPriority(save.nameTag)>tagPriority(bestByName[ceoKey].tag)){bestByName[ceoKey].tag=save.nameTag}
-    // If it's you, use your current dog even if old row had no dog
-    if(bestByName[myKey] && !bestByName[myKey].dog){bestByName[myKey].dog=save.equipped}
-    if(bestByName[ceoKey] && !bestByName[ceoKey].dog){bestByName[ceoKey].dog=save.equipped}
     var uniq=[];
     for(var key2 in bestByName){uniq.push(bestByName[key2])}
     uniq.sort(function(a,b){return b.score-a.score});
@@ -1030,10 +1024,14 @@ function submitGlobalScore(name,points){
   var cleanName=String(name||'Player').trim().slice(0,18)||'Player';
   if(save.isCreator){cleanName=CEO_NAME;}
   var storedName=cleanName;
-  var prefix='';
-  if(save.nameTag==='gold'){prefix='[GOLD]'}
-  else if(save.nameTag==='silver'){prefix='[SILVER]'}
-  storedName=prefix+'[DOG:'+save.equipped+']'+cleanName;
+  // Format: [GOLD][DOG:Robot Doggo]Name - everyone parses this
+  if(save.nameTag==='gold'){storedName='[GOLD]'+storedName}
+  else if(save.nameTag==='silver'){storedName='[SILVER]'+storedName}
+  storedName='[DOG:'+save.equipped+']'+storedName;
+  // Fix order: tag must be first for old parser, so rebuild as [GOLD][DOG:...]Name
+  if(save.nameTag==='gold'){storedName='[GOLD][DOG:'+save.equipped+']'+cleanName}
+  else if(save.nameTag==='silver'){storedName='[SILVER][DOG:'+save.equipped+']'+cleanName}
+  else{storedName='[DOG:'+save.equipped+']'+cleanName}
   fetch(LEADERBOARD_URL,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({player_name:storedName,score:Math.max(0,Math.min(10,Math.floor(points)))})}).catch(function(e){console.log(e)});
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){var m={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};return m[c]})}
