@@ -72,6 +72,7 @@ label{font-weight:800;font-size:14px}
     <div class="brand"><span class="logo">🐶</span><span>FUNKY DOGGO</span></div>
     <div class="coins">🪙 <span id="coinCount">0</span> COINS</div>
   </header>
+
   <section id="home" class="screen active">
     <div class="hero">
       <div class="eyebrow">THE DAILY BRAIN-BENDER</div>
@@ -80,7 +81,7 @@ label{font-weight:800;font-size:14px}
         <div id="homeDogAccs" style="position:absolute;inset:0;pointer-events:none"></div>
       </div>
       <h1>FUNKY DOGGO</h1>
-      <p class="subtitle">Spot the fake. Beat the clock. Collect the coins.</p>
+      <p class="subtitle">10 questions. 20 seconds TOTAL. 500 coins per correct answer. 10/10 = 5,000 coins. Daily, 1 a day.</p>
       <div class="player-tag">👤 <span id="homeName">Player</span></div>
     </div>
     <button class="btn primary" onclick="startGame()">▶ PLAY TODAY'S PUZZLE (1 A DAY)</button>
@@ -97,23 +98,26 @@ label{font-weight:800;font-size:14px}
     </div>
     <p class="footer">A little game for curious brains. Made with 🐾</p>
   </section>
+
   <section id="game" class="screen">
-    <div class="section-head"><h2>Find the Fake</h2><button class="back" onclick="goHome()">← HOME</button></div>
-    <div class="game-stats"><span class="score">Score: <span id="score">0</span></span><span class="time">Time: <span id="timer">30</span>s</span></div>
+    <div class="section-head"><h2>Find the Fake — HARD</h2><button class="back" onclick="goHome()">← HOME</button></div>
+    <div class="game-stats"><span class="score">Correct: <span id="score">0</span>/10</span><span class="time">Time: <span id="timer">20</span>s</span></div>
     <div class="progress"><span id="timeBar"></span></div>
     <div class="category" id="category">GENERAL KNOWLEDGE</div>
     <div class="question" id="question">Which one is fake?</div>
     <div class="answers" id="answers"></div>
     <div class="feedback" id="feedback"></div>
-    <p class="small" style="text-align:center">Pick the one that doesn't belong. Quick answers earn more points!</p>
+    <p class="small" style="text-align:center">20 seconds for ALL 10 questions. 500 coins per correct answer.</p>
   </section>
+
   <section id="results" class="screen">
     <div class="hero"><div class="hero-mark">🏁</div><div class="eyebrow">ROUND COMPLETE</div><h1 id="resultTitle">Nice one!</h1>
-    <p class="subtitle">You scored <strong id="finalScore">0</strong> points and earned <strong id="earnedCoins">0</strong> coins.</p></div>
+    <p class="subtitle">You got <strong id="finalScore">0</strong>/10 right and earned <strong id="earnedCoins">0</strong> coins.</p></div>
     <div class="card"><div class="list-row"><span>Correct answers</span><strong id="correctCount">0</strong></div><div class="list-row"><span>Best score</span><strong id="bestScore">0</strong></div></div>
-    <button class="btn primary" onclick="startGame()">↻ PLAY AGAIN</button>
+    <button class="btn primary" onclick="startGame(true)">▶ PLAY PRACTICE (FREE)</button>
     <button class="btn light" style="width:100%;margin-top:13px" onclick="goHome()">BACK TO HOME</button>
   </section>
+
   <section id="customize" class="screen">
     <div class="section-head"><h2>Customize Doggo</h2><button class="back" onclick="goHome()">← HOME</button></div>
     <div class="card" style="text-align:center">
@@ -130,6 +134,7 @@ label{font-weight:800;font-size:14px}
     </div>
     <div id="shop" class="item-grid"></div>
   </section>
+
   <section id="themes" class="screen">
     <div class="section-head"><h2>Choose a Theme</h2><button class="back" onclick="goHome()">← HOME</button></div>
     <div class="item-grid" id="themeList"></div>
@@ -137,6 +142,7 @@ label{font-weight:800;font-size:14px}
   <section id="achievements" class="screen">
     <div class="section-head"><h2>Achievements</h2><button class="back" onclick="goHome()">← HOME</button></div><div id="achievementList"></div>
   </section>
+
   <section id="leaderboard" class="screen">
     <div class="section-head"><h2>Leaderboard</h2><button class="back" onclick="goHome()">← HOME</button></div>
     <div class="notice">🌍 Global leaderboard: scores and nicknames are visible to everyone. Please use a nickname, not your full name.</div>
@@ -147,6 +153,7 @@ label{font-weight:800;font-size:14px}
     <p id="leaderboardLabel" class="muted" style="text-align:center">Top scores today</p>
     <button class="btn light" style="width:100%;margin-bottom:12px" onclick="renderLeaderboard()">↻ REFRESH SCORES</button><div id="leaderList"></div>
   </section>
+
   <section id="account" class="screen">
     <div class="section-head"><h2>Your Account</h2><button class="back" onclick="goHome()">← HOME</button></div>
     <div class="card">
@@ -167,10 +174,12 @@ label{font-weight:800;font-size:14px}
     <button class="btn danger" style="width:100%" onclick="logoutAccount()">LOG OUT</button>
     <p class="muted">Your 5-digit code is your password. Screenshot it!</p>
   </section>
+
   <section id="archive" class="screen">
     <div class="section-head"><h2>Puzzle Archive</h2><button class="back" onclick="goHome()">← HOME</button></div>
-    <p class="muted">Replay a practice set whenever you like.</p><button class="btn primary" onclick="startGame(true)">▶ PLAY PRACTICE ROUND</button>
+    <p class="muted">Practice is unlimited and free — but practice earns 0 coins. Daily is 1 a day.</p><button class="btn primary" onclick="startGame(true)">▶ PLAY PRACTICE ROUND</button>
   </section>
+
   <section id="events" class="screen">
     <div class="section-head"><h2>🎄 Advent Calendar</h2><button class="back" onclick="goHome()">← HOME</button></div>
     <p class="muted" style="text-align:center">Open one door a day! You can only open doors up to today.<br><span id="adventDateLabel"></span></p>
@@ -178,6 +187,7 @@ label{font-weight:800;font-size:14px}
     <p id="adventMessage" class="feedback"></p>
     <div class="card"><h3>🎁 How it works</h3><p class="muted">Dec 1 = Day 1, Dec 2 = Day 2, and so on. Today is <b id="adventTodayLabel"></b> so you can open up to Day <b id="adventMaxLabel"></b>. Tomorrow, the next door unlocks. The reward is a mystery until you open it!</p></div>
   </section>
+
   <section id="submit" class="screen">
     <div class="section-head"><h2>Submit a Question</h2><button class="back" onclick="goHome()">← HOME</button></div>
     <p class="muted">Got a good Find the Fake idea? Save it as a suggestion on this device.</p>
@@ -185,7 +195,7 @@ label{font-weight:800;font-size:14px}
   </section>
   <section id="how" class="screen">
     <div class="section-head"><h2>How to Play</h2><button class="back" onclick="goHome()">← HOME</button></div>
-    <div class="card"><h3>🐾 Spot the fake</h3><p class="muted">Each round gives you 30 seconds. Read the topic and tap the answer that doesn't fit.</p><h3>⚡ Score points</h3><p class="muted">Correct answers add points. Keep your streak going and try to beat your best score.</p><h3>🪙 Earn coins</h3><p class="muted">Your round score turns into coins. Spend them in Customize to unlock new looks.</p></div>
+    <div class="card"><h3>🐾 Spot the fake</h3><p class="muted">10 questions. 20 seconds TOTAL. Read fast and tap the answer that doesn't fit.</p><h3>⚡ 500 coins per correct</h3><p class="muted">Every correct answer in the Daily = 500 coins. Get 10/10 = 5,000 coins. Daily is 1 a day, resets at midnight.</p><h3>🪙 Practice</h3><p class="muted">Practice is unlimited but earns 0 coins. Use it to warm up for the Daily.</p></div>
   </section>
 </main>
 <script>
@@ -194,26 +204,65 @@ var SUPABASE_URL='https://ayxkjvcudbtvweiogjhc.supabase.co';
 var SUPABASE_KEY='sb_publishable_SrL3EpR592I6yId63xe2Jg_yywXvCMI';
 var LEADERBOARD_URL=SUPABASE_URL+'/rest/v1/leaderboard';
 var ACCOUNTS_URL=SUPABASE_URL+'/rest/v1/accounts';
-var defaultSave={coins:0,name:'Player',best:0,games:0,totalCorrect:0,owned:['Default Doggo'],equipped:'Default Doggo',equippedAccs:[],theme:'Neon Night',claimedDay:'',claimedAdvent:[],scores:[],suggestions:[],lastDailyDate:'',lastDailyScore:0};
+var defaultSave={coins:0,name:'Player',best:0,games:0,totalCorrect:0,owned:['Default Doggo'],equipped:'Default Doggo',equippedAccs:[],theme:'Neon Night',claimedDay:'',claimedAdvent:[],scores:[],suggestions:[],lastDailyDate:'',lastDailyScore:0,lastDailyCorrect:0};
 var save;
 try{save=Object.assign({},defaultSave,JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'))}catch(e){save=Object.assign({},defaultSave)}
 if(!Array.isArray(save.claimedAdvent)){save.claimedAdvent=[]}
 if(!Array.isArray(save.equippedAccs)){save.equippedAccs=[]}
 if(save.equipped==='Classic Doggo'){save.equipped='Default Doggo'}
 if(save.owned.indexOf('Classic Doggo')!==-1){save.owned=['Default Doggo']}
+// HARD BANK - tricky, close fakes
 var bank=[
- {cat:'FILMS',topic:'Avengers movies',choices:['Invision','Infinity War','Age of Ultron','Endgame'],fake:0},
- {cat:'ANIMALS',topic:'Animals',choices:['Dolphin','Penguin','Shark','Butterfly'],fake:2},
- {cat:'FOOD',topic:'Pizza toppings',choices:['Mushrooms','Pepperoni','Pineapple','Chocolate buttons'],fake:3},
- {cat:'GAMES',topic:'Video game characters',choices:['Mario','Sonic','Pikachu','Sherlock Holmes'],fake:3},
- {cat:'SPACE',topic:'Things in our solar system',choices:['Mars','Europa','The Moon','Andromeda'],fake:3},
- {cat:'MUSIC',topic:'Music terms',choices:['Chorus','Bridge','Verse','Microwave'],fake:3},
- {cat:'SPORT',topic:'Sports',choices:['Tennis','Rugby','Volleyball','Baking'],fake:3},
- {cat:'GEOGRAPHY',topic:'Countries in Europe',choices:['Finland','Portugal','Japan','Norway'],fake:2},
- {cat:'NATURE',topic:'Things that grow',choices:['Oak tree','Sunflower','Mushroom','Plastic bottle'],fake:3},
- {cat:'TECH',topic:'Computer parts',choices:['Keyboard','Processor','Graphics card','Toaster'],fake:3},
- {cat:'BOOKS',topic:'Fictional characters',choices:['Sherlock Holmes','Matilda','Harry Potter','Albert Einstein'],fake:3},
- {cat:'EVERYDAY',topic:'Things you find in a kitchen',choices:['Kettle','Colander','Spatula','Skateboard'],fake:3}
+ {cat:'GEOGRAPHY',topic:'Capital cities',choices:['Canberra','Wellington','Ottawa','Sydney'],fake:3},
+ {cat:'GEOGRAPHY',topic:'Countries in Africa',choices:['Mali','Chad','Nepal','Niger'],fake:2},
+ {cat:'GEOGRAPHY',topic:'US states that border Mexico',choices:['Arizona','New Mexico','Nevada','Texas'],fake:2},
+ {cat:'GEOGRAPHY',topic:'Rivers in Europe',choices:['Danube','Rhine','Volga','Nile'],fake:3},
+ {cat:'GEOGRAPHY',topic:'Islands',choices:['Sicily','Crete','Corsica','Greenland'],fake:3},
+ {cat:'SCIENCE',topic:'Chemical elements',choices:['Oxygen','Helium','Nitrogen','Water'],fake:3},
+ {cat:'SCIENCE',topic:'Planets with rings',choices:['Saturn','Jupiter','Uranus','Mercury'],fake:3},
+ {cat:'SCIENCE',topic:'Prime numbers',choices:['17','23','29','27'],fake:3},
+ {cat:'SCIENCE',topic:'Mammals',choices:['Dolphin','Bat','Platypus','Penguin'],fake:3},
+ {cat:'SCIENCE',topic:'Things that are NOT a fruit in botany',choices:['Tomato','Cucumber','Avocado','Potato'],fake:3},
+ {cat:'SCIENCE',topic:'Noble gases',choices:['Neon','Argon','Krypton','Chlorine'],fake:3},
+ {cat:'SCIENCE',topic:'Animals that lay eggs',choices:['Echidna','Duck','Lizard','Kangaroo'],fake:3},
+ {cat:'HISTORY',topic:'Ancient Romans did this',choices:['Built aqueducts','Used concrete','Had gladiators','Built the Great Wall'],fake:3},
+ {cat:'HISTORY',topic:'World War II leaders',choices:['Churchill','Roosevelt','Stalin','Lincoln'],fake:3},
+ {cat:'HISTORY',topic:'Invented in the 1800s',choices:['Telephone','Light bulb','Television','Photography'],fake:2},
+ {cat:'HISTORY',topic:'Ancient Egypt',choices:['Pyramids','Hieroglyphs','Pharaohs','Colosseum'],fake:3},
+ {cat:'FILMS',topic:'Pixar films',choices:['Coco','Up','Soul','Shrek'],fake:3},
+ {cat:'FILMS',topic:'Films directed by Christopher Nolan',choices:['Inception','Interstellar','Tenet','Avatar'],fake:3},
+ {cat:'FILMS',topic:'Harry Potter houses',choices:['Gryffindor','Slytherin','Ravenclaw','Thunderbird'],fake:3},
+ {cat:'FILMS',topic:'Marvel Avengers in the first Avengers film',choices:['Iron Man','Thor','Hawkeye','Spider-Man'],fake:3},
+ {cat:'FILMS',topic:'Star Wars: Original Trilogy films',choices:['A New Hope','Empire Strikes Back','Return of the Jedi','The Phantom Menace'],fake:3},
+ {cat:'MUSIC',topic:'The Beatles members',choices:['John Lennon','Paul McCartney','George Harrison','Mick Jagger'],fake:3},
+ {cat:'MUSIC',topic:'Instruments in a string quartet',choices:['Violin','Viola','Cello','Flute'],fake:3},
+ {cat:'MUSIC',topic:'Songs by Queen',choices:['Bohemian Rhapsody','We Will Rock You','Don\'t Stop Me Now','Hey Jude'],fake:3},
+ {cat:'FOOD',topic:'Fruits that grow on trees',choices:['Apple','Pear','Banana','Strawberry'],fake:3},
+ {cat:'FOOD',topic:'Types of pasta',choices:['Penne','Fusilli','Rigatoni','Basmati'],fake:3},
+ {cat:'FOOD',topic:'Ingredients in a classic Caesar salad',choices:['Romaine','Parmesan','Croutons','Avocado'],fake:3},
+ {cat:'FOOD',topic:'Spices',choices:['Cumin','Turmeric','Paprika','Rosemary'],fake:3},
+ {cat:'SPORT',topic:'Olympic sports',choices:['Fencing','Archery','Judo','Formula 1'],fake:3},
+ {cat:'SPORT',topic:'Football World Cup winners',choices:['Brazil','Germany','Argentina','England'],fake:3},
+ {cat:'SPORT',topic:'Sports played with a racket',choices:['Tennis','Badminton','Squash','Volleyball'],fake:3},
+ {cat:'SPORT',topic:'Tennis Grand Slams',choices:['Wimbledon','US Open','French Open','Super Bowl'],fake:3},
+ {cat:'TECH',topic:'Programming languages',choices:['Python','Java','Rust','Photoshop'],fake:3},
+ {cat:'TECH',topic:'Social media apps',choices:['TikTok','Instagram','Snapchat','Netflix'],fake:3},
+ {cat:'TECH',topic:'Companies that make phones',choices:['Apple','Samsung','Xiaomi','Dell'],fake:3},
+ {cat:'NATURE',topic:'Birds that can fly',choices:['Eagle','Owl','Penguin','Sparrow'],fake:2},
+ {cat:'NATURE',topic:'Reptiles',choices:['Snake','Lizard','Turtle','Frog'],fake:3},
+ {cat:'NATURE',topic:'Trees',choices:['Oak','Pine','Birch','Rose'],fake:3},
+ {cat:'NATURE',topic:'Flowers',choices:['Rose','Tulip','Daisy','Oak'],fake:3},
+ {cat:'BOOKS',topic:'Books by Roald Dahl',choices:['Matilda','The BFG','Charlie and the Chocolate Factory','Harry Potter'],fake:3},
+ {cat:'BOOKS',topic:'Characters in Winnie the Pooh',choices:['Eeyore','Piglet','Tigger','Paddington'],fake:3},
+ {cat:'GAMES',topic:'Minecraft mobs',choices:['Creeper','Enderman','Zombie','Sonic'],fake:3},
+ {cat:'GAMES',topic:'Pokemon types',choices:['Fire','Water','Grass','Light'],fake:3},
+ {cat:'GAMES',topic:'Nintendo characters',choices:['Mario','Link','Kirby','Sonic'],fake:3},
+ {cat:'EVERYDAY',topic:'Things that use electricity',choices:['Toaster','Kettle','Fridge','Candle'],fake:3},
+ {cat:'EVERYDAY',topic:'Things you wear on your feet',choices:['Socks','Trainers','Sandals','Gloves'],fake:3},
+ {cat:'LOGIC',topic:'Odd one out: shapes with 4 sides',choices:['Square','Rectangle','Rhombus','Triangle'],fake:3},
+ {cat:'LOGIC',topic:'Multiples of 3',choices:['9','15','21','14'],fake:3},
+ {cat:'LOGIC',topic:'Words that rhyme with CAT',choices:['Hat','Bat','Mat','Dog'],fake:3},
+ {cat:'LOGIC',topic:'Things that are usually red',choices:['Strawberry','Fire engine','Post box','Banana'],fake:3}
 ];
 var dogBreeds=[
  {name:'Default Doggo',file:'images/dogs/defaultdoggo.png.png',price:0,desc:'The original good pup.'},
@@ -252,13 +301,13 @@ var ACC_POS={
  'Bow':{top:'14%',left:'62%',w:'38%'},
  'Candy Cane':{top:'58%',left:'84%',w:'28%'},
  'Christmas Tree':{top:'68%',left:'14%',w:'32%'},
- 'Cool Glasses':{top:'32%',left:'47%',w:'44%'},
+ 'Cool Glasses':{top:'38%',left:'50%',w:'52%'},
  'Cowboy Hat':{top:'12%',left:'50%',w:'58%'},
  'Crown':{top:'10%',left:'50%',w:'42%'},
  'Mini Doggo Friend':{top:'72%',left:'84%',w:'28%'},
- 'Pink Headphones':{top:'40%',left:'50%',w:'82%'},
+ 'Pink Headphones':{top:'36%',left:'50%',w:'68%'},
  'Present Stack':{top:'72%',left:'14%',w:'32%'},
- 'Santa Hat':{top:'16%',left:'52%',w:'52%'},
+ 'Santa Hat':{top:'12%',left:'50%',w:'58%'},
  'Sword':{top:'58%',left:'88%',w:'30%'},
  'Teddy Bear Friend':{top:'72%',left:'14%',w:'32%'}
 };
@@ -387,7 +436,11 @@ function claimAdventDay(day){
   else{if(save.owned.indexOf('Accessory: '+reward.item)===-1){save.owned.push('Accessory: '+reward.item)}msg.textContent='🎉 Day '+day+' claimed! You got '+reward.label+'! '+(reward.note||'')}
   persist();renderAdvent();
 }
-var timer=null,timeLeft=30,score=0,correct=0,round=[],questionIndex=0,locked=false,practice=false;
+// NEW HARD DAILY SETTINGS - SOFTER COINS
+var TOTAL_TIME=20;
+var TOTAL_Q=10;
+var COINS_PER_CORRECT=500;
+var timer=null,timeLeft=TOTAL_TIME,score=0,correct=0,round=[],questionIndex=0,locked=false,practice=false;
 function persist(){localStorage.setItem(SAVE_KEY,JSON.stringify(save));updateCoins()}
 function updateCoins(){
   document.getElementById('coinCount').textContent=save.coins;
@@ -416,44 +469,40 @@ function getDailySeed(){var d=new Date();return d.getFullYear()*10000+(d.getMont
 function seededRandom(seed){var x=Math.sin(seed)*10000;return x-Math.floor(x);}
 function shuffle(a,seed){
   var copy=a.slice();
-  var s=(seed===undefined)?getDailySeed():seed;
-  for(var i=copy.length-1;i>0;i--){
-    s+=1;
-    var j=Math.floor(seededRandom(s)*(i+1));
-    var temp=copy[i];copy[i]=copy[j];copy[j]=temp;
-  }
+  if(seed===undefined){copy.sort(function(){return Math.random()-0.5});return copy}
+  var s=seed;
+  for(var i=copy.length-1;i>0;i--){s+=1;var j=Math.floor(seededRandom(s)*(i+1));var temp=copy[i];copy[i]=copy[j];copy[j]=temp;}
   return copy;
 }
 function shuffleDaily(a){return shuffle(a,getDailySeed());}
-function shuffleRandom(a){var copy=a.slice();copy.sort(function(){return Math.random()-0.5});return copy;}
 function startGame(isPractice){
   practice=!!isPractice;
   if(!practice && save.lastDailyDate===getTodayString()){
-    alert("You already played today's daily! Come back tomorrow for a new one.\n\nYour score today: "+(save.lastDailyScore||0)+" points.\n\nYou can still play PRACTICE.");
+    alert("You already played today's daily! Come back tomorrow at midnight for a new one.\n\nYou got "+(save.lastDailyCorrect||0)+"/10 today and earned "+(save.lastDailyScore||0)+" coins.\n\nYou can still play PRACTICE for free.");
     showScreen('results');
     document.getElementById('resultTitle').textContent="Already played today!";
-    document.getElementById('finalScore').textContent=save.lastDailyScore||0;
-    document.getElementById('earnedCoins').textContent=0;
-    document.getElementById('correctCount').textContent='-';
+    document.getElementById('finalScore').textContent=save.lastDailyCorrect||0;
+    document.getElementById('earnedCoins').textContent=save.lastDailyScore||0;
+    document.getElementById('correctCount').textContent=save.lastDailyCorrect||0;
     return;
   }
-  score=0;correct=0;questionIndex=0;timeLeft=30;
-  if(practice){round=shuffleRandom(bank).slice(0,10);}
-  else{round=shuffleDaily(bank).slice(0,10);}
+  score=0;correct=0;questionIndex=0;timeLeft=TOTAL_TIME;
+  if(practice){round=shuffle(bank).slice(0,TOTAL_Q);}
+  else{round=shuffleDaily(bank).slice(0,TOTAL_Q);}
   locked=false;showScreen('game');
   document.getElementById('score').textContent='0';document.getElementById('feedback').textContent='';
   renderQuestion();updateTimer();clearInterval(timer);
   timer=setInterval(function(){timeLeft--;updateTimer();if(timeLeft<=0){endGame()}},1000);
 }
-function updateTimer(){document.getElementById('timer').textContent=timeLeft;document.getElementById('timeBar').style.width=(timeLeft/30*100)+'%'}
+function updateTimer(){document.getElementById('timer').textContent=timeLeft;document.getElementById('timeBar').style.width=(timeLeft/TOTAL_TIME*100)+'%';if(timeLeft<=5){document.getElementById('timeBar').style.background='#ff626f'}else{document.getElementById('timeBar').style.background='#54f4ff'}}
 function renderQuestion(){
-  if(questionIndex>=round.length){questionIndex=0;round=shuffleRandom(bank)}
+  if(questionIndex>=round.length){endGame();return}
   var q=round[questionIndex];locked=false;
   document.getElementById('category').textContent=q.cat;
   document.getElementById('question').textContent='Which one is FAKE? '+q.topic;
   var mapped=[];
   for(var i=0;i<q.choices.length;i++){mapped.push({v:q.choices[i],idx:i})}
-  var order=shuffleRandom(mapped);
+  var order=shuffle(mapped);
   var box=document.getElementById('answers');box.innerHTML='';
   for(var j=0;j<order.length;j++){
     (function(o){
@@ -468,30 +517,31 @@ function answer(index,button,q){
   var good=index===q.fake;
   var buttons=document.querySelectorAll('.answer');
   for(var i=0;i<buttons.length;i++){if(buttons[i].textContent===q.choices[q.fake]){buttons[i].classList.add('correct')}buttons[i].disabled=true}
-  if(good){score+=10;correct++;document.getElementById('feedback').textContent='✓ Correct! +10 points'}
+  if(good){correct++;document.getElementById('feedback').textContent='✓ Correct! +500 coins'}
   else{button.classList.add('wrong');document.getElementById('feedback').textContent='Not quite! The fake was '+q.choices[q.fake]}
-  document.getElementById('score').textContent=score;questionIndex++;
-  setTimeout(function(){if(timeLeft>0){renderQuestion()}},650);
+  document.getElementById('score').textContent=correct;questionIndex++;
+  if(questionIndex>=TOTAL_Q){setTimeout(endGame,350);return}
+  setTimeout(function(){if(timeLeft>0){renderQuestion()}},350);
 }
 function endGame(){
   clearInterval(timer);
-  var earned=Math.max(5,Math.floor(score/2));
-  if(!practice){
-    save.coins+=earned;
-    save.lastDailyDate=getTodayString();
-    save.lastDailyScore=score;
-  }
-  save.games++;save.totalCorrect+=correct;save.best=Math.max(save.best,score);
-  save.scores.push({name:save.name,score:score,date:new Date().toLocaleDateString()});
+  // SOFTER: Every correct = 500 coins, even if not perfect
+  var earned=0;
+  if(!practice){earned=correct*COINS_PER_CORRECT;save.coins+=earned;save.lastDailyDate=getTodayString();save.lastDailyScore=earned;save.lastDailyCorrect=correct;}
+  save.games++;save.totalCorrect+=correct;save.best=Math.max(save.best,correct);
+  save.scores.push({name:save.name,score:correct,date:new Date().toLocaleDateString()});
   save.scores.sort(function(a,b){return b.score-a.score});save.scores=save.scores.slice(0,10);
   persist();
-  document.getElementById('finalScore').textContent=score;
+  document.getElementById('finalScore').textContent=correct;
   document.getElementById('earnedCoins').textContent=practice?0:earned;
   document.getElementById('correctCount').textContent=correct;
   document.getElementById('bestScore').textContent=save.best;
-  document.getElementById('resultTitle').textContent=score>=70?'DOGGO LEGEND!':score>=40?'NICE ONE!':'GOOD TRY!';
+  if(!practice && correct===TOTAL_Q){document.getElementById('resultTitle').textContent='PERFECT! 5,000 COINS! 🏆'}
+  else if(!practice){document.getElementById('resultTitle').textContent='NICE! '+correct+'/10 = '+earned+' COINS!';}
+  else if(correct===TOTAL_Q){document.getElementById('resultTitle').textContent='PERFECT IN PRACTICE! Now do it in the Daily!';}
+  else{document.getElementById('resultTitle').textContent='GOOD TRY! '+correct+'/10';}
   showScreen('results');
-  if(!practice){submitGlobalScore(save.name,score)}
+  if(!practice){submitGlobalScore(save.name,correct)}
 }
 var customizeTab='chars';
 function setCustomizeTab(tab){
@@ -595,7 +645,7 @@ function renderThemes(){
   document.documentElement.style.setProperty('--cyan',cyan);
 }
 function renderAchievements(){
-  var a=[['First Steps',save.games>=1,'Play your first round'],['Getting the Hang of It',save.totalCorrect>=10,'Get 10 correct answers'],['Coin Collector',save.coins>=100,'Have 100 coins'],['Top Dog',save.best>=70,'Score 70 points in a round'],['Regular Pup',save.games>=5,'Play 5 rounds']];
+  var a=[['First Steps',save.games>=1,'Play your first round'],['Getting the Hang of It',save.totalCorrect>=10,'Get 10 correct answers'],['Coin Collector',save.coins>=100,'Have 100 coins'],['Top Dog',save.best>=10,'Get 10/10 in a round'],['Regular Pup',save.games>=5,'Play 5 rounds']];
   var html='';
   for(var i=0;i<a.length;i++){html+='<div class="card"><div class="list-row"><strong>'+(a[i][1]?'🏅':'🔒')+' '+a[i][0]+'</strong><span>'+(a[i][1]?'UNLOCKED':'LOCKED')+'</span></div><p class="muted">'+a[i][2]+'</p></div>'}
   document.getElementById('achievementList').innerHTML=html;
