@@ -69,6 +69,7 @@ label{font-weight:800;font-size:14px}
 .tag-gold{color:#ffe66d !important;text-shadow:0 0 10px #ffd700;font-weight:1000}
 .tag-badge-silver{display:inline-block;background:#d7dee8;color:#111827;font-size:11px;font-weight:900;padding:2px 7px;border-radius:99px;margin-left:6px}
 .tag-badge-gold{display:inline-block;background:#ffe66d;color:#171407;font-size:11px;font-weight:900;padding:2px 7px;border-radius:99px;margin-left:6px}
+.leader-dog{width:32px;height:32px;object-fit:contain;image-rendering:pixelated;background:#0b111d;border:1px solid #47617f;border-radius:8px;vertical-align:middle;margin-right:6px}
 .xmas-top{position:fixed;top:0;left:0;right:0;height:0;z-index:50;pointer-events:none}
 .bauble-hang{position:absolute;top:0;width:2px;background:rgba(255,255,255,.75);transform-origin:top center;animation:sway 3.4s ease-in-out infinite}
 .bauble-hang:nth-child(2){animation-delay:.7s;animation-duration:4s}
@@ -118,7 +119,7 @@ label{font-weight:800;font-size:14px}
         <span class="avatar-bauble" style="left:-12px;bottom:18px;background:radial-gradient(circle at 30% 30%,#a4ff9e,#0e8a3a)">🟢</span>
         <span class="avatar-bauble" style="right:-12px;bottom:8px;background:radial-gradient(circle at 30% 30%,#aeeaff,#0a7bd6)">🔵</span>
         <span class="avatar-bauble" style="left:50%;top:-14px;transform:translateX(-50%);background:radial-gradient(circle at 30% 30%,#fff3a0,#e0a800)">⭐</span>
-        <img id="homeDogPreviewImg" src="images/dogs/defaultdoggo.png.png" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated;border-radius:18px">
+        <img id="homeDogPreviewImg" src="images/dogs/defaultdoggo.png.png" onerror="this.onerror=null;this.src='images/dogs/defaultdoggo.png';this.onerror=function(){this.style.display='none'}" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated;border-radius:18px">
         <div id="homeDogAccs" style="position:absolute;inset:0;pointer-events:none"></div>
       </div>
       <h1>FUNKY DOGGO</h1>
@@ -188,7 +189,7 @@ label{font-weight:800;font-size:14px}
 
   <section id="leaderboard" class="screen">
     <div class="section-head"><h2>Leaderboard</h2><button class="back" onclick="goHome()">← HOME</button></div>
-    <div class="notice">🌍 Global leaderboard: 1 entry per player — your best score. Practice rounds never count. <span style="color:#ffe66d;font-weight:900">⭐ GOLD = Bought It All</span> • <span style="color:#e8eef7;font-weight:900">🥈 SILVER = Conqueror</span></div>
+    <div class="notice">🌍 Global leaderboard: 1 entry per player — your best score. Practice rounds never count. <span style="color:#ffe66d;font-weight:900">⭐ GOLD = Bought It All</span> • <span style="color:#e8eef7;font-weight:900">🥈 SILVER = Conqueror</span> — everyone in the world sees these colours + your dog.</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
       <button id="tabDaily" class="btn lime" style="width:100%" onclick="setLeaderboardTab('daily')">📅 DAILY</button>
       <button id="tabWeekly" class="btn light" style="width:100%" onclick="setLeaderboardTab('weekly')">🗓️ WEEKLY</button>
@@ -249,7 +250,7 @@ label{font-weight:800;font-size:14px}
   </section>
   <section id="how" class="screen">
     <div class="section-head"><h2>How to Play</h2><button class="back" onclick="goHome()">← HOME</button></div>
-    <div class="card"><h3>🐾 Spot the fake</h3><p class="muted">10 questions. 20 seconds TOTAL. Read fast and tap the answer that doesn't fit.</p><h3>⚡ 500 coins per correct</h3><p class="muted">Every correct answer in the Daily = 500 coins. Get 10/10 = 5,000 coins. Daily is 1 a day, resets at midnight.</p><h3>🏅 Name Tags</h3><p class="muted">Gold name = Bought It All. Silver name = Conqueror (was #1). They show in COLOUR on Daily + Weekly leaderboards for everyone.</p><h3>🗂 Archive</h3><p class="muted">Past Dailies save as Puzzle #1, #2, #3... Replay them anytime for practice — 0 coins, unlimited.</p></div>
+    <div class="card"><h3>🐾 Spot the fake</h3><p class="muted">10 questions. 20 seconds TOTAL. Read fast and tap the answer that doesn't fit.</p><h3>⚡ 500 coins per correct</h3><p class="muted">Every correct answer in the Daily = 500 coins. Get 10/10 = 5,000 coins. Daily is 1 a day, resets at midnight.</p><h3>🏅 Name Tags</h3><p class="muted">Gold = Bought It All. Silver = Conqueror. They show in COLOUR on Daily + Weekly leaderboards for everyone in the world, with your dog next to your name.</p><h3>🗂 Archive</h3><p class="muted">Past Dailies save as Puzzle #1, #2, #3... Replay them anytime for practice — 0 coins, unlimited.</p></div>
   </section>
 </main>
 <script>
@@ -270,6 +271,14 @@ if(!Array.isArray(save.unlockedAchievements)){save.unlockedAchievements=[]}
 if(!save.nameTag){save.nameTag=''}
 if(save.equipped==='Classic Doggo'){save.equipped='Default Doggo'}
 if(save.owned.indexOf('Classic Doggo')!==-1){save.owned=['Default Doggo']}
+// FIX: image fallback - tries .png, then .png.png, then .jpg, then hides. Fixes new accessories showing as blank words.
+function imgFallback(el){
+  var src=el.getAttribute('src')||'';
+  if(src.indexOf('.png.png')!==-1){el.onerror=function(){el.style.display='none'};el.src=src.replace('.png.png','.jpg');return}
+  if(src.slice(-4)==='.png'){el.onerror=function(){imgFallback(el)};el.src=src+'.png';return}
+  if(src.slice(-4)==='.jpg'){el.onerror=function(){el.style.display='none'};return}
+  el.style.display='none';
+}
 function makeSnow(){
   var box=document.getElementById('snowfall');
   if(!box || box.children.length){return}
@@ -317,13 +326,15 @@ function checkConqueror(topName){
     alert('🏆 The Conqueror! UNLOCKED! You are #1 on the leaderboard! You got a permanent SILVER name tag!');
   }
 }
+// GLOBAL TAGS + DOG: format is [GOLD][DOG:Robot Doggo]Name or [SILVER][DOG:Default Doggo]Name or plain Name
 function parseLeaderTag(raw){
-  var tag='';
-  var name=String(raw||'').trim();
+  var tag=''; var dog=''; var name=String(raw||'').trim();
   name=name.replace(/👑/g,'').trim();
   if(name.indexOf('[GOLD]')===0){tag='gold';name=name.replace('[GOLD]','').trim()}
   else if(name.indexOf('[SILVER]')===0){tag='silver';name=name.replace('[SILVER]','').trim()}
-  return {tag:tag,name:name};
+  var m=name.match(/^\[DOG:([^\]]+)\]/);
+  if(m){dog=m[1];name=name.replace(m[0],'').trim()}
+  return {tag:tag,name:name,dog:dog};
 }
 function tagPriority(t){if(t==='gold'){return 2} if(t==='silver'){return 1} return 0}
 function tagStyle(t){
@@ -524,7 +535,10 @@ var ACC_POS={
 };
 function accImgHTML(acc){
   var p=ACC_POS[acc.name]||{top:'50%',left:'50%',w:'40%'};
-  return '<img src="'+acc.file+'" style="position:absolute;top:'+p.top+';left:'+p.left+';width:'+p.w+';transform:translate(-50%,-50%);image-rendering:pixelated;object-fit:contain;pointer-events:none" onerror="this.style.display=\'none\'">';
+  return '<img src="'+acc.file+'" onerror="imgFallback(this)" style="position:absolute;top:'+p.top+';left:'+p.left+';width:'+p.w+';transform:translate(-50%,-50%);image-rendering:pixelated;object-fit:contain;pointer-events:none">';
+}
+function dogImgHTML(file,cls){
+  return '<img src="'+file+'" onerror="imgFallback(this)" class="'+(cls||'')+'" style="object-fit:contain;image-rendering:pixelated">';
 }
 var themes=[{name:'Neon Night',price:0},{name:'Bubblegum',price:100},{name:'Lime Light',price:100},{name:'Midnight Pink',price:150},{name:'Ocean Blue',price:100},{name:'Sunset Orange',price:100},{name:'Christmas Cheer',price:250},{name:'Winter Wonderland',price:250},{name:'Golden Luxe',price:1000}];
 var fillerWords=["Sleepy","Funny","Corn","Hot","Cute","Energetic","Happy","Tiny","Giant","Silly","Jumpy","Weird","Confident","Bouncy","Goofy","Lazy","Spicy","Fluffy","Wiggly","Chill","Cheesy","Zoomy","Lucky","Grumpy","Muddy","Sneaky","Cosmic"];
@@ -841,10 +855,9 @@ function updatePreview(){
   var label=document.getElementById('equippedLabel');
   var homeImg=document.getElementById('homeDogPreviewImg');
   var homeAccs=document.getElementById('homeDogAccs');
-  if(baseImg){baseImg.src=breed.file; baseImg.style.display='block'; baseImg.onerror=function(){baseImg.style.display='none'}}
-  if(homeImg){homeImg.src=breed.file}
+  if(baseImg){baseImg.src=breed.file; baseImg.onerror=function(){imgFallback(baseImg)}; baseImg.style.display='block'}
+  if(homeImg){homeImg.src=breed.file; homeImg.onerror=function(){imgFallback(homeImg)}}
   var accHTML='';
-  // Sort: wings/sparkles behind (render first), then rest
   var ordered=save.equippedAccs.slice().sort(function(a,b){
     var behind=['Angel Wings','Sparkles'];
     var aB=behind.indexOf(a)!==-1?0:1; var bB=behind.indexOf(b)!==-1?0:1; return aB-bB;
@@ -870,7 +883,7 @@ function renderShop(){
         var owned=save.owned.indexOf(item.name)!==-1||item.price===0;
         var equipped=save.equipped===item.name;
         var d=document.createElement('div');d.className='item';
-        d.innerHTML='<img src="'+item.file+'" onerror="this.style.display=\'none\'"><strong>'+item.name+'</strong><div class="small">'+item.desc+'</div><div style="margin-top:8px;font-weight:900">'+(item.price===0?'FREE':'🪙 '+item.price)+'</div>';
+        d.innerHTML='<img src="'+item.file+'" onerror="imgFallback(this)"><strong>'+item.name+'</strong><div class="small">'+item.desc+'</div><div style="margin-top:8px;font-weight:900">'+(item.price===0?'FREE':'🪙 '+item.price)+'</div>';
         var b=document.createElement('button');
         b.className='btn '+(equipped?'lime':owned?'light':'pink');
         b.textContent=equipped?'EQUIPPED':owned?'EQUIP':'BUY';
@@ -889,7 +902,7 @@ function renderShop(){
         var owned=save.owned.indexOf(item.name)!==-1||save.owned.indexOf('Accessory: '+item.name)!==-1;
         var equipped=save.equippedAccs.indexOf(item.name)!==-1;
         var d=document.createElement('div');d.className='item';
-        d.innerHTML='<img src="'+item.file+'" onerror="this.style.display=\'none\'"><strong>'+item.name+'</strong><div class="small">'+item.desc+'</div><div style="margin-top:8px;font-weight:900">'+(item.price===0?'FREE':'🪙 '+item.price)+'</div>';
+        d.innerHTML='<img src="'+item.file+'" onerror="imgFallback(this)"><strong>'+item.name+'</strong><div class="small">'+item.desc+'</div><div style="margin-top:8px;font-weight:900">'+(item.price===0?'FREE':'🪙 '+item.price)+'</div>';
         var b=document.createElement('button');
         b.className='btn '+(equipped?'lime':owned?'light':'pink');
         b.textContent=equipped?'EQUIPPED ✓':owned?'EQUIP':'BUY';
@@ -975,17 +988,20 @@ function renderLeaderboard(){
       var key=parsed.name.toLowerCase();
       var sc=Number(rows[k].score)||0;
       if(!bestByName[key]){
-        bestByName[key]={name:parsed.name,score:sc,tag:parsed.tag};
+        bestByName[key]={name:parsed.name,score:sc,tag:parsed.tag,dog:parsed.dog};
       } else {
-        if(sc>bestByName[key].score){bestByName[key].score=sc}
+        if(sc>bestByName[key].score){bestByName[key].score=sc; if(parsed.dog){bestByName[key].dog=parsed.dog}}
         if(tagPriority(parsed.tag)>tagPriority(bestByName[key].tag)){bestByName[key].tag=parsed.tag}
+        if(parsed.dog && !bestByName[key].dog){bestByName[key].dog=parsed.dog}
       }
     }
-    // FIX: if this is YOU, use your local unlocked tag even if your old DB rows had no tag yet
     var myKey=String(save.name||'').toLowerCase();
     var ceoKey=CEO_NAME.toLowerCase();
     if(bestByName[myKey] && tagPriority(save.nameTag)>tagPriority(bestByName[myKey].tag)){bestByName[myKey].tag=save.nameTag}
     if(bestByName[ceoKey] && tagPriority(save.nameTag)>tagPriority(bestByName[ceoKey].tag)){bestByName[ceoKey].tag=save.nameTag}
+    // If it's you, use your current dog even if old row had no dog
+    if(bestByName[myKey] && !bestByName[myKey].dog){bestByName[myKey].dog=save.equipped}
+    if(bestByName[ceoKey] && !bestByName[ceoKey].dog){bestByName[ceoKey].dog=save.equipped}
     var uniq=[];
     for(var key2 in bestByName){uniq.push(bestByName[key2])}
     uniq.sort(function(a,b){return b.score-a.score});
@@ -999,7 +1015,11 @@ function renderLeaderboard(){
       var badge=isCEO?'<span class="ceo-badge">👑 CEO</span>':'';
       var style=tagStyle(uniq[i].tag);
       var tagBadge=tagBadgeHTML(uniq[i].tag);
-      html+='<div class="'+rowClass+'"><strong style="'+style+'">'+(i+1)+'. '+escapeHtml(uniq[i].name)+badge+tagBadge+'</strong><span>'+uniq[i].score+' pts</span></div>';
+      var dogFile='';
+      if(uniq[i].dog){var b=getBreedByName(uniq[i].dog); dogFile=b.file}
+      else{dogFile=getBreedByName('Default Doggo').file}
+      var dogImg='<img src="'+dogFile+'" onerror="imgFallback(this)" class="leader-dog" alt="">';
+      html+='<div class="'+rowClass+'"><strong style="'+style+'">'+dogImg+(i+1)+'. '+escapeHtml(uniq[i].name)+badge+tagBadge+'</strong><span>'+uniq[i].score+' pts</span></div>';
     }
     el.innerHTML=html;
   }).catch(function(error){
@@ -1010,8 +1030,10 @@ function submitGlobalScore(name,points){
   var cleanName=String(name||'Player').trim().slice(0,18)||'Player';
   if(save.isCreator){cleanName=CEO_NAME;}
   var storedName=cleanName;
-  if(save.nameTag==='gold'){storedName='[GOLD]'+cleanName}
-  else if(save.nameTag==='silver'){storedName='[SILVER]'+cleanName}
+  var prefix='';
+  if(save.nameTag==='gold'){prefix='[GOLD]'}
+  else if(save.nameTag==='silver'){prefix='[SILVER]'}
+  storedName=prefix+'[DOG:'+save.equipped+']'+cleanName;
   fetch(LEADERBOARD_URL,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({player_name:storedName,score:Math.max(0,Math.min(10,Math.floor(points)))})}).catch(function(e){console.log(e)});
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){var m={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};return m[c]})}
