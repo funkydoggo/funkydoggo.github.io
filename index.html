@@ -30,6 +30,11 @@ h1{font-size:clamp(32px,7vw,54px);line-height:1.02;margin:10px 0}
 .btn.yellow{background:var(--yellow);color:#171407}
 .btn.light{background:#f1f5ff;color:#172438}
 .btn.danger{background:var(--red);color:#170609}
+/* NEW HOMEPAGE LAYOUT - from your drawing, same button shapes, new order */
+.home-stack{display:grid;gap:12px;margin-top:14px}
+.home-big{width:100%;min-height:66px;font-size:clamp(19px,4.5vw,24px);padding:20px 14px;text-align:center}
+.home-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.home-row .btn{min-height:66px;font-size:15px}
 .menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 .menu-grid .btn{min-height:66px;font-size:15px}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0 18px}
@@ -91,7 +96,7 @@ label{font-weight:800;font-size:14px}
 #snowfall.show{display:block}
 .snowflake{position:absolute;top:-20px;color:#fff;opacity:.9;animation:fall linear infinite;text-shadow:0 0 6px rgba(255,255,255,.8)}
 @keyframes fall{to{transform:translateY(110vh) translateX(30px) rotate(180deg)}}
-@media(max-width:520px){.shell{width:calc(100% - 16px);margin:8px auto;padding:15px}.menu-grid{gap:9px}.menu-grid .btn{padding:12px 8px;font-size:13px}.coins{font-size:14px}.brand{font-size:26px}}
+@media(max-width:520px){.shell{width:calc(100% - 16px);margin:8px auto;padding:15px}.menu-grid{gap:9px}.menu-grid .btn{padding:12px 8px;font-size:13px}.coins{font-size:14px}.brand{font-size:26px}.home-row .btn{font-size:13px;padding:12px 8px}}
 </style>
 </head>
 <body>
@@ -126,19 +131,23 @@ label{font-weight:800;font-size:14px}
       <p class="subtitle">10 questions. 20 seconds TOTAL. 500 coins per correct answer. 10/10 = 5,000 coins. Daily, 1 a day.</p>
       <div class="player-tag">👤 <span id="homeName">Player</span> <span id="homeNameTag"></span> <span id="creatorBadge" style="display:none;background:#ff58c8;color:#fff;padding:2px 8px;border-radius:99px;font-size:11px;margin-left:6px">👑 CREATOR</span></div>
     </div>
-    <button class="btn primary" onclick="startGame()">▶ PLAY TODAY'S PUZZLE <span id="homePlayLabel">(1 A DAY)</span></button>
-    <div class="menu-grid">
-      <button class="btn lime" onclick="showScreen('events')">🎄 ADVENT CALENDAR</button>
-      <button class="btn light" onclick="showScreen('customize')">🎨 CUSTOMIZE</button>
-      <button class="btn light" onclick="showScreen('themes')">🌈 THEMES</button>
-      <button class="btn light" onclick="showScreen('achievements')">🏅 ACHIEVEMENTS</button>
-      <button class="btn light" onclick="showScreen('account')">👤 ACCOUNT</button>
-      <button class="btn light" onclick="showScreen('leaderboard')">🏆 LEADERBOARD</button>
-      <button class="btn light" onclick="showScreen('archive')">🗂 ARCHIVE</button>
-      <button class="btn light" onclick="showScreen('submit')">📝 SUBMIT QUESTION</button>
-      <button class="btn pink" onclick="showScreen('how')">❔ HOW TO PLAY</button>
+    <!-- NEW ORDER FROM YOUR DRAWING - same shapes, new order -->
+    <div class="home-stack">
+      <button class="btn primary home-big" onclick="startGame()">▶ PLAY TODAY'S PUZZLE <span id="homePlayLabel">(1 A DAY)</span></button>
+      <button class="btn lime home-big" onclick="showScreen('events')">🎄 ADVENT CALENDAR</button>
+      <div class="home-row">
+        <button class="btn light" onclick="showScreen('account')">👤 ACCOUNT</button>
+        <button class="btn light" onclick="showScreen('leaderboard')">🏆 LEADERBOARD</button>
+      </div>
+      <div class="home-row">
+        <button class="btn light" onclick="showScreen('themes')">🌈 THEMES</button>
+        <button class="btn light" onclick="showScreen('archive')">🗂 ARCHIVE</button>
+      </div>
+      <button class="btn light home-big" onclick="showScreen('achievements')">🏅 ACHIEVEMENTS</button>
+      <button class="btn light home-big" onclick="showScreen('customize')">🎨 CUSTOMIZE</button>
+      <button class="btn pink home-big" onclick="showScreen('submit')">✏️ SUBMIT QUESTION HERE</button>
     </div>
-    <p class="footer">A little game for curious brains. Made with 🐾</p>
+    <!-- footer removed as you asked -->
   </section>
 
   <section id="game" class="screen">
@@ -271,7 +280,6 @@ if(!Array.isArray(save.unlockedAchievements)){save.unlockedAchievements=[]}
 if(!save.nameTag){save.nameTag=''}
 if(save.equipped==='Classic Doggo'){save.equipped='Default Doggo'}
 if(save.owned.indexOf('Classic Doggo')!==-1){save.owned=['Default Doggo']}
-// CLEANUP: remove deleted items if they were equipped/owned from old version
 save.equippedAccs=save.equippedAccs.filter(function(n){return ['Angel Wings','Mini Robot Friend','Football','Devil Horns','Mini Cat Friend','Sparkles'].indexOf(n)===-1});
 if(save.equipped==='Vampire Doggo'){save.equipped='Default Doggo'}
 function imgFallback(el){
@@ -310,11 +318,9 @@ function shareScore(){
   if(navigator.share){navigator.share({title:'Funky Doggo',text:text,url:location.href}).then(done).catch(function(){try{navigator.clipboard.writeText(text);done();}catch(e){done()}})}
   else{try{navigator.clipboard.writeText(text);}catch(e){} done();}
 }
-// FIX: when tag unlocks, instantly push it to DB so EVERYONE sees it, not just you
 function pushTagAndDogToDB(){
   if(!save.name || save.name==='Player'){return}
   var scoreToPush=Math.max(0, save.lastDailyCorrect||0, save.best||0);
-  // push even if score is 0, so tag/dog syncs - use at least 1 so it shows
   if(scoreToPush===0){scoreToPush=1}
   submitGlobalScore(save.name, scoreToPush);
 }
@@ -968,7 +974,6 @@ function renderLeaderboard(){
   var now=new Date();var startDate;
   if(leaderboardTab==='daily'){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate());startDate=d.toISOString()}
   else{startDate=new Date(now.getTime()-7*24*60*60*1000).toISOString()}
-  // FIX: sync your own tag/dog to DB once per load, so friends see your latest tag/dog even if you haven't played today
   if(!tagSyncDone && save.name && save.name!=='Player' && (save.nameTag || save.equipped!=='Default Doggo')){
     tagSyncDone=true; pushTagAndDogToDB();
   }
@@ -976,7 +981,6 @@ function renderLeaderboard(){
     if(!res.ok){throw new Error('Could not load scores ('+res.status+').')}
     return res.json();
   }).then(function(rows){
-    // FIX: best score from ANY row, but dog + tag from LATEST row (by created_at). Old code used best-score row for dog/tag, so it showed Default + white.
     var bestByName={};
     for(var k=0;k<rows.length;k++){
       var parsed=parseLeaderTag(rows[k].player_name||'Player');
@@ -987,7 +991,6 @@ function renderLeaderboard(){
         bestByName[key]={name:parsed.name,score:sc,tag:parsed.tag,dog:parsed.dog,latest:when};
       } else {
         if(sc>bestByName[key].score){bestByName[key].score=sc}
-        // latest row wins for dog + tag (unless latest has no tag but an older one had gold - then keep gold)
         if(when>=bestByName[key].latest){
           bestByName[key].latest=when;
           if(parsed.dog){bestByName[key].dog=parsed.dog}
@@ -1024,11 +1027,6 @@ function submitGlobalScore(name,points){
   var cleanName=String(name||'Player').trim().slice(0,18)||'Player';
   if(save.isCreator){cleanName=CEO_NAME;}
   var storedName=cleanName;
-  // Format: [GOLD][DOG:Robot Doggo]Name - everyone parses this
-  if(save.nameTag==='gold'){storedName='[GOLD]'+storedName}
-  else if(save.nameTag==='silver'){storedName='[SILVER]'+storedName}
-  storedName='[DOG:'+save.equipped+']'+storedName;
-  // Fix order: tag must be first for old parser, so rebuild as [GOLD][DOG:...]Name
   if(save.nameTag==='gold'){storedName='[GOLD][DOG:'+save.equipped+']'+cleanName}
   else if(save.nameTag==='silver'){storedName='[SILVER][DOG:'+save.equipped+']'+cleanName}
   else{storedName='[DOG:'+save.equipped+']'+cleanName}
