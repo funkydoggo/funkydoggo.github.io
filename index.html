@@ -65,7 +65,10 @@ label{font-weight:800;font-size:14px}
 .footer{text-align:center;color:#71819a;font-size:12px;margin:24px 0 0}
 .ceo-badge{display:inline-block;background:#ff58c8;color:#fff;font-size:11px;font-weight:900;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:middle}
 .ceo-row{border:2px solid #ff58c8 !important;background:#2a1224 !important}
-/* === CHRISTMAS ONLY - BAUBLES + SNOW === */
+.tag-silver{color:#e8eef7 !important;text-shadow:0 0 8px #c0c8d8;font-weight:1000}
+.tag-gold{color:#ffe66d !important;text-shadow:0 0 10px #ffd700;font-weight:1000}
+.tag-badge-silver{display:inline-block;background:#d7dee8;color:#111827;font-size:11px;font-weight:900;padding:2px 7px;border-radius:99px;margin-left:6px}
+.tag-badge-gold{display:inline-block;background:#ffe66d;color:#171407;font-size:11px;font-weight:900;padding:2px 7px;border-radius:99px;margin-left:6px}
 .xmas-top{position:fixed;top:0;left:0;right:0;height:0;z-index:50;pointer-events:none}
 .bauble-hang{position:absolute;top:0;width:2px;background:rgba(255,255,255,.75);transform-origin:top center;animation:sway 3.4s ease-in-out infinite}
 .bauble-hang:nth-child(2){animation-delay:.7s;animation-duration:4s}
@@ -82,10 +85,6 @@ label{font-weight:800;font-size:14px}
 @keyframes sway{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-3deg)}}
 .avatar-xmas{position:relative}
 .avatar-bauble{position:absolute;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;box-shadow:inset -3px -3px 6px rgba(0,0,0,.35),0 3px 8px rgba(0,0,0,.4);z-index:5;animation:bob 2.8s ease-in-out infinite}
-.avatar-bauble:nth-child(2){animation-delay:.6s}
-.avatar-bauble:nth-child(3){animation-delay:1.1s}
-.avatar-bauble:nth-child(4){animation-delay:.3s}
-.avatar-bauble:nth-child(5){animation-delay:.9s}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 #snowfall{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden;display:none}
 #snowfall.show{display:block}
@@ -95,7 +94,6 @@ label{font-weight:800;font-size:14px}
 </style>
 </head>
 <body>
-<!-- CHRISTMAS BAUBLES HANGING FROM TOP OF SCREEN -->
 <div class="xmas-top" aria-hidden="true">
   <div class="bauble-hang" style="left:6%;height:48px"><div class="bauble-cap"></div><div class="bauble-ball red">🔴</div></div>
   <div class="bauble-hang" style="left:22%;height:78px"><div class="bauble-cap"></div><div class="bauble-ball gold">🟡</div></div>
@@ -104,7 +102,6 @@ label{font-weight:800;font-size:14px}
   <div class="bauble-hang" style="left:78%;height:52px"><div class="bauble-cap"></div><div class="bauble-ball red">🎄</div></div>
   <div class="bauble-hang" style="left:93%;height:70px"><div class="bauble-cap"></div><div class="bauble-ball gold">⭐</div></div>
 </div>
-<!-- SNOWFALL - HOMEPAGE ONLY -->
 <div id="snowfall" aria-hidden="true"></div>
 <main class="shell">
   <header class="topbar">
@@ -126,7 +123,7 @@ label{font-weight:800;font-size:14px}
       </div>
       <h1>FUNKY DOGGO</h1>
       <p class="subtitle">10 questions. 20 seconds TOTAL. 500 coins per correct answer. 10/10 = 5,000 coins. Daily, 1 a day.</p>
-      <div class="player-tag">👤 <span id="homeName">Player</span> <span id="creatorBadge" style="display:none;background:#ff58c8;color:#fff;padding:2px 8px;border-radius:99px;font-size:11px;margin-left:6px">👑 CREATOR</span></div>
+      <div class="player-tag">👤 <span id="homeName">Player</span> <span id="homeNameTag"></span> <span id="creatorBadge" style="display:none;background:#ff58c8;color:#fff;padding:2px 8px;border-radius:99px;font-size:11px;margin-left:6px">👑 CREATOR</span></div>
     </div>
     <button class="btn primary" onclick="startGame()">▶ PLAY TODAY'S PUZZLE <span id="homePlayLabel">(1 A DAY)</span></button>
     <div class="menu-grid">
@@ -158,6 +155,8 @@ label{font-weight:800;font-size:14px}
     <div class="hero"><div class="hero-mark">🏁</div><div class="eyebrow">ROUND COMPLETE</div><h1 id="resultTitle">Nice one!</h1>
     <p class="subtitle">You got <strong id="finalScore">0</strong>/10 right and earned <strong id="earnedCoins">0</strong> coins.</p></div>
     <div class="card"><div class="list-row"><span>Correct answers</span><strong id="correctCount">0</strong></div><div class="list-row"><span>Best score</span><strong id="bestScore">0</strong></div></div>
+    <button class="btn yellow" style="width:100%;margin-bottom:12px" onclick="shareScore()">📣 SHARE MY SCORE — GET 12,000 COINS!</button>
+    <p id="shareResult" style="text-align:center;font-weight:800"></p>
     <button class="btn primary" id="resultsPlayBtn" onclick="startGame()">↻ PLAY AGAIN</button>
     <button class="btn light" style="width:100%;margin-top:13px" onclick="goHome()">BACK TO HOME</button>
   </section>
@@ -189,7 +188,7 @@ label{font-weight:800;font-size:14px}
 
   <section id="leaderboard" class="screen">
     <div class="section-head"><h2>Leaderboard</h2><button class="back" onclick="goHome()">← HOME</button></div>
-    <div class="notice">🌍 Global leaderboard: 1 entry per player — your best score. Practice rounds never count.</div>
+    <div class="notice">🌍 Global leaderboard: 1 entry per player — your best score. Practice rounds never count. Silver = Conqueror. Gold = Bought It All.</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
       <button id="tabDaily" class="btn lime" style="width:100%" onclick="setLeaderboardTab('daily')">📅 DAILY</button>
       <button id="tabWeekly" class="btn light" style="width:100%" onclick="setLeaderboardTab('weekly')">🗓️ WEEKLY</button>
@@ -250,7 +249,7 @@ label{font-weight:800;font-size:14px}
   </section>
   <section id="how" class="screen">
     <div class="section-head"><h2>How to Play</h2><button class="back" onclick="goHome()">← HOME</button></div>
-    <div class="card"><h3>🐾 Spot the fake</h3><p class="muted">10 questions. 20 seconds TOTAL. Read fast and tap the answer that doesn't fit.</p><h3>⚡ 500 coins per correct</h3><p class="muted">Every correct answer in the Daily = 500 coins. Get 10/10 = 5,000 coins. Daily is 1 a day, resets at midnight.</p><h3>🗂 Archive</h3><p class="muted">Past Dailies save as Puzzle #1, #2, #3... Replay them anytime for practice — 0 coins, unlimited.</p><h3>🪙 Practice</h3><p class="muted">Practice is unlimited but earns 0 coins and never goes on the leaderboard. Use it to warm up for the Daily.</p></div>
+    <div class="card"><h3>🐾 Spot the fake</h3><p class="muted">10 questions. 20 seconds TOTAL. Read fast and tap the answer that doesn't fit.</p><h3>⚡ 500 coins per correct</h3><p class="muted">Every correct answer in the Daily = 500 coins. Get 10/10 = 5,000 coins. Daily is 1 a day, resets at midnight.</p><h3>🏅 New Achievements</h3><p class="muted">Share your score = 12,000 coins. Top of leaderboard = Silver name tag forever. Buy everything = 500 coins + Gold name tag forever.</p><h3>🗂 Archive</h3><p class="muted">Past Dailies save as Puzzle #1, #2, #3... Replay them anytime for practice — 0 coins, unlimited.</p></div>
   </section>
 </main>
 <script>
@@ -261,32 +260,83 @@ var LEADERBOARD_URL=SUPABASE_URL+'/rest/v1/leaderboard';
 var ACCOUNTS_URL=SUPABASE_URL+'/rest/v1/accounts';
 var CREATOR_CODE='FUNKYBOSS';
 var CEO_NAME='funkydoggo CEO';
-var defaultSave={coins:0,name:'Player',best:0,games:0,totalCorrect:0,owned:['Default Doggo'],equipped:'Default Doggo',equippedAccs:[],theme:'Neon Night',claimedDay:'',claimedAdvent:[],scores:[],suggestions:[],lastDailyDate:'',lastDailyScore:0,lastDailyCorrect:0,isCreator:false,archivePuzzles:[]};
+var defaultSave={coins:0,name:'Player',best:0,games:0,totalCorrect:0,owned:['Default Doggo'],equipped:'Default Doggo',equippedAccs:[],theme:'Neon Night',claimedDay:'',claimedAdvent:[],scores:[],suggestions:[],lastDailyDate:'',lastDailyScore:0,lastDailyCorrect:0,isCreator:false,archivePuzzles:[],nameTag:'',unlockedAchievements:[]};
 var save;
 try{save=Object.assign({},defaultSave,JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'))}catch(e){save=Object.assign({},defaultSave)}
 if(!Array.isArray(save.claimedAdvent)){save.claimedAdvent=[]}
 if(!Array.isArray(save.equippedAccs)){save.equippedAccs=[]}
 if(!Array.isArray(save.archivePuzzles)){save.archivePuzzles=[]}
+if(!Array.isArray(save.unlockedAchievements)){save.unlockedAchievements=[]}
+if(!save.nameTag){save.nameTag=''}
 if(save.equipped==='Classic Doggo'){save.equipped='Default Doggo'}
 if(save.owned.indexOf('Classic Doggo')!==-1){save.owned=['Default Doggo']}
-// CHRISTMAS SNOW - homepage only
 function makeSnow(){
   var box=document.getElementById('snowfall');
   if(!box || box.children.length){return}
   var chars=['❄','❅','•','❆'];
   for(var i=0;i<45;i++){
-    var s=document.createElement('span');
-    s.className='snowflake';
-    s.textContent=chars[Math.floor(Math.random()*chars.length)];
-    s.style.left=(Math.random()*100)+'%';
-    s.style.fontSize=(8+Math.random()*14)+'px';
-    s.style.opacity=(0.5+Math.random()*0.5);
-    s.style.animationDuration=(4+Math.random()*6)+'s';
-    s.style.animationDelay=(Math.random()*5)+'s';
-    box.appendChild(s);
+    var s=document.createElement('span');s.className='snowflake';s.textContent=chars[Math.floor(Math.random()*chars.length)];
+    s.style.left=(Math.random()*100)+'%';s.style.fontSize=(8+Math.random()*14)+'px';s.style.opacity=(0.5+Math.random()*0.5);s.style.animationDuration=(4+Math.random()*6)+'s';s.style.animationDelay=(Math.random()*5)+'s';box.appendChild(s);
   }
 }
 function updateSnow(id){var box=document.getElementById('snowfall');if(!box){return} if(id==='home'){makeSnow();box.classList.add('show')}else{box.classList.remove('show')}}
+// NEW ACHIEVEMENTS LOGIC
+function hasAchievement(id){return save.unlockedAchievements.indexOf(id)!==-1}
+function unlockAchievement(id,coins){
+  if(hasAchievement(id)){return false}
+  save.unlockedAchievements.push(id);
+  if(coins){save.coins+=coins}
+  persist();
+  return true;
+}
+function shareScore(){
+  var res=document.getElementById('shareResult');
+  var text='I got '+correct+'/10 on Funky Doggo! 🐶 Can you beat me? 10 questions, 20 seconds!';
+  var done=function(){
+    if(hasAchievement('looklook')){
+      res.textContent='Already claimed — you already got your 12,000 coins for sharing!';
+      return;
+    }
+    unlockAchievement('looklook',12000);
+    res.textContent='🎉 look look look! UNLOCKED! +12,000 coins!';
+  };
+  if(navigator.share){
+    navigator.share({title:'Funky Doggo',text:text,url:location.href}).then(done).catch(function(){try{ navigator.clipboard.writeText(text); done(); }catch(e){done()}});
+  } else {
+    try{navigator.clipboard.writeText(text);}catch(e){}
+    done();
+  }
+}
+function checkShopComplete(){
+  if(hasAchievement('boughtall')){return}
+  var allOwned=true;
+  for(var i=0;i<dogBreeds.length;i++){if(save.owned.indexOf(dogBreeds[i].name)===-1 && dogBreeds[i].price!==0){allOwned=false}}
+  for(var j=0;j<dogAccs.length;j++){if(save.owned.indexOf(dogAccs[j].name)===-1 && save.owned.indexOf('Accessory: '+dogAccs[j].name)===-1){allOwned=false}}
+  for(var k=0;k<themes.length;k++){if(themes[k].price!==0 && save.owned.indexOf('Theme: '+themes[k].name)===-1){allOwned=false}}
+  if(allOwned){
+    unlockAchievement('boughtall',500);
+    save.nameTag='gold';
+    persist();
+    alert('🏆 Bought It All! UNLOCKED! You bought everything! +500 coins + GOLD name tag forever!');
+  }
+}
+function checkConqueror(topName){
+  if(hasAchievement('conqueror')){return}
+  var myNames=[String(save.name||'').toLowerCase(), CEO_NAME.toLowerCase()];
+  if(myNames.indexOf(String(topName||'').toLowerCase())!==-1){
+    unlockAchievement('conqueror',0);
+    if(save.nameTag!=='gold'){save.nameTag='silver'}
+    persist();
+    alert('🏆 The Conqueror! UNLOCKED! You are #1 on the leaderboard! You got a permanent SILVER name tag!');
+  }
+}
+function parseLeaderTag(raw){
+  var tag='';
+  var name=String(raw||'');
+  if(name.indexOf('[GOLD]')===0){tag='gold';name=name.replace('[GOLD]','')}
+  else if(name.indexOf('[SILVER]')===0){tag='silver';name=name.replace('[SILVER]','')}
+  return {tag:tag,name:name.trim()};
+}
 var bank=[
  {cat:'GEOGRAPHY',topic:'Capital cities',choices:['Canberra','Wellington','Ottawa','Sydney'],fake:3},
  {cat:'GEOGRAPHY',topic:'Countries in Africa',choices:['Mali','Chad','Nepal','Niger'],fake:2},
@@ -446,8 +496,8 @@ var themes=[{name:'Neon Night',price:0},{name:'Bubblegum',price:100},{name:'Lime
 var fillerWords=["Sleepy","Funny","Corn","Hot","Cute","Energetic","Happy","Tiny","Giant","Silly","Jumpy","Weird","Confident","Bouncy","Goofy","Lazy","Spicy","Fluffy","Wiggly","Chill","Cheesy","Zoomy","Lucky","Grumpy","Muddy","Sneaky","Cosmic"];
 function getRandomName(){var w=fillerWords[Math.floor(Math.random()*fillerWords.length)];return w+" Doggo";}
 function rerollName(){document.getElementById('generatedName').textContent=getRandomName();document.getElementById('accountResult').textContent='';}
-function isCEOName(n){return String(n||'').toLowerCase().replace(/👑/g,'').trim()==='funkydoggo ceo' || String(n||'').toLowerCase().indexOf('funkydoggo ceo')!==-1;}
-function cleanLeaderName(n){return String(n||'').replace(/👑/g,'').trim();}
+function isCEOName(n){var p=parseLeaderTag(n);return p.name.toLowerCase()==='funkydoggo ceo';}
+function cleanLeaderName(n){return parseLeaderTag(n).name;}
 function unlockCreator(){
   var input=document.getElementById('creatorCodeInput').value.trim().toUpperCase();
   var res=document.getElementById('creatorResult');
@@ -464,6 +514,11 @@ function updateCreatorUI(){
   var label=document.getElementById('homePlayLabel');
   var status=document.getElementById('creatorStatus');
   var btn=document.getElementById('resultsPlayBtn');
+  var tagEl=document.getElementById('homeNameTag');
+  var homeNameEl=document.getElementById('homeName');
+  if(save.nameTag==='gold'){if(tagEl){tagEl.innerHTML='<span class="tag-badge-gold">⭐ GOLD</span>'} if(homeNameEl){homeNameEl.className='tag-gold'}}
+  else if(save.nameTag==='silver'){if(tagEl){tagEl.innerHTML='<span class="tag-badge-silver">🥈 SILVER</span>'} if(homeNameEl){homeNameEl.className='tag-silver'}}
+  else{if(tagEl){tagEl.innerHTML=''} if(homeNameEl){homeNameEl.className=''}}
   if(save.isCreator){
     if(badge){badge.style.display='inline-block'}
     if(label){label.textContent='(CREATOR: UNLIMITED)'}
@@ -683,6 +738,7 @@ function startGame(isPractice){
   else{round=shuffleDaily(bank).slice(0,TOTAL_Q);saveDailyToArchive(round);document.getElementById('gameModeLabel').textContent='DAILY — 20 seconds for ALL 10. 500 coins per correct.';}
   locked=false;showScreen('game');
   document.getElementById('score').textContent='0';document.getElementById('feedback').textContent='';
+  document.getElementById('shareResult').textContent='';
   renderQuestion();updateTimer();clearInterval(timer);
   timer=setInterval(function(){timeLeft--;updateTimer();if(timeLeft<=0){endGame()}},1000);
 }
@@ -783,7 +839,7 @@ function renderShop(){
           if(owned){save.equipped=item.name}
           else if(save.coins>=item.price){save.coins-=item.price;save.owned.push(item.name);save.equipped=item.name}
           else{alert('Not enough coins yet!');return}
-          persist();renderShop();
+          persist();renderShop();checkShopComplete();
         };
         d.appendChild(b);el.appendChild(d);
       })(dogBreeds[i]);
@@ -806,7 +862,7 @@ function renderShop(){
           var idx=save.equippedAccs.indexOf(item.name);
           if(idx===-1){save.equippedAccs.push(item.name)}
           else{save.equippedAccs.splice(idx,1)}
-          persist();renderShop();
+          persist();renderShop();checkShopComplete();
         };
         d.appendChild(b);el.appendChild(d);
       })(dogAccs[j]);
@@ -825,7 +881,7 @@ function renderThemes(){
       b.onclick=function(){
         if(!owned&&save.coins>=t.price){save.coins-=t.price;save.owned.push('Theme: '+t.name);owned=true}
         if(owned){save.theme=t.name}
-        persist();renderThemes();
+        persist();renderThemes();checkShopComplete();
       };
       d.appendChild(b);el.appendChild(d);
     })(themes[i]);
@@ -837,7 +893,16 @@ function renderThemes(){
   document.documentElement.style.setProperty('--cyan',cyan);
 }
 function renderAchievements(){
-  var a=[['First Steps',save.games>=1,'Play your first round'],['Getting the Hang of It',save.totalCorrect>=10,'Get 10 correct answers'],['Coin Collector',save.coins>=100,'Have 100 coins'],['Top Dog',save.best>=10,'Get 10/10 in a round'],['Regular Pup',save.games>=5,'Play 5 rounds']];
+  var a=[
+    ['First Steps',save.games>=1,'Play your first round'],
+    ['Getting the Hang of It',save.totalCorrect>=10,'Get 10 correct answers'],
+    ['Coin Collector',save.coins>=100,'Have 100 coins'],
+    ['Top Dog',save.best>=10,'Get 10/10 in a round'],
+    ['Regular Pup',save.games>=5,'Play 5 rounds'],
+    ['look look look!',hasAchievement('looklook'),'Share your score — Reward: 12,000 coins'],
+    ['The Conqueror',hasAchievement('conqueror'),'Top of the leaderboard at any time — Reward: Permanent SILVER name tag'],
+    ['Bought It All!',hasAchievement('boughtall'),'Buy everything in the item shop — Reward: 500 coins + GOLD name tag']
+  ];
   var html='';
   for(var i=0;i<a.length;i++){html+='<div class="card"><div class="list-row"><strong>'+(a[i][1]?'🏅':'🔒')+' '+a[i][0]+'</strong><span>'+(a[i][1]?'UNLOCKED':'LOCKED')+'</span></div><p class="muted">'+a[i][2]+'</p></div>'}
   document.getElementById('achievementList').innerHTML=html;
@@ -862,14 +927,16 @@ function renderLeaderboard(){
   }).then(function(rows){
     var bestByName={};
     for(var k=0;k<rows.length;k++){
-      var rawName=String(rows[k].player_name||'Player');
-      var key=cleanLeaderName(rawName).toLowerCase();
+      var parsed=parseLeaderTag(rows[k].player_name||'Player');
+      var key=parsed.name.toLowerCase();
       var sc=Number(rows[k].score)||0;
-      if(!bestByName[key] || sc>bestByName[key].score){bestByName[key]={name:cleanLeaderName(rawName),score:sc};}
+      if(!bestByName[key] || sc>bestByName[key].score){bestByName[key]={name:parsed.name,score:sc,tag:parsed.tag};}
+      if(parsed.tag==='gold'){bestByName[key].tag='gold'}
     }
     var uniq=[];
     for(var key2 in bestByName){uniq.push(bestByName[key2])}
     uniq.sort(function(a,b){return b.score-a.score});
+    if(uniq.length){checkConqueror(uniq[0].name)}
     uniq=uniq.slice(0,10);
     if(!uniq.length){el.innerHTML='<div class="card muted">'+(leaderboardTab==='daily'?'No scores yet today. Play a round to be first!':'No scores yet this week. Play a round to be first!')+'</div>';return}
     var html='';
@@ -877,7 +944,11 @@ function renderLeaderboard(){
       var isCEO=isCEOName(uniq[i].name);
       var rowClass=isCEO?'list-row ceo-row':'list-row';
       var badge=isCEO?'<span class="ceo-badge">👑 CEO</span>':'';
-      html+='<div class="'+rowClass+'"><strong>'+(i+1)+'. '+escapeHtml(uniq[i].name)+badge+'</strong><span>'+uniq[i].score+' pts</span></div>';
+      var tagBadge='';
+      var nameClass='';
+      if(uniq[i].tag==='gold'){tagBadge='<span class="tag-badge-gold">⭐ GOLD</span>';nameClass='tag-gold'}
+      else if(uniq[i].tag==='silver'){tagBadge='<span class="tag-badge-silver">🥈 SILVER</span>';nameClass='tag-silver'}
+      html+='<div class="'+rowClass+'"><strong class="'+nameClass+'">'+(i+1)+'. '+escapeHtml(uniq[i].name)+badge+tagBadge+'</strong><span>'+uniq[i].score+' pts</span></div>';
     }
     el.innerHTML=html;
   }).catch(function(error){
@@ -887,7 +958,10 @@ function renderLeaderboard(){
 function submitGlobalScore(name,points){
   var cleanName=String(name||'Player').trim().slice(0,18)||'Player';
   if(save.isCreator){cleanName=CEO_NAME;}
-  fetch(LEADERBOARD_URL,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({player_name:cleanName,score:Math.max(0,Math.min(10,Math.floor(points)))})}).catch(function(e){console.log(e)});
+  var storedName=cleanName;
+  if(save.nameTag==='gold'){storedName='[GOLD]'+cleanName}
+  else if(save.nameTag==='silver'){storedName='[SILVER]'+cleanName}
+  fetch(LEADERBOARD_URL,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({player_name:storedName,score:Math.max(0,Math.min(10,Math.floor(points)))})}).catch(function(e){console.log(e)});
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){var m={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};return m[c]})}
 function claimDaily(){}
