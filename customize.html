@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customize Doggo</title>
+<style>
+  body { background: #bfe3ff; font-family: Arial; margin: 0; padding: 10px; }
+  .box { border: 3px solid #2a6ea5; background: #bfe3ff; max-width: 520px; margin: auto; padding: 12px; text-align: center; }
+  .coins { display: inline-block; background: #ffe95e; border: 2px solid black; padding: 6px 14px; font-weight: bold; }
+  h1 { color: #b03a2e; margin: 8px 0 2px; }
+  #preview { width: 300px; height: 300px; margin: 10px auto; background: #ffb6d9; border: 3px solid black; position: relative; overflow: hidden; }
+  #preview img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; object-fit: contain; }
+  #equipped { font-weight: bold; margin: 8px 0; }
+  .tabs { display: flex; gap: 8px; margin: 10px 0; }
+  .tabs button { flex: 1; padding: 12px; font-size: 18px; font-weight: bold; cursor: pointer; border: 2px solid #2a6ea5; background: white; }
+  .tabs button.active { background: #00b140; color: white; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card { background: white; border: 2px solid black; padding: 8px; }
+  .card img { width: 100%; height: 110px; object-fit: contain; image-rendering: pixelated; }
+  .card p { font-weight: bold; margin: 6px 0; }
+  .card button { width: 100%; padding: 8px; background: white; border: 2px solid black; font-weight: bold; cursor: pointer; }
+  .card button.equipped { background: #00b140; color: white; }
+  .bg-row { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 8px 0; font-weight: bold; }
+  .home { display: block; margin-top: 10px; color: black; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="coins">🪙 222 Coins</div>
+  <h1>🎨 Customize Doggo</h1>
+
+  <div id="preview">
+    <img id="dogLayer" src="images/dogs/defaultdoggo.png">
+  </div>
+
+  <div id="equipped">Equipped: Default Doggo</div>
+
+  <div class="bg-row">
+    Avatar Background: <input type="color" id="bgPicker" value="#ffb6d9"> <button onclick="resetBg()">Reset</button>
+  </div>
+
+  <div class="tabs">
+    <button id="tabDogs" class="active" onclick="showTab('dogs')">Characters</button>
+    <button id="tabItems" onclick="showTab('items')">Accessories (Stackable)</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <a class="home" href="index.html">← Back Home</a>
+</div>
+
+<script>
+let currentDog = { name: "Default Doggo", file: "images/dogs/defaultdoggo.png" };
+let equippedItems = [];
+const dogs = [
+  { name: "Default Doggo", file: "images/dogs/defaultdoggo.png" },
+  { name: "Blue Doggo", file: "images/dogs/bluedoggo.png" },
+  { name: "Chess Doggo", file: "images/dogs/chessdoggo.png" },
+  { name: "Chocolate Doggo", file: "images/dogs/chocolatedoggo.png" },
+  { name: "Christmas Doggo", file: "images/dogs/christmasdoggo.png" },
+  { name: "Elf Doggo", file: "images/dogs/elfdoggo.png" },
+  { name: "Firey Doggo", file: "images/dogs/fireydoggo.png" },
+  { name: "Fluffy Doggo", file: "images/dogs/fluffydoggo.png" },
+  { name: "Foxy Doggo", file: "images/dogs/foxydoggo.png" },
+  { name: "Gingerbread Doggo", file: "images/dogs/gingerbreaddoggo.png" },
+  { name: "Orange Doggo", file: "images/dogs/orangedoggo.png" },
+  { name: "Pug Doggo", file: "images/dogs/pugdoggo.png" },
+  { name: "Rainbow Doggo", file: "images/dogs/rainbowdoggo.png" },
+  { name: "Reindeer Doggo", file: "images/dogs/reindeerdoggo.png" },
+  { name: "Snowman Doggo", file: "images/dogs/snowmandoggo.png" },
+  { name: "Spotty Doggo", file: "images/dogs/spottydoggo.png" },
+  { name: "Zombie Doggo", file: "images/dogs/zombiedoggo.png" },
+];
+const items = [
+  { name: "Bow", file: "images/items/bow.png" },
+  { name: "Candy Cane", file: "images/items/candycane.png" },
+  { name: "Christmas Tree", file: "images/items/christmastree.png" },
+  { name: "Cool Glasses", file: "images/items/coolglasses.png" },
+  { name: "Cowboy Hat", file: "images/items/cowboyhat.png" },
+  { name: "Crown", file: "images/items/crown.png" },
+  { name: "Mini Doggo Friend", file: "images/items/minidoggofriend.png" },
+  { name: "Pink Headphones", file: "images/items/pinkheadphones.png" },
+  { name: "Present Stack", file: "images/items/presentstack.png" },
+  { name: "Santa Hat", file: "images/items/santahat.png" },
+  { name: "Sword", file: "images/items/sword.png" },
+  { name: "Teddy Bear Friend", file: "images/items/teddybearfriend.png" },
+];
+let currentTab = 'dogs';
+function showTab(tab) {
+  currentTab = tab;
+  document.getElementById('tabDogs').classList.toggle('active', tab === 'dogs');
+  document.getElementById('tabItems').classList.toggle('active', tab === 'items');
+  render();
+}
+function render() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  const list = currentTab === 'dogs' ? dogs : items;
+  list.forEach(item => {
+    const isEquipped = currentTab === 'dogs' ? currentDog.name === item.name : equippedItems.some(i => i.name === item.name);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<img src="${item.file}"><p>${item.name}</p><button class="${isEquipped ? 'equipped' : ''}">${isEquipped ? 'Equipped' : 'Equip'}</button>`;
+    card.querySelector('button').onclick = () => {
+      if (currentTab === 'dogs') { currentDog = item; document.getElementById('dogLayer').src = item.file; }
+      else { if (isEquipped) { equippedItems = equippedItems.filter(i => i.name !== item.name); } else { equippedItems.push(item); } updatePreview(); }
+      updateEquippedText(); render();
+    };
+    grid.appendChild(card);
+  });
+}
+function updatePreview() {
+  const preview = document.getElementById('preview');
+  preview.querySelectorAll('.stack').forEach(e => e.remove());
+  equippedItems.forEach(item => { const img = document.createElement('img'); img.src = item.file; img.className = 'stack'; preview.appendChild(img); });
+}
+function updateEquippedText() {
+  const names = [currentDog.name, ...equippedItems.map(i => i.name)];
+  document.getElementById('equipped').textContent = 'Equipped: ' + names.join(' + ');
+}
+document.getElementById('bgPicker').addEventListener('input', e => { document.getElementById('preview').style.background = e.target.value; });
+function resetBg() {
+  document.getElementById('preview').style.background = '#ffb6d9';
+  document.getElementById('bgPicker').value = '#ffb6d9';
+  equippedItems = []; updatePreview(); updateEquippedText(); render();
+}
+render(); updateEquippedText();
+</script>
+</body>
+</html>
