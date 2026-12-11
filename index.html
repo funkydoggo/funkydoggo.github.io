@@ -60,9 +60,11 @@ h1{font-size:clamp(32px,7vw,54px);line-height:1.02;margin:10px 0}
 input,textarea,select{width:100%;background:#0b111d;color:var(--ink);border:1px solid #526681;padding:12px;margin:7px 0 13px}
 label{font-weight:800;font-size:14px}
 .small{font-size:12px;color:var(--muted)}
-.list-row{display:flex;justify-content:space-between;gap:10px;padding:12px;border-bottom:1px solid var(--line)}
+.list-row{display:flex;justify-content:space-between;gap:10px;padding:12px;border-bottom:1px solid var(--line);align-items:center}
 .notice{border-left:4px solid var(--cyan);padding:10px 13px;background:#132334;color:#dceeff;margin:12px 0}
 .footer{text-align:center;color:#71819a;font-size:12px;margin:24px 0 0}
+.ceo-badge{display:inline-block;background:#ff58c8;color:#fff;font-size:11px;font-weight:900;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:middle}
+.ceo-row{border:2px solid #ff58c8 !important;background:#2a1224 !important}
 @media(max-width:520px){.shell{width:calc(100% - 16px);margin:8px auto;padding:15px}.menu-grid{gap:9px}.menu-grid .btn{padding:12px 8px;font-size:13px}.coins{font-size:14px}.brand{font-size:26px}}
 </style>
 </head>
@@ -107,7 +109,7 @@ label{font-weight:800;font-size:14px}
     <div class="question" id="question">Which one is fake?</div>
     <div class="answers" id="answers"></div>
     <div class="feedback" id="feedback"></div>
-    <p class="small" style="text-align:center">20 seconds for ALL 10 questions. 500 coins per correct answer.</p>
+    <p class="small" style="text-align:center" id="gameModeLabel">20 seconds for ALL 10 questions. 500 coins per correct answer.</p>
   </section>
 
   <section id="results" class="screen">
@@ -145,7 +147,7 @@ label{font-weight:800;font-size:14px}
 
   <section id="leaderboard" class="screen">
     <div class="section-head"><h2>Leaderboard</h2><button class="back" onclick="goHome()">← HOME</button></div>
-    <div class="notice">🌍 Global leaderboard: scores and nicknames are visible to everyone. Please use a nickname, not your full name.</div>
+    <div class="notice">🌍 Global leaderboard: 1 entry per player — your best score. Practice rounds never count.</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
       <button id="tabDaily" class="btn lime" style="width:100%" onclick="setLeaderboardTab('daily')">📅 DAILY</button>
       <button id="tabWeekly" class="btn light" style="width:100%" onclick="setLeaderboardTab('weekly')">🗓️ WEEKLY</button>
@@ -173,7 +175,7 @@ label{font-weight:800;font-size:14px}
     </div>
     <div class="card" style="border:2px dashed #ff58c8">
       <h3>👑 CREATOR CODE</h3>
-      <p class="muted">Makers only. Unlocks unlimited Daily plays on this device.</p>
+      <p class="muted">Makers only. Unlocks unlimited Daily plays + CEO badge on the leaderboard.</p>
       <p class="small" id="creatorStatus">Status: Not unlocked</p>
       <label for="creatorCodeInput">Creator code</label>
       <input id="creatorCodeInput" placeholder="Enter creator code" style="text-align:center;font-size:18px;letter-spacing:2px">
@@ -186,7 +188,9 @@ label{font-weight:800;font-size:14px}
 
   <section id="archive" class="screen">
     <div class="section-head"><h2>Puzzle Archive</h2><button class="back" onclick="goHome()">← HOME</button></div>
-    <p class="muted">Practice is unlimited and free — but practice earns 0 coins. Daily is 1 a day (unless you're the Creator).</p><button class="btn primary" onclick="startGame(true)">▶ PLAY PRACTICE ROUND</button>
+    <p class="muted">Practice is unlimited, 0 coins. Past Daily puzzles save here — replay them anytime for practice.</p>
+    <button class="btn primary" onclick="startGame(true)">▶ PLAY PRACTICE ROUND (RANDOM)</button>
+    <div class="card"><h3>📚 Past Daily Puzzles</h3><p class="muted">Today's Daily saves as Puzzle #1, tomorrow's as Puzzle #2, and so on. Tap one to play it for practice — unlimited replays, 0 coins.</p><div id="archiveList"></div></div>
   </section>
 
   <section id="events" class="screen">
@@ -204,7 +208,7 @@ label{font-weight:800;font-size:14px}
   </section>
   <section id="how" class="screen">
     <div class="section-head"><h2>How to Play</h2><button class="back" onclick="goHome()">← HOME</button></div>
-    <div class="card"><h3>🐾 Spot the fake</h3><p class="muted">10 questions. 20 seconds TOTAL. Read fast and tap the answer that doesn't fit.</p><h3>⚡ 500 coins per correct</h3><p class="muted">Every correct answer in the Daily = 500 coins. Get 10/10 = 5,000 coins. Daily is 1 a day, resets at midnight.</p><h3>🪙 Practice</h3><p class="muted">Practice is unlimited but earns 0 coins. Use it to warm up for the Daily.</p></div>
+    <div class="card"><h3>🐾 Spot the fake</h3><p class="muted">10 questions. 20 seconds TOTAL. Read fast and tap the answer that doesn't fit.</p><h3>⚡ 500 coins per correct</h3><p class="muted">Every correct answer in the Daily = 500 coins. Get 10/10 = 5,000 coins. Daily is 1 a day, resets at midnight.</p><h3>🗂 Archive</h3><p class="muted">Past Dailies save as Puzzle #1, #2, #3... Replay them anytime for practice — 0 coins, unlimited.</p><h3>🪙 Practice</h3><p class="muted">Practice is unlimited but earns 0 coins and never goes on the leaderboard. Use it to warm up for the Daily.</p></div>
   </section>
 </main>
 <script>
@@ -213,22 +217,30 @@ var SUPABASE_URL='https://ayxkjvcudbtvweiogjhc.supabase.co';
 var SUPABASE_KEY='sb_publishable_SrL3EpR592I6yId63xe2Jg_yywXvCMI';
 var LEADERBOARD_URL=SUPABASE_URL+'/rest/v1/leaderboard';
 var ACCOUNTS_URL=SUPABASE_URL+'/rest/v1/accounts';
-// >>> CHANGE THIS TO YOUR OWN SECRET CODE <<<
 var CREATOR_CODE='FUNKYBOSS';
-var defaultSave={coins:0,name:'Player',best:0,games:0,totalCorrect:0,owned:['Default Doggo'],equipped:'Default Doggo',equippedAccs:[],theme:'Neon Night',claimedDay:'',claimedAdvent:[],scores:[],suggestions:[],lastDailyDate:'',lastDailyScore:0,lastDailyCorrect:0,isCreator:false};
+var CEO_NAME='funkydoggo CEO';
+var defaultSave={coins:0,name:'Player',best:0,games:0,totalCorrect:0,owned:['Default Doggo'],equipped:'Default Doggo',equippedAccs:[],theme:'Neon Night',claimedDay:'',claimedAdvent:[],scores:[],suggestions:[],lastDailyDate:'',lastDailyScore:0,lastDailyCorrect:0,isCreator:false,archivePuzzles:[]};
 var save;
 try{save=Object.assign({},defaultSave,JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'))}catch(e){save=Object.assign({},defaultSave)}
 if(!Array.isArray(save.claimedAdvent)){save.claimedAdvent=[]}
 if(!Array.isArray(save.equippedAccs)){save.equippedAccs=[]}
+if(!Array.isArray(save.archivePuzzles)){save.archivePuzzles=[]}
 if(save.equipped==='Classic Doggo'){save.equipped='Default Doggo'}
 if(save.owned.indexOf('Classic Doggo')!==-1){save.owned=['Default Doggo']}
-// HARD BANK - tricky, close fakes
+// BIG HARD BANK - rock, music, geography, history, food, films, facts, sport, science, logic
 var bank=[
  {cat:'GEOGRAPHY',topic:'Capital cities',choices:['Canberra','Wellington','Ottawa','Sydney'],fake:3},
  {cat:'GEOGRAPHY',topic:'Countries in Africa',choices:['Mali','Chad','Nepal','Niger'],fake:2},
  {cat:'GEOGRAPHY',topic:'US states that border Mexico',choices:['Arizona','New Mexico','Nevada','Texas'],fake:2},
  {cat:'GEOGRAPHY',topic:'Rivers in Europe',choices:['Danube','Rhine','Volga','Nile'],fake:3},
  {cat:'GEOGRAPHY',topic:'Islands',choices:['Sicily','Crete','Corsica','Greenland'],fake:3},
+ {cat:'GEOGRAPHY',topic:'Countries in Asia',choices:['Thailand','Vietnam','Laos','Egypt'],fake:3},
+ {cat:'GEOGRAPHY',topic:'Capital cities in Europe',choices:['Madrid','Lisbon','Bern','Toronto'],fake:3},
+ {cat:'GEOGRAPHY',topic:'Deserts',choices:['Sahara','Gobi','Atacama','Amazon'],fake:3},
+ {cat:'GEOGRAPHY',topic:'Mountains',choices:['Everest','K2','Kilimanjaro','Ben Nevis'],fake:3},
+ {cat:'GEOGRAPHY',topic:'Oceans',choices:['Pacific','Atlantic','Indian','Mediterranean'],fake:3},
+ {cat:'GEOGRAPHY',topic:'Countries that use the Euro',choices:['France','Italy','Spain','Norway'],fake:3},
+ {cat:'GEOGRAPHY',topic:'UK cities',choices:['London','Manchester','Leeds','Dublin'],fake:3},
  {cat:'SCIENCE',topic:'Chemical elements',choices:['Oxygen','Helium','Nitrogen','Water'],fake:3},
  {cat:'SCIENCE',topic:'Planets with rings',choices:['Saturn','Jupiter','Uranus','Mercury'],fake:3},
  {cat:'SCIENCE',topic:'Prime numbers',choices:['17','23','29','27'],fake:3},
@@ -236,44 +248,89 @@ var bank=[
  {cat:'SCIENCE',topic:'Things that are NOT a fruit in botany',choices:['Tomato','Cucumber','Avocado','Potato'],fake:3},
  {cat:'SCIENCE',topic:'Noble gases',choices:['Neon','Argon','Krypton','Chlorine'],fake:3},
  {cat:'SCIENCE',topic:'Animals that lay eggs',choices:['Echidna','Duck','Lizard','Kangaroo'],fake:3},
+ {cat:'SCIENCE',topic:'Forces in physics',choices:['Gravity','Friction','Magnetism','Photosynthesis'],fake:3},
+ {cat:'SCIENCE',topic:'Gas giants',choices:['Jupiter','Saturn','Neptune','Mars'],fake:3},
+ {cat:'SCIENCE',topic:'Human bones',choices:['Femur','Tibia','Humerus','Patella'],fake:3},
+ {cat:'SCIENCE',topic:'Things that are acids',choices:['Vinegar','Lemon juice','Bleach','Citric acid'],fake:2},
  {cat:'HISTORY',topic:'Ancient Romans did this',choices:['Built aqueducts','Used concrete','Had gladiators','Built the Great Wall'],fake:3},
  {cat:'HISTORY',topic:'World War II leaders',choices:['Churchill','Roosevelt','Stalin','Lincoln'],fake:3},
  {cat:'HISTORY',topic:'Invented in the 1800s',choices:['Telephone','Light bulb','Television','Photography'],fake:2},
  {cat:'HISTORY',topic:'Ancient Egypt',choices:['Pyramids','Hieroglyphs','Pharaohs','Colosseum'],fake:3},
+ {cat:'HISTORY',topic:'Tudor monarchs',choices:['Henry VIII','Elizabeth I','Mary I','Victoria'],fake:3},
+ {cat:'HISTORY',topic:'First man on the Moon mission crew',choices:['Neil Armstrong','Buzz Aldrin','Michael Collins','Yuri Gagarin'],fake:3},
+ {cat:'HISTORY',topic:'Ancient Greek things',choices:['Olympics','Democracy','Marathon','Colosseum'],fake:3},
+ {cat:'HISTORY',topic:'Ships that sank',choices:['Titanic','Lusitania','Bismarck','Mayflower'],fake:3},
+ {cat:'HISTORY',topic:'Explorers',choices:['Columbus','Magellan','Cook','Shakespeare'],fake:3},
  {cat:'FILMS',topic:'Pixar films',choices:['Coco','Up','Soul','Shrek'],fake:3},
  {cat:'FILMS',topic:'Films directed by Christopher Nolan',choices:['Inception','Interstellar','Tenet','Avatar'],fake:3},
  {cat:'FILMS',topic:'Harry Potter houses',choices:['Gryffindor','Slytherin','Ravenclaw','Thunderbird'],fake:3},
  {cat:'FILMS',topic:'Marvel Avengers in the first Avengers film',choices:['Iron Man','Thor','Hawkeye','Spider-Man'],fake:3},
  {cat:'FILMS',topic:'Star Wars: Original Trilogy films',choices:['A New Hope','Empire Strikes Back','Return of the Jedi','The Phantom Menace'],fake:3},
+ {cat:'FILMS',topic:'Disney princesses',choices:['Ariel','Belle','Jasmine','Peppa Pig'],fake:3},
+ {cat:'FILMS',topic:'Films with Tom Hanks',choices:['Forrest Gump','Toy Story','Cast Away','Jurassic Park'],fake:3},
+ {cat:'FILMS',topic:'James Bond actors',choices:['Sean Connery','Daniel Craig','Roger Moore','Hugh Jackman'],fake:3},
+ {cat:'FILMS',topic:'Shrek characters',choices:['Shrek','Donkey','Fiona','Buzz Lightyear'],fake:3},
+ {cat:'FILMS',topic:'Home Alone traps',choices:['Paint cans','Micro Machines','Tar','Banana peel'],fake:3},
  {cat:'MUSIC',topic:'The Beatles members',choices:['John Lennon','Paul McCartney','George Harrison','Mick Jagger'],fake:3},
  {cat:'MUSIC',topic:'Instruments in a string quartet',choices:['Violin','Viola','Cello','Flute'],fake:3},
  {cat:'MUSIC',topic:'Songs by Queen',choices:['Bohemian Rhapsody','We Will Rock You','Don\'t Stop Me Now','Hey Jude'],fake:3},
+ {cat:'MUSIC',topic:'Rock bands',choices:['AC/DC','Metallica','Queen','ABBA'],fake:3},
+ {cat:'MUSIC',topic:'Rock guitarists',choices:['Jimi Hendrix','Jimmy Page','Slash','Ed Sheeran'],fake:3},
+ {cat:'MUSIC',topic:'Songs by The Beatles',choices:['Hey Jude','Let It Be','Yesterday','Stairway to Heaven'],fake:3},
+ {cat:'MUSIC',topic:'Songs by Oasis',choices:['Wonderwall','Don\'t Look Back in Anger','Champagne Supernova','Bohemian Rhapsody'],fake:3},
+ {cat:'MUSIC',topic:'Songs by ABBA',choices:['Dancing Queen','Mamma Mia','Waterloo','Sweet Child O Mine'],fake:3},
+ {cat:'MUSIC',topic:'Pop stars',choices:['Taylor Swift','Ariana Grande','Dua Lipa','Freddie Mercury'],fake:3},
+ {cat:'MUSIC',topic:'Rap artists',choices:['Eminem','Kendrick Lamar','Drake','Elton John'],fake:3},
+ {cat:'MUSIC',topic:'Instruments in a rock band',choices:['Electric guitar','Bass','Drums','Violin'],fake:3},
+ {cat:'MUSIC',topic:'Songs by Ed Sheeran',choices:['Shape of You','Perfect','Thinking Out Loud','Blinding Lights'],fake:3},
  {cat:'FOOD',topic:'Fruits that grow on trees',choices:['Apple','Pear','Banana','Strawberry'],fake:3},
  {cat:'FOOD',topic:'Types of pasta',choices:['Penne','Fusilli','Rigatoni','Basmati'],fake:3},
  {cat:'FOOD',topic:'Ingredients in a classic Caesar salad',choices:['Romaine','Parmesan','Croutons','Avocado'],fake:3},
  {cat:'FOOD',topic:'Spices',choices:['Cumin','Turmeric','Paprika','Rosemary'],fake:3},
+ {cat:'FOOD',topic:'Cheeses',choices:['Cheddar','Brie','Gouda','Mozzarella'],fake:3},
+ {cat:'FOOD',topic:'Vegetables',choices:['Carrot','Broccoli','Cauliflower','Apple'],fake:3},
+ {cat:'FOOD',topic:'Breakfast foods',choices:['Cereal','Toast','Porridge','Pizza'],fake:3},
+ {cat:'FOOD',topic:'Things you put on chips',choices:['Ketchup','Mayo','Vinegar','Custard'],fake:3},
+ {cat:'FOOD',topic:'Fast food chains',choices:['McDonald\'s','KFC','Burger King','Greggs'],fake:3},
+ {cat:'FOOD',topic:'Chocolate bars',choices:['Mars','Snickers','Twix','Skittles'],fake:3},
+ {cat:'FOOD',topic:'Types of bread',choices:['Sourdough','Baguette','Ciabatta','Pitta'],fake:3},
  {cat:'SPORT',topic:'Olympic sports',choices:['Fencing','Archery','Judo','Formula 1'],fake:3},
  {cat:'SPORT',topic:'Football World Cup winners',choices:['Brazil','Germany','Argentina','England'],fake:3},
  {cat:'SPORT',topic:'Sports played with a racket',choices:['Tennis','Badminton','Squash','Volleyball'],fake:3},
  {cat:'SPORT',topic:'Tennis Grand Slams',choices:['Wimbledon','US Open','French Open','Super Bowl'],fake:3},
- {cat:'TECH',topic:'Programming languages',choices:['Python','Java','Rust','Photoshop'],fake:3},
- {cat:'TECH',topic:'Social media apps',choices:['TikTok','Instagram','Snapchat','Netflix'],fake:3},
- {cat:'TECH',topic:'Companies that make phones',choices:['Apple','Samsung','Xiaomi','Dell'],fake:3},
+ {cat:'SPORT',topic:'Premier League teams',choices:['Arsenal','Chelsea','Liverpool','Real Madrid'],fake:3},
+ {cat:'SPORT',topic:'Sports with a ball',choices:['Football','Basketball','Tennis','Snooker'],fake:3},
+ {cat:'SPORT',topic:'F1 teams',choices:['Ferrari','Red Bull','McLaren','Man City'],fake:3},
+ {cat:'SPORT',topic:'Olympic medals colours',choices:['Gold','Silver','Bronze','Platinum'],fake:3},
  {cat:'NATURE',topic:'Birds that can fly',choices:['Eagle','Owl','Penguin','Sparrow'],fake:2},
  {cat:'NATURE',topic:'Reptiles',choices:['Snake','Lizard','Turtle','Frog'],fake:3},
  {cat:'NATURE',topic:'Trees',choices:['Oak','Pine','Birch','Rose'],fake:3},
  {cat:'NATURE',topic:'Flowers',choices:['Rose','Tulip','Daisy','Oak'],fake:3},
+ {cat:'NATURE',topic:'Big cats',choices:['Lion','Tiger','Leopard','Wolf'],fake:3},
+ {cat:'NATURE',topic:'Animals that hibernate',choices:['Bear','Hedgehog','Bat','Robin'],fake:3},
+ {cat:'NATURE',topic:'Ocean animals',choices:['Shark','Octopus','Dolphin','Penguin'],fake:3},
  {cat:'BOOKS',topic:'Books by Roald Dahl',choices:['Matilda','The BFG','Charlie and the Chocolate Factory','Harry Potter'],fake:3},
  {cat:'BOOKS',topic:'Characters in Winnie the Pooh',choices:['Eeyore','Piglet','Tigger','Paddington'],fake:3},
+ {cat:'BOOKS',topic:'Harry Potter books',choices:['Philosopher\'s Stone','Chamber of Secrets','Prisoner of Azkaban','The Hobbit'],fake:3},
+ {cat:'BOOKS',topic:'Dr Seuss books',choices:['The Cat in the Hat','Green Eggs and Ham','The Grinch','Where\'s Wally'],fake:3},
  {cat:'GAMES',topic:'Minecraft mobs',choices:['Creeper','Enderman','Zombie','Sonic'],fake:3},
  {cat:'GAMES',topic:'Pokemon types',choices:['Fire','Water','Grass','Light'],fake:3},
  {cat:'GAMES',topic:'Nintendo characters',choices:['Mario','Link','Kirby','Sonic'],fake:3},
+ {cat:'GAMES',topic:'Fortnite things',choices:['Battle Bus','Loot Llama','Victory Royale','Creeper'],fake:3},
+ {cat:'GAMES',topic:'Roblox games',choices:['Brookhaven','Blox Fruits','Adopt Me','Minecraft'],fake:3},
  {cat:'EVERYDAY',topic:'Things that use electricity',choices:['Toaster','Kettle','Fridge','Candle'],fake:3},
  {cat:'EVERYDAY',topic:'Things you wear on your feet',choices:['Socks','Trainers','Sandals','Gloves'],fake:3},
+ {cat:'EVERYDAY',topic:'Things in a school bag',choices:['Pencil case','Ruler','Rubber','Toothbrush'],fake:3},
+ {cat:'FACTS',topic:'Colours of the rainbow',choices:['Red','Orange','Yellow','Pink'],fake:3},
+ {cat:'FACTS',topic:'Days of the week',choices:['Monday','Tuesday','Wednesday','Funday'],fake:3},
+ {cat:'FACTS',topic:'Months with 31 days',choices:['January','March','May','February'],fake:3},
+ {cat:'FACTS',topic:'Things that are square',choices:['Dice','Rubik\'s Cube','Book','Ball'],fake:3},
  {cat:'LOGIC',topic:'Odd one out: shapes with 4 sides',choices:['Square','Rectangle','Rhombus','Triangle'],fake:3},
  {cat:'LOGIC',topic:'Multiples of 3',choices:['9','15','21','14'],fake:3},
  {cat:'LOGIC',topic:'Words that rhyme with CAT',choices:['Hat','Bat','Mat','Dog'],fake:3},
- {cat:'LOGIC',topic:'Things that are usually red',choices:['Strawberry','Fire engine','Post box','Banana'],fake:3}
+ {cat:'LOGIC',topic:'Things that are usually red',choices:['Strawberry','Fire engine','Post box','Banana'],fake:3},
+ {cat:'LOGIC',topic:'Even numbers',choices:['2','4','6','7'],fake:3},
+ {cat:'LOGIC',topic:'Things that float',choices:['Boat','Balloon','Rubber duck','Rock'],fake:3}
 ];
 var dogBreeds=[
  {name:'Default Doggo',file:'images/dogs/defaultdoggo.png.png',price:0,desc:'The original good pup.'},
@@ -330,17 +387,18 @@ var themes=[{name:'Neon Night',price:0},{name:'Bubblegum',price:100},{name:'Lime
 var fillerWords=["Sleepy","Funny","Corn","Hot","Cute","Energetic","Happy","Tiny","Giant","Silly","Jumpy","Weird","Confident","Bouncy","Goofy","Lazy","Spicy","Fluffy","Wiggly","Chill","Cheesy","Zoomy","Lucky","Grumpy","Muddy","Sneaky","Cosmic"];
 function getRandomName(){var w=fillerWords[Math.floor(Math.random()*fillerWords.length)];return w+" Doggo";}
 function rerollName(){document.getElementById('generatedName').textContent=getRandomName();document.getElementById('accountResult').textContent='';}
-// CREATOR MODE
+function isCEOName(n){return String(n||'').toLowerCase().replace(/👑/g,'').trim()==='funkydoggo ceo' || String(n||'').toLowerCase().indexOf('funkydoggo ceo')!==-1;}
+function cleanLeaderName(n){return String(n||'').replace(/👑/g,'').trim();}
 function unlockCreator(){
   var input=document.getElementById('creatorCodeInput').value.trim().toUpperCase();
   var res=document.getElementById('creatorResult');
   if(input===CREATOR_CODE){
-    save.isCreator=true;persist();
+    save.isCreator=true;
+    if(!save.name || save.name==='Player'){save.name=CEO_NAME;}
+    persist();
     res.textContent='👑 Creator Mode UNLOCKED! You can now play the Daily endlessly.';
     updateCreatorUI();
-  } else {
-    res.textContent='❌ Wrong code.';
-  }
+  } else {res.textContent='❌ Wrong code.'}
 }
 function updateCreatorUI(){
   var badge=document.getElementById('creatorBadge');
@@ -478,7 +536,7 @@ function claimAdventDay(day){
 var TOTAL_TIME=20;
 var TOTAL_Q=10;
 var COINS_PER_CORRECT=500;
-var timer=null,timeLeft=TOTAL_TIME,score=0,correct=0,round=[],questionIndex=0,locked=false,practice=false;
+var timer=null,timeLeft=TOTAL_TIME,score=0,correct=0,round=[],questionIndex=0,locked=false,practice=false,archivePlaying=false;
 function persist(){localStorage.setItem(SAVE_KEY,JSON.stringify(save));updateCoins()}
 function updateCoins(){
   document.getElementById('coinCount').textContent=save.coins;
@@ -499,6 +557,7 @@ function showScreen(id){
   if(id==='achievements'){renderAchievements()}
   if(id==='leaderboard'){renderLeaderboard()}
   if(id==='events'){renderAdvent()}
+  if(id==='archive'){renderArchive()}
   updateCoins();
 }
 function goHome(){showScreen('home')}
@@ -513,12 +572,45 @@ function shuffle(a,seed){
   return copy;
 }
 function shuffleDaily(a){return shuffle(a,getDailySeed());}
+// ARCHIVE - save today's Daily as Puzzle #1, #2, etc.
+function saveDailyToArchive(questions){
+  if(!Array.isArray(save.archivePuzzles)){save.archivePuzzles=[]}
+  var today=getTodayString();
+  for(var i=0;i<save.archivePuzzles.length;i++){if(save.archivePuzzles[i].date===today){return}}
+  var id=save.archivePuzzles.length+1;
+  var copy=[];
+  for(var j=0;j<questions.length;j++){copy.push({cat:questions[j].cat,topic:questions[j].topic,choices:questions[j].choices.slice(),fake:questions[j].fake})}
+  save.archivePuzzles.push({id:id,date:today,questions:copy});
+}
+function renderArchive(){
+  var el=document.getElementById('archiveList');
+  if(!el){return}
+  if(!Array.isArray(save.archivePuzzles)){save.archivePuzzles=[]}
+  if(!save.archivePuzzles.length){el.innerHTML='<p class="muted">No past puzzles yet. Play today\'s Daily and it will save here as Puzzle #1.</p>';return}
+  var html='';
+  for(var i=0;i<save.archivePuzzles.length;i++){
+    var p=save.archivePuzzles[i];
+    html+='<div class="list-row"><span><strong>Puzzle #'+p.id+'</strong><br><span class="small">'+p.date+' • 10 questions • Practice</span></span><button class="btn lime" style="padding:10px 14px" onclick="playArchivePuzzle('+p.id+')">▶ PLAY</button></div>';
+  }
+  el.innerHTML=html;
+}
+function playArchivePuzzle(id){
+  var found=null;
+  for(var i=0;i<save.archivePuzzles.length;i++){if(save.archivePuzzles[i].id===id){found=save.archivePuzzles[i]}}
+  if(!found){return}
+  practice=true;archivePlaying=true;
+  score=0;correct=0;questionIndex=0;timeLeft=TOTAL_TIME;
+  round=found.questions.slice();locked=false;showScreen('game');
+  document.getElementById('score').textContent='0';document.getElementById('feedback').textContent='';
+  document.getElementById('gameModeLabel').textContent='ARCHIVE Puzzle #'+id+' — PRACTICE, 0 coins, unlimited replays';
+  renderQuestion();updateTimer();clearInterval(timer);
+  timer=setInterval(function(){timeLeft--;updateTimer();if(timeLeft<=0){endGame()}},1000);
+}
 function startGame(isPractice){
-  practice=!!isPractice;
-  // CREATOR BYPASS - no 1-a-day limit
+  practice=!!isPractice;archivePlaying=false;
   var isCreatorMode=!practice && save.isCreator;
   if(!practice && !save.isCreator && save.lastDailyDate===getTodayString()){
-    alert("You already played today's daily! Come back tomorrow at midnight for a new one.\n\nYou got "+(save.lastDailyCorrect||0)+"/10 today and earned "+(save.lastDailyScore||0)+" coins.\n\nYou can still play PRACTICE for free.");
+    alert("You already played today's daily! Come back tomorrow at midnight for a new one.\n\nYou got "+(save.lastDailyCorrect||0)+"/10 today and earned "+(save.lastDailyScore||0)+" coins.\n\nYou can still play PRACTICE or past puzzles in the Archive for free.");
     showScreen('results');
     document.getElementById('resultTitle').textContent="Already played today!";
     document.getElementById('finalScore').textContent=save.lastDailyCorrect||0;
@@ -527,9 +619,9 @@ function startGame(isPractice){
     return;
   }
   score=0;correct=0;questionIndex=0;timeLeft=TOTAL_TIME;
-  if(practice){round=shuffle(bank).slice(0,TOTAL_Q);}
-  else if(isCreatorMode){round=shuffle(bank).slice(0,TOTAL_Q);}
-  else{round=shuffleDaily(bank).slice(0,TOTAL_Q);}
+  if(practice){round=shuffle(bank).slice(0,TOTAL_Q);document.getElementById('gameModeLabel').textContent='PRACTICE — 0 coins, unlimited. Daily is 1 a day.';}
+  else if(isCreatorMode){round=shuffle(bank).slice(0,TOTAL_Q);document.getElementById('gameModeLabel').textContent='CREATOR MODE — Unlimited, 500 coins per correct';}
+  else{round=shuffleDaily(bank).slice(0,TOTAL_Q);saveDailyToArchive(round);document.getElementById('gameModeLabel').textContent='DAILY — 20 seconds for ALL 10. 500 coins per correct.';}
   locked=false;showScreen('game');
   document.getElementById('score').textContent='0';document.getElementById('feedback').textContent='';
   renderQuestion();updateTimer();clearInterval(timer);
@@ -558,7 +650,7 @@ function answer(index,button,q){
   var good=index===q.fake;
   var buttons=document.querySelectorAll('.answer');
   for(var i=0;i<buttons.length;i++){if(buttons[i].textContent===q.choices[q.fake]){buttons[i].classList.add('correct')}buttons[i].disabled=true}
-  if(good){correct++;document.getElementById('feedback').textContent='✓ Correct! +500 coins'}
+  if(good){correct++;document.getElementById('feedback').textContent=practice?'✓ Correct! (Practice — 0 coins)':'✓ Correct! +500 coins'}
   else{button.classList.add('wrong');document.getElementById('feedback').textContent='Not quite! The fake was '+q.choices[q.fake]}
   document.getElementById('score').textContent=correct;questionIndex++;
   if(questionIndex>=TOTAL_Q){setTimeout(endGame,350);return}
@@ -567,20 +659,24 @@ function answer(index,button,q){
 function endGame(){
   clearInterval(timer);
   var earned=0;
+  // PRACTICE + ARCHIVE = 0 coins, never on leaderboard
   if(!practice){earned=correct*COINS_PER_CORRECT;save.coins+=earned;if(!save.isCreator){save.lastDailyDate=getTodayString();}save.lastDailyScore=earned;save.lastDailyCorrect=correct;}
   save.games++;save.totalCorrect+=correct;save.best=Math.max(save.best,correct);
-  save.scores.push({name:save.name,score:correct,date:new Date().toLocaleDateString()});
-  save.scores.sort(function(a,b){return b.score-a.score});save.scores=save.scores.slice(0,10);
+  // Local scores only for Daily, not practice
+  if(!practice){
+    save.scores.push({name:save.name,score:correct,date:new Date().toLocaleDateString()});
+    save.scores.sort(function(a,b){return b.score-a.score});save.scores=save.scores.slice(0,10);
+  }
   persist();
   document.getElementById('finalScore').textContent=correct;
   document.getElementById('earnedCoins').textContent=practice?0:earned;
   document.getElementById('correctCount').textContent=correct;
   document.getElementById('bestScore').textContent=save.best;
-  if(!practice && correct===TOTAL_Q){document.getElementById('resultTitle').textContent='PERFECT! 5,000 COINS! 🏆'}
-  else if(!practice){document.getElementById('resultTitle').textContent='NICE! '+correct+'/10 = '+earned+' COINS!';}
-  else if(correct===TOTAL_Q){document.getElementById('resultTitle').textContent='PERFECT IN PRACTICE! Now do it in the Daily!';}
-  else{document.getElementById('resultTitle').textContent='GOOD TRY! '+correct+'/10';}
+  if(practice){document.getElementById('resultTitle').textContent=correct===TOTAL_Q?'PERFECT IN PRACTICE! Now do it in the Daily!':'PRACTICE DONE! '+correct+'/10 — 0 coins';}
+  else if(correct===TOTAL_Q){document.getElementById('resultTitle').textContent='PERFECT! 5,000 COINS! 🏆'}
+  else{document.getElementById('resultTitle').textContent='NICE! '+correct+'/10 = '+earned+' COINS!';}
   showScreen('results');
+  // ONLY Daily goes to global leaderboard, never practice/archive
   if(!practice){submitGlobalScore(save.name,correct)}
 }
 var customizeTab='chars';
@@ -695,7 +791,7 @@ function setLeaderboardTab(tab){
   leaderboardTab=tab;
   document.getElementById('tabDaily').className='btn '+(tab==='daily'?'lime':'light');
   document.getElementById('tabWeekly').className='btn '+(tab==='weekly'?'lime':'light');
-  document.getElementById('leaderboardLabel').textContent=tab==='daily'?'Top scores today':'Top scores this week (last 7 days)';
+  document.getElementById('leaderboardLabel').textContent=tab==='daily'?'Top scores today — 1 per player':'Top scores this week — 1 per player (best score)';
   renderLeaderboard();
 }
 function renderLeaderboard(){
@@ -704,21 +800,41 @@ function renderLeaderboard(){
   var now=new Date();var startDate;
   if(leaderboardTab==='daily'){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate());startDate=d.toISOString()}
   else{startDate=new Date(now.getTime()-7*24*60*60*1000).toISOString()}
-  fetch(LEADERBOARD_URL+'?select=player_name,score,created_at&order=score.desc&limit=10&created_at=gte.'+encodeURIComponent(startDate),{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(function(res){
+  fetch(LEADERBOARD_URL+'?select=player_name,score,created_at&order=score.desc&limit=100&created_at=gte.'+encodeURIComponent(startDate),{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(function(res){
     if(!res.ok){throw new Error('Could not load scores ('+res.status+').')}
     return res.json();
   }).then(function(rows){
-    if(!rows.length){el.innerHTML='<div class="card muted">'+(leaderboardTab==='daily'?'No scores yet today. Play a round to be first!':'No scores yet this week. Play a round to be first!')+'</div>';return}
+    // DEDUPE: 1 entry per player, keep best score
+    var bestByName={};
+    for(var k=0;k<rows.length;k++){
+      var rawName=String(rows[k].player_name||'Player');
+      var key=cleanLeaderName(rawName).toLowerCase();
+      var sc=Number(rows[k].score)||0;
+      if(!bestByName[key] || sc>bestByName[key].score){bestByName[key]={name:cleanLeaderName(rawName),score:sc};}
+    }
+    var uniq=[];
+    for(var key2 in bestByName){uniq.push(bestByName[key2])}
+    uniq.sort(function(a,b){return b.score-a.score});
+    uniq=uniq.slice(0,10);
+    if(!uniq.length){el.innerHTML='<div class="card muted">'+(leaderboardTab==='daily'?'No scores yet today. Play a round to be first!':'No scores yet this week. Play a round to be first!')+'</div>';return}
     var html='';
-    for(var i=0;i<rows.length;i++){html+='<div class="list-row"><strong>'+(i+1)+'. '+escapeHtml(rows[i].player_name)+'</strong><span>'+Number(rows[i].score)+' pts</span></div>'}
+    for(var i=0;i<uniq.length;i++){
+      var isCEO=isCEOName(uniq[i].name);
+      var rowClass=isCEO?'list-row ceo-row':'list-row';
+      var badge=isCEO?'<span class="ceo-badge">👑 CEO</span>':'';
+      html+='<div class="'+rowClass+'"><strong>'+(i+1)+'. '+escapeHtml(uniq[i].name)+badge+'</strong><span>'+uniq[i].score+' pts</span></div>';
+    }
     el.innerHTML=html;
   }).catch(function(error){
     el.innerHTML='<div class="card muted">Could not load the global leaderboard. Check your connection and Supabase table permissions, then refresh.</div><p class="small">'+escapeHtml(error.message)+'</p>';
   });
 }
 function submitGlobalScore(name,points){
+  // Practice never calls this. Daily only.
   var cleanName=String(name||'Player').trim().slice(0,18)||'Player';
-  fetch(LEADERBOARD_URL,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({player_name:cleanName,score:Math.max(0,Math.min(1000,Math.floor(points)))})}).catch(function(e){console.log(e)});
+  // Creator always posts as CEO name so badge shows
+  if(save.isCreator){cleanName=CEO_NAME;}
+  fetch(LEADERBOARD_URL,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({player_name:cleanName,score:Math.max(0,Math.min(10,Math.floor(points)))})}).catch(function(e){console.log(e)});
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){var m={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};return m[c]})}
 function claimDaily(){}
