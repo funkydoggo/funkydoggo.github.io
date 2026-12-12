@@ -5,13 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090b12">
 <title>Funky Doggo</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#090b12;--panel:#141a27;--ink:#f4f7ff;--muted:#aab5c9;--cyan:#54f4ff;--pink:#ff58c8;--lime:#c7ff59;--yellow:#ffe66d;--red:#ff626f;--line:#34445d}
+:root{--bg:#090b12;--panel:#141a27;--ink:#f4f7ff;--muted:#aab5c9;--cyan:#54f4ff;--pink:#ff58c8;--lime:#c7ff59;--yellow:#ffe66d;--red:#ff626f;--line:#34445d;--btn2:#f1f5ff;--btn2ink:#172438}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(circle at 12% 15%,#17243a 0,transparent 26rem),radial-gradient(circle at 90% 85%,#21152e 0,transparent 28rem),var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .shell{width:min(900px,calc(100% - 28px));margin:24px auto;padding:clamp(16px,4vw,32px);border:2px solid #26364c;background:rgba(13,18,29,.94);box-shadow:0 0 0 1px #101827,0 18px 70px #0008;position:relative;z-index:2}
+/* THEMES - whole site */
+body.theme-bubblegum{--bg:#1a001a;--panel:#2b0a2e;--ink:#ffe6f7;--muted:#ffb3e6;--cyan:#ff2fb6;--pink:#ff58c8;--lime:#ff7ad9;--yellow:#ffe66d;--line:#ff2fb6}
+body.theme-bubblegum .shell{background:rgba(35,0,35,.94);border-color:#ff2fb6}
+body.theme-bubblegum .btn.light{background:#ff2fb6;color:#fff;border-color:#fff}
+body.theme-bubblegum .btn.primary{background:#ff2fb6;color:#fff;box-shadow:5px 5px 0 #ffe66d}
+body.theme-ocean{--bg:#001a2e;--panel:#0a2a44;--ink:#e6fbff;--muted:#aeeaff;--cyan:#00e5ff;--pink:#00bfff;--lime:#00ffcc;--yellow:#ffe66d;--line:#00e5ff}
+body.theme-ocean .shell{background:rgba(0,20,40,.94);border-color:#00e5ff}
+body.theme-ocean .btn.light{background:#00e5ff;color:#001a2e}
+body.theme-ocean .btn.primary{background:#00ffcc;color:#001a2e;box-shadow:5px 5px 0 #00e5ff}
+body.theme-arcade{--bg:#05050f;--panel:#12081f;--ink:#fffb00;--muted:#c7ff59;--cyan:#00fff0;--pink:#ff00ff;--lime:#c7ff59;--yellow:#fffb00;--line:#ff00ff}
+body.theme-arcade .shell{background:rgba(10,5,20,.96);border-color:#ff00ff;box-shadow:0 0 30px #ff00ff44}
+body.theme-arcade .btn.light{background:#fffb00;color:#111;border-color:#ff00ff}
+body.theme-arcade .btn.primary{background:#00fff0;color:#111;box-shadow:5px 5px 0 #ff00ff}
+body.theme-arcade .btn.pink{background:#ff00ff;color:#fff}
+body.theme-christmas{--bg:#07130a;--panel:#122a17;--ink:#ffffff;--muted:#c8e6c9;--cyan:#ff3b3b;--pink:#2e9e4a;--lime:#ffe66d;--yellow:#ffe66d;--line:#2e9e4a}
+body.theme-christmas .shell{background:rgba(7,19,10,.94);border-color:#c62828}
+body.theme-christmas .btn.primary{background:#ff3b3b;color:#fff;box-shadow:5px 5px 0 #2e9e4a}
+body.theme-christmas .btn.lime{background:#2e9e4a;color:#fff}
+body.theme-christmas .btn.light{background:#fff;color:#07130a}
+/* HOMEPAGE ONLY - cute font, tiny change */
+#home h1,#home .eyebrow,#home .home-stack .btn,#home .player-tag{font-family:'Fredoka',Arial,sans-serif;letter-spacing:.2px}
+#home h1{font-weight:700}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
 .brand{display:flex;align-items:center;gap:12px;font-weight:1000;letter-spacing:-1.5px;font-size:clamp(25px,5vw,38px)}
 .logo{width:48px;height:48px;display:grid;place-items:center;background:#172435;border:2px solid var(--cyan);box-shadow:4px 4px 0 var(--pink);font-size:28px}
@@ -30,7 +53,6 @@ h1{font-size:clamp(32px,7vw,54px);line-height:1.02;margin:10px 0}
 .btn.yellow{background:var(--yellow);color:#171407}
 .btn.light{background:#f1f5ff;color:#172438}
 .btn.danger{background:var(--red);color:#170609}
-/* NEW HOMEPAGE LAYOUT - from your drawing, same button shapes, new order */
 .home-stack{display:grid;gap:12px;margin-top:14px}
 .home-big{width:100%;min-height:66px;font-size:clamp(19px,4.5vw,24px);padding:20px 14px;text-align:center}
 .home-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -96,11 +118,15 @@ label{font-weight:800;font-size:14px}
 #snowfall.show{display:block}
 .snowflake{position:absolute;top:-20px;color:#fff;opacity:.9;animation:fall linear infinite;text-shadow:0 0 6px rgba(255,255,255,.8)}
 @keyframes fall{to{transform:translateY(110vh) translateX(30px) rotate(180deg)}}
+#bubbles{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden;display:none}
+#bubbles.show{display:block}
+.bubble{position:absolute;bottom:-30px;border:2px solid #aeeaff;border-radius:50%;background:rgba(0,229,255,.15);animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-110vh)}}
 @media(max-width:520px){.shell{width:calc(100% - 16px);margin:8px auto;padding:15px}.menu-grid{gap:9px}.menu-grid .btn{padding:12px 8px;font-size:13px}.coins{font-size:14px}.brand{font-size:26px}.home-row .btn{font-size:13px;padding:12px 8px}}
 </style>
 </head>
 <body>
-<div class="xmas-top" aria-hidden="true">
+<div class="xmas-top" id="xmasTop" aria-hidden="true">
   <div class="bauble-hang" style="left:6%;height:48px"><div class="bauble-cap"></div><div class="bauble-ball red">🔴</div></div>
   <div class="bauble-hang" style="left:22%;height:78px"><div class="bauble-cap"></div><div class="bauble-ball gold">🟡</div></div>
   <div class="bauble-hang" style="left:42%;height:38px"><div class="bauble-cap"></div><div class="bauble-ball green">🟢</div></div>
@@ -109,6 +135,7 @@ label{font-weight:800;font-size:14px}
   <div class="bauble-hang" style="left:93%;height:70px"><div class="bauble-cap"></div><div class="bauble-ball gold">⭐</div></div>
 </div>
 <div id="snowfall" aria-hidden="true"></div>
+<div id="bubbles" aria-hidden="true"></div>
 <main class="shell">
   <header class="topbar">
     <div class="brand"><span class="logo">🐶</span><span>FUNKY DOGGO</span></div>
@@ -117,7 +144,7 @@ label{font-weight:800;font-size:14px}
 
   <section id="home" class="screen active">
     <div class="hero">
-      <div class="eyebrow">THE DAILY BRAIN-BENDER</div>
+      <div class="eyebrow">THE DAILY TRIVIA GAME</div>
       <div class="avatar-xmas" style="width:150px;height:150px;margin:10px auto;background:#0b111d;border:2px solid #47617f;border-radius:18px;overflow:visible;position:relative">
         <span class="avatar-bauble" style="left:-14px;top:8px;background:radial-gradient(circle at 30% 30%,#ff8a8a,#d21f2c)">🔴</span>
         <span class="avatar-bauble" style="right:-14px;top:22px;background:radial-gradient(circle at 30% 30%,#fff3a0,#e0a800)">🟡</span>
@@ -128,12 +155,11 @@ label{font-weight:800;font-size:14px}
         <div id="homeDogAccs" style="position:absolute;inset:0;pointer-events:none"></div>
       </div>
       <h1>FUNKY DOGGO</h1>
-      <p class="subtitle">10 questions. 20 seconds TOTAL. 500 coins per correct answer. 10/10 = 5,000 coins. Daily, 1 a day.</p>
+      <p class="subtitle">10 trivia questions. 20 seconds TOTAL. 500 coins per correct answer. 10/10 = 5,000 coins. Daily, 1 a day.</p>
       <div class="player-tag">👤 <span id="homeName">Player</span> <span id="homeNameTag"></span> <span id="creatorBadge" style="display:none;background:#ff58c8;color:#fff;padding:2px 8px;border-radius:99px;font-size:11px;margin-left:6px">👑 CREATOR</span></div>
     </div>
-    <!-- NEW ORDER FROM YOUR DRAWING - same shapes, new order -->
     <div class="home-stack">
-      <button class="btn primary home-big" onclick="startGame()">▶ PLAY TODAY'S PUZZLE <span id="homePlayLabel">(1 A DAY)</span></button>
+      <button class="btn primary home-big" onclick="startGame()">▶ PLAY TODAY'S TRIVIA <span id="homePlayLabel">(1 A DAY)</span></button>
       <button class="btn lime home-big" onclick="showScreen('events')">🎄 ADVENT CALENDAR</button>
       <div class="home-row">
         <button class="btn light" onclick="showScreen('account')">👤 ACCOUNT</button>
@@ -144,18 +170,17 @@ label{font-weight:800;font-size:14px}
         <button class="btn light" onclick="showScreen('archive')">🗂 ARCHIVE</button>
       </div>
       <button class="btn light home-big" onclick="showScreen('achievements')">🏅 ACHIEVEMENTS</button>
-      <button class="btn light home-big" onclick="showScreen('customize')">🎨 CUSTOMIZE</button>
-      <button class="btn pink home-big" onclick="showScreen('submit')">✏️ SUBMIT QUESTION HERE</button>
+      <button class="btn light home-big" onclick="showScreen('customize')">🎨 CUSTOMISE</button>
+      <button class="btn pink home-big" onclick="showScreen('submit')">✏️ SUGGEST A QUESTION</button>
     </div>
-    <!-- footer removed as you asked -->
   </section>
 
   <section id="game" class="screen">
-    <div class="section-head"><h2>Find the Fake — HARD</h2><button class="back" onclick="goHome()">← HOME</button></div>
+    <div class="section-head"><h2>Trivia — HARD</h2><button class="back" onclick="goHome()">← HOME</button></div>
     <div class="game-stats"><span class="score">Correct: <span id="score">0</span>/10</span><span class="time">Time: <span id="timer">20</span>s</span></div>
     <div class="progress"><span id="timeBar"></span></div>
     <div class="category" id="category">GENERAL KNOWLEDGE</div>
-    <div class="question" id="question">Which one is fake?</div>
+    <div class="question" id="question">Which one is correct?</div>
     <div class="answers" id="answers"></div>
     <div class="feedback" id="feedback"></div>
     <p class="small" style="text-align:center" id="gameModeLabel">20 seconds for ALL 10 questions. 500 coins per correct answer.</p>
@@ -172,7 +197,7 @@ label{font-weight:800;font-size:14px}
   </section>
 
   <section id="customize" class="screen">
-    <div class="section-head"><h2>Customize Doggo</h2><button class="back" onclick="goHome()">← HOME</button></div>
+    <div class="section-head"><h2>Customise Doggo</h2><button class="back" onclick="goHome()">← HOME</button></div>
     <div class="card" style="text-align:center">
       <div style="position:relative;width:220px;height:220px;margin:0 auto;background:#0b111d;border:2px solid #47617f;border-radius:16px;overflow:hidden">
         <img id="previewBaseImg" src="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated">
@@ -190,6 +215,7 @@ label{font-weight:800;font-size:14px}
 
   <section id="themes" class="screen">
     <div class="section-head"><h2>Choose a Theme</h2><button class="back" onclick="goHome()">← HOME</button></div>
+    <p class="muted">Bubblegum = neon pink, Ocean = blue + bubbles, Arcade = retro 2000s, Christmas = snow + baubles.</p>
     <div class="item-grid" id="themeList"></div>
   </section>
   <section id="achievements" class="screen">
@@ -239,9 +265,9 @@ label{font-weight:800;font-size:14px}
 
   <section id="archive" class="screen">
     <div class="section-head"><h2>Puzzle Archive</h2><button class="back" onclick="goHome()">← HOME</button></div>
-    <p class="muted">Practice is unlimited, 0 coins. Past Daily puzzles save here — replay them anytime for practice.</p>
+    <p class="muted">Practice is unlimited, 0 coins. Past Daily trivia sets save here — replay them anytime for practice.</p>
     <button class="btn primary" onclick="startGame(true)">▶ PLAY PRACTICE ROUND (RANDOM)</button>
-    <div class="card"><h3>📚 Past Daily Puzzles</h3><p class="muted">Today's Daily saves as Puzzle #1, tomorrow's as Puzzle #2, and so on. Tap one to play it for practice — unlimited replays, 0 coins.</p><div id="archiveList"></div></div>
+    <div class="card"><h3>📚 Past Daily Trivia</h3><p class="muted">Yesterday saves as Puzzle #1, day before as #2, and so on. Tap one to play it for practice — unlimited replays, 0 coins.</p><div id="archiveList"></div></div>
   </section>
 
   <section id="events" class="screen">
@@ -253,13 +279,13 @@ label{font-weight:800;font-size:14px}
   </section>
 
   <section id="submit" class="screen">
-    <div class="section-head"><h2>Submit a Question</h2><button class="back" onclick="goHome()">← HOME</button></div>
-    <p class="muted">Got a good Find the Fake idea? Save it as a suggestion on this device.</p>
-    <div class="card"><label>Category</label><input id="suggestCategory" maxlength="35" placeholder="e.g. Films"><label>Question topic</label><input id="suggestTopic" maxlength="70" placeholder="e.g. Superhero movies"><label>Which answer is fake?</label><input id="suggestFake" maxlength="70" placeholder="The fake answer"><button class="btn primary" onclick="submitQuestion()">SAVE SUGGESTION</button><p id="submitMessage" class="feedback"></p></div>
+    <div class="section-head"><h2>Suggest a Question</h2><button class="back" onclick="goHome()">← HOME</button></div>
+    <p class="muted">Got a good trivia idea? Save it as a suggestion on this device.</p>
+    <div class="card"><label>Category</label><input id="suggestCategory" maxlength="35" placeholder="e.g. Films"><label>Question</label><input id="suggestTopic" maxlength="70" placeholder="e.g. What is the capital of France?"><label>Correct answer</label><input id="suggestFake" maxlength="70" placeholder="The correct answer"><button class="btn primary" onclick="submitQuestion()">SAVE SUGGESTION</button><p id="submitMessage" class="feedback"></p></div>
   </section>
   <section id="how" class="screen">
     <div class="section-head"><h2>How to Play</h2><button class="back" onclick="goHome()">← HOME</button></div>
-    <div class="card"><h3>🐾 Spot the fake</h3><p class="muted">10 questions. 20 seconds TOTAL. Read fast and tap the answer that doesn't fit.</p><h3>⚡ 500 coins per correct</h3><p class="muted">Every correct answer in the Daily = 500 coins. Get 10/10 = 5,000 coins. Daily is 1 a day, resets at midnight.</p><h3>🏅 Name Tags</h3><p class="muted">Gold = Bought It All. Silver = Conqueror. They show in COLOUR on Daily + Weekly leaderboards for everyone in the world, with your dog next to your name.</p><h3>🗂 Archive</h3><p class="muted">Past Dailies save as Puzzle #1, #2, #3... Replay them anytime for practice — 0 coins, unlimited.</p></div>
+    <div class="card"><h3>🐾 Trivia</h3><p class="muted">10 trivia questions. 20 seconds TOTAL. Read fast and tap the correct answer.</p><h3>⚡ 500 coins per correct</h3><p class="muted">Every correct answer in the Daily = 500 coins. Get 10/10 = 5,000 coins. Daily is 1 a day, resets at midnight.</p><h3>🏅 Name Tags</h3><p class="muted">Gold = Bought It All. Silver = Conqueror. They show in COLOUR on Daily + Weekly leaderboards for everyone in the world, with your dog next to your name.</p></div>
   </section>
 </main>
 <script>
@@ -270,7 +296,7 @@ var LEADERBOARD_URL=SUPABASE_URL+'/rest/v1/leaderboard';
 var ACCOUNTS_URL=SUPABASE_URL+'/rest/v1/accounts';
 var CREATOR_CODE='FUNKYBOSS';
 var CEO_NAME='funkydoggo CEO';
-var defaultSave={coins:0,name:'Player',best:0,games:0,totalCorrect:0,owned:['Default Doggo'],equipped:'Default Doggo',equippedAccs:[],theme:'Neon Night',claimedDay:'',claimedAdvent:[],scores:[],suggestions:[],lastDailyDate:'',lastDailyScore:0,lastDailyCorrect:0,isCreator:false,archivePuzzles:[],nameTag:'',unlockedAchievements:[]};
+var defaultSave={coins:0,name:'Player',best:0,games:0,totalCorrect:0,owned:['Default Doggo'],equipped:'Default Doggo',equippedAccs:[],theme:'Christmas',claimedDay:'',claimedAdvent:[],scores:[],suggestions:[],lastDailyDate:'',lastDailyScore:0,lastDailyCorrect:0,isCreator:false,archivePuzzles:[],nameTag:'',unlockedAchievements:[]};
 var save;
 try{save=Object.assign({},defaultSave,JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'))}catch(e){save=Object.assign({},defaultSave)}
 if(!Array.isArray(save.claimedAdvent)){save.claimedAdvent=[]}
@@ -289,6 +315,19 @@ function imgFallback(el){
   if(src.slice(-4)==='.jpg'){el.onerror=function(){el.style.display='none'};return}
   el.style.display='none';
 }
+// THEME ENGINE - controls whole site + snow/baubles/bubbles
+function applyTheme(){
+  var t=save.theme||'Christmas';
+  document.body.classList.remove('theme-bubblegum','theme-ocean','theme-arcade','theme-christmas','theme-neon');
+  var map={'Bubblegum':'theme-bubblegum','Ocean':'theme-ocean','Arcade':'theme-arcade','Christmas':'theme-christmas','Neon Night':'theme-neon'};
+  if(map[t]){document.body.classList.add(map[t])}
+  var isXmas=(t==='Christmas');
+  var top=document.getElementById('xmasTop'); if(top){top.style.display=isXmas?'block':'none'}
+  var snow=document.getElementById('snowfall');
+  var bub=document.getElementById('bubbles');
+  if(isXmas){ if(snow && document.getElementById('home').classList.contains('active')){makeSnow();snow.classList.add('show')} if(bub){bub.classList.remove('show')} }
+  else { if(snow){snow.classList.remove('show')} if(t==='Ocean'){ if(bub){makeBubbles();bub.classList.add('show')} } else { if(bub){bub.classList.remove('show')} } }
+}
 function makeSnow(){
   var box=document.getElementById('snowfall');
   if(!box || box.children.length){return}
@@ -298,7 +337,19 @@ function makeSnow(){
     s.style.left=(Math.random()*100)+'%';s.style.fontSize=(8+Math.random()*14)+'px';s.style.opacity=(0.5+Math.random()*0.5);s.style.animationDuration=(4+Math.random()*6)+'s';s.style.animationDelay=(Math.random()*5)+'s';box.appendChild(s);
   }
 }
-function updateSnow(id){var box=document.getElementById('snowfall');if(!box){return} if(id==='home'){makeSnow();box.classList.add('show')}else{box.classList.remove('show')}}
+function makeBubbles(){
+  var box=document.getElementById('bubbles');
+  if(!box || box.children.length){return}
+  for(var i=0;i<28;i++){
+    var s=document.createElement('span');s.className='bubble';
+    var sz=8+Math.random()*26; s.style.width=sz+'px';s.style.height=sz+'px';s.style.left=(Math.random()*100)+'%';
+    s.style.animationDuration=(5+Math.random()*6)+'s';s.style.animationDelay=(Math.random()*5)+'s';box.appendChild(s);
+  }
+}
+function updateSnow(id){
+  // Only Christmas shows snow/baubles. Others: Ocean shows bubbles, others show none.
+  applyTheme();
+}
 function hasAchievement(id){return save.unlockedAchievements.indexOf(id)!==-1}
 function unlockAchievement(id,coins){
   if(hasAchievement(id)){return false}
@@ -309,7 +360,7 @@ function unlockAchievement(id,coins){
 }
 function shareScore(){
   var res=document.getElementById('shareResult');
-  var text='I got '+correct+'/10 on Funky Doggo! 🐶 Can you beat me? 10 questions, 20 seconds!';
+  var text='I got '+correct+'/10 on Funky Doggo Trivia! 🐶 Can you beat me? 10 questions, 20 seconds!';
   var done=function(){
     if(hasAchievement('looklook')){res.textContent='Already claimed — you already got your 12,000 coins for sharing!';return}
     unlockAchievement('looklook',12000);
@@ -362,109 +413,48 @@ function tagBadgeHTML(t){
   if(t==='silver'){return '<span class="tag-badge-silver">🥈 SILVER</span>'}
   return '';
 }
+// NEW: TRIVIA BANK - question + 4 choices, 1 correct. No more fake.
 var bank=[
- {cat:'GEOGRAPHY',topic:'Capital cities',choices:['Canberra','Wellington','Ottawa','Sydney'],fake:3},
- {cat:'GEOGRAPHY',topic:'Countries in Africa',choices:['Mali','Chad','Nepal','Niger'],fake:2},
- {cat:'GEOGRAPHY',topic:'US states that border Mexico',choices:['Arizona','New Mexico','Nevada','Texas'],fake:2},
- {cat:'GEOGRAPHY',topic:'Rivers in Europe',choices:['Danube','Rhine','Volga','Nile'],fake:3},
- {cat:'GEOGRAPHY',topic:'Islands',choices:['Sicily','Crete','Corsica','Greenland'],fake:3},
- {cat:'GEOGRAPHY',topic:'Countries in Asia',choices:['Thailand','Vietnam','Laos','Egypt'],fake:3},
- {cat:'GEOGRAPHY',topic:'Capital cities in Europe',choices:['Madrid','Lisbon','Bern','Toronto'],fake:3},
- {cat:'GEOGRAPHY',topic:'Deserts',choices:['Sahara','Gobi','Atacama','Amazon'],fake:3},
- {cat:'GEOGRAPHY',topic:'Mountains',choices:['Everest','K2','Kilimanjaro','Ben Nevis'],fake:3},
- {cat:'GEOGRAPHY',topic:'Oceans',choices:['Pacific','Atlantic','Indian','Mediterranean'],fake:3},
- {cat:'GEOGRAPHY',topic:'Countries that use the Euro',choices:['France','Italy','Spain','Norway'],fake:3},
- {cat:'GEOGRAPHY',topic:'UK cities',choices:['London','Manchester','Leeds','Dublin'],fake:3},
- {cat:'SCIENCE',topic:'Chemical elements',choices:['Oxygen','Helium','Nitrogen','Water'],fake:3},
- {cat:'SCIENCE',topic:'Planets with rings',choices:['Saturn','Jupiter','Uranus','Mercury'],fake:3},
- {cat:'SCIENCE',topic:'Prime numbers',choices:['17','23','29','27'],fake:3},
- {cat:'SCIENCE',topic:'Mammals',choices:['Dolphin','Bat','Platypus','Penguin'],fake:3},
- {cat:'SCIENCE',topic:'Things that are NOT a fruit in botany',choices:['Tomato','Cucumber','Avocado','Potato'],fake:3},
- {cat:'SCIENCE',topic:'Noble gases',choices:['Neon','Argon','Krypton','Chlorine'],fake:3},
- {cat:'SCIENCE',topic:'Animals that lay eggs',choices:['Echidna','Duck','Lizard','Kangaroo'],fake:3},
- {cat:'SCIENCE',topic:'Forces in physics',choices:['Gravity','Friction','Magnetism','Photosynthesis'],fake:3},
- {cat:'SCIENCE',topic:'Gas giants',choices:['Jupiter','Saturn','Neptune','Mars'],fake:3},
- {cat:'SCIENCE',topic:'Human bones',choices:['Femur','Tibia','Humerus','Patella'],fake:3},
- {cat:'SCIENCE',topic:'Things that are acids',choices:['Vinegar','Lemon juice','Bleach','Citric acid'],fake:2},
- {cat:'HISTORY',topic:'Ancient Romans did this',choices:['Built aqueducts','Used concrete','Had gladiators','Built the Great Wall'],fake:3},
- {cat:'HISTORY',topic:'World War II leaders',choices:['Churchill','Roosevelt','Stalin','Lincoln'],fake:3},
- {cat:'HISTORY',topic:'Invented in the 1800s',choices:['Telephone','Light bulb','Television','Photography'],fake:2},
- {cat:'HISTORY',topic:'Ancient Egypt',choices:['Pyramids','Hieroglyphs','Pharaohs','Colosseum'],fake:3},
- {cat:'HISTORY',topic:'Tudor monarchs',choices:['Henry VIII','Elizabeth I','Mary I','Victoria'],fake:3},
- {cat:'HISTORY',topic:'First man on the Moon mission crew',choices:['Neil Armstrong','Buzz Aldrin','Michael Collins','Yuri Gagarin'],fake:3},
- {cat:'HISTORY',topic:'Ancient Greek things',choices:['Olympics','Democracy','Marathon','Colosseum'],fake:3},
- {cat:'HISTORY',topic:'Ships that sank',choices:['Titanic','Lusitania','Bismarck','Mayflower'],fake:3},
- {cat:'HISTORY',topic:'Explorers',choices:['Columbus','Magellan','Cook','Shakespeare'],fake:3},
- {cat:'FILMS',topic:'Pixar films',choices:['Coco','Up','Soul','Shrek'],fake:3},
- {cat:'FILMS',topic:'Films directed by Christopher Nolan',choices:['Inception','Interstellar','Tenet','Avatar'],fake:3},
- {cat:'FILMS',topic:'Harry Potter houses',choices:['Gryffindor','Slytherin','Ravenclaw','Thunderbird'],fake:3},
- {cat:'FILMS',topic:'Marvel Avengers in the first Avengers film',choices:['Iron Man','Thor','Hawkeye','Spider-Man'],fake:3},
- {cat:'FILMS',topic:'Star Wars: Original Trilogy films',choices:['A New Hope','Empire Strikes Back','Return of the Jedi','The Phantom Menace'],fake:3},
- {cat:'FILMS',topic:'Disney princesses',choices:['Ariel','Belle','Jasmine','Peppa Pig'],fake:3},
- {cat:'FILMS',topic:'Films with Tom Hanks',choices:['Forrest Gump','Toy Story','Cast Away','Jurassic Park'],fake:3},
- {cat:'FILMS',topic:'James Bond actors',choices:['Sean Connery','Daniel Craig','Roger Moore','Hugh Jackman'],fake:3},
- {cat:'FILMS',topic:'Shrek characters',choices:['Shrek','Donkey','Fiona','Buzz Lightyear'],fake:3},
- {cat:'FILMS',topic:'Home Alone traps',choices:['Paint cans','Micro Machines','Tar','Banana peel'],fake:3},
- {cat:'MUSIC',topic:'The Beatles members',choices:['John Lennon','Paul McCartney','George Harrison','Mick Jagger'],fake:3},
- {cat:'MUSIC',topic:'Instruments in a string quartet',choices:['Violin','Viola','Cello','Flute'],fake:3},
- {cat:'MUSIC',topic:'Songs by Queen',choices:['Bohemian Rhapsody','We Will Rock You','Don\'t Stop Me Now','Hey Jude'],fake:3},
- {cat:'MUSIC',topic:'Rock bands',choices:['AC/DC','Metallica','Queen','ABBA'],fake:3},
- {cat:'MUSIC',topic:'Rock guitarists',choices:['Jimi Hendrix','Jimmy Page','Slash','Ed Sheeran'],fake:3},
- {cat:'MUSIC',topic:'Songs by The Beatles',choices:['Hey Jude','Let It Be','Yesterday','Stairway to Heaven'],fake:3},
- {cat:'MUSIC',topic:'Songs by Oasis',choices:['Wonderwall','Don\'t Look Back in Anger','Champagne Supernova','Bohemian Rhapsody'],fake:3},
- {cat:'MUSIC',topic:'Songs by ABBA',choices:['Dancing Queen','Mamma Mia','Waterloo','Sweet Child O Mine'],fake:3},
- {cat:'MUSIC',topic:'Pop stars',choices:['Taylor Swift','Ariana Grande','Dua Lipa','Freddie Mercury'],fake:3},
- {cat:'MUSIC',topic:'Rap artists',choices:['Eminem','Kendrick Lamar','Drake','Elton John'],fake:3},
- {cat:'MUSIC',topic:'Instruments in a rock band',choices:['Electric guitar','Bass','Drums','Violin'],fake:3},
- {cat:'MUSIC',topic:'Songs by Ed Sheeran',choices:['Shape of You','Perfect','Thinking Out Loud','Blinding Lights'],fake:3},
- {cat:'FOOD',topic:'Fruits that grow on trees',choices:['Apple','Pear','Banana','Strawberry'],fake:3},
- {cat:'FOOD',topic:'Types of pasta',choices:['Penne','Fusilli','Rigatoni','Basmati'],fake:3},
- {cat:'FOOD',topic:'Ingredients in a classic Caesar salad',choices:['Romaine','Parmesan','Croutons','Avocado'],fake:3},
- {cat:'FOOD',topic:'Spices',choices:['Cumin','Turmeric','Paprika','Rosemary'],fake:3},
- {cat:'FOOD',topic:'Cheeses',choices:['Cheddar','Brie','Gouda','Mozzarella'],fake:3},
- {cat:'FOOD',topic:'Vegetables',choices:['Carrot','Broccoli','Cauliflower','Apple'],fake:3},
- {cat:'FOOD',topic:'Breakfast foods',choices:['Cereal','Toast','Porridge','Pizza'],fake:3},
- {cat:'FOOD',topic:'Things you put on chips',choices:['Ketchup','Mayo','Vinegar','Custard'],fake:3},
- {cat:'FOOD',topic:'Fast food chains',choices:['McDonald\'s','KFC','Burger King','Greggs'],fake:3},
- {cat:'FOOD',topic:'Chocolate bars',choices:['Mars','Snickers','Twix','Skittles'],fake:3},
- {cat:'FOOD',topic:'Types of bread',choices:['Sourdough','Baguette','Ciabatta','Pitta'],fake:3},
- {cat:'SPORT',topic:'Olympic sports',choices:['Fencing','Archery','Judo','Formula 1'],fake:3},
- {cat:'SPORT',topic:'Football World Cup winners',choices:['Brazil','Germany','Argentina','England'],fake:3},
- {cat:'SPORT',topic:'Sports played with a racket',choices:['Tennis','Badminton','Squash','Volleyball'],fake:3},
- {cat:'SPORT',topic:'Tennis Grand Slams',choices:['Wimbledon','US Open','French Open','Super Bowl'],fake:3},
- {cat:'SPORT',topic:'Premier League teams',choices:['Arsenal','Chelsea','Liverpool','Real Madrid'],fake:3},
- {cat:'SPORT',topic:'Sports with a ball',choices:['Football','Basketball','Tennis','Snooker'],fake:3},
- {cat:'SPORT',topic:'F1 teams',choices:['Ferrari','Red Bull','McLaren','Man City'],fake:3},
- {cat:'SPORT',topic:'Olympic medals colours',choices:['Gold','Silver','Bronze','Platinum'],fake:3},
- {cat:'NATURE',topic:'Birds that can fly',choices:['Eagle','Owl','Penguin','Sparrow'],fake:2},
- {cat:'NATURE',topic:'Reptiles',choices:['Snake','Lizard','Turtle','Frog'],fake:3},
- {cat:'NATURE',topic:'Trees',choices:['Oak','Pine','Birch','Rose'],fake:3},
- {cat:'NATURE',topic:'Flowers',choices:['Rose','Tulip','Daisy','Oak'],fake:3},
- {cat:'NATURE',topic:'Big cats',choices:['Lion','Tiger','Leopard','Wolf'],fake:3},
- {cat:'NATURE',topic:'Animals that hibernate',choices:['Bear','Hedgehog','Bat','Robin'],fake:3},
- {cat:'NATURE',topic:'Ocean animals',choices:['Shark','Octopus','Dolphin','Penguin'],fake:3},
- {cat:'BOOKS',topic:'Books by Roald Dahl',choices:['Matilda','The BFG','Charlie and the Chocolate Factory','Harry Potter'],fake:3},
- {cat:'BOOKS',topic:'Characters in Winnie the Pooh',choices:['Eeyore','Piglet','Tigger','Paddington'],fake:3},
- {cat:'BOOKS',topic:'Harry Potter books',choices:['Philosopher\'s Stone','Chamber of Secrets','Prisoner of Azkaban','The Hobbit'],fake:3},
- {cat:'BOOKS',topic:'Dr Seuss books',choices:['The Cat in the Hat','Green Eggs and Ham','The Grinch','Where\'s Wally'],fake:3},
- {cat:'GAMES',topic:'Minecraft mobs',choices:['Creeper','Enderman','Zombie','Sonic'],fake:3},
- {cat:'GAMES',topic:'Pokemon types',choices:['Fire','Water','Grass','Light'],fake:3},
- {cat:'GAMES',topic:'Nintendo characters',choices:['Mario','Link','Kirby','Sonic'],fake:3},
- {cat:'GAMES',topic:'Fortnite things',choices:['Battle Bus','Loot Llama','Victory Royale','Creeper'],fake:3},
- {cat:'GAMES',topic:'Roblox games',choices:['Brookhaven','Blox Fruits','Adopt Me','Minecraft'],fake:3},
- {cat:'EVERYDAY',topic:'Things that use electricity',choices:['Toaster','Kettle','Fridge','Candle'],fake:3},
- {cat:'EVERYDAY',topic:'Things you wear on your feet',choices:['Socks','Trainers','Sandals','Gloves'],fake:3},
- {cat:'EVERYDAY',topic:'Things in a school bag',choices:['Pencil case','Ruler','Rubber','Toothbrush'],fake:3},
- {cat:'FACTS',topic:'Colours of the rainbow',choices:['Red','Orange','Yellow','Pink'],fake:3},
- {cat:'FACTS',topic:'Days of the week',choices:['Monday','Tuesday','Wednesday','Funday'],fake:3},
- {cat:'FACTS',topic:'Months with 31 days',choices:['January','March','May','February'],fake:3},
- {cat:'FACTS',topic:'Things that are square',choices:['Dice','Rubik\'s Cube','Book','Ball'],fake:3},
- {cat:'LOGIC',topic:'Odd one out: shapes with 4 sides',choices:['Square','Rectangle','Rhombus','Triangle'],fake:3},
- {cat:'LOGIC',topic:'Multiples of 3',choices:['9','15','21','14'],fake:3},
- {cat:'LOGIC',topic:'Words that rhyme with CAT',choices:['Hat','Bat','Mat','Dog'],fake:3},
- {cat:'LOGIC',topic:'Things that are usually red',choices:['Strawberry','Fire engine','Post box','Banana'],fake:3},
- {cat:'LOGIC',topic:'Even numbers',choices:['2','4','6','7'],fake:3},
- {cat:'LOGIC',topic:'Things that float',choices:['Boat','Balloon','Rubber duck','Rock'],fake:3}
+ {cat:'GEOGRAPHY',q:'What is the capital of France?',choices:['Paris','Berlin','Madrid','Rome'],correct:0},
+ {cat:'GEOGRAPHY',q:'What is the capital of Japan?',choices:['Seoul','Beijing','Tokyo','Bangkok'],correct:2},
+ {cat:'GEOGRAPHY',q:'Which is the largest ocean?',choices:['Atlantic','Indian','Arctic','Pacific'],correct:3},
+ {cat:'GEOGRAPHY',q:'Which country is home to the Kangaroo?',choices:['Brazil','Australia','India','Canada'],correct:1},
+ {cat:'GEOGRAPHY',q:'What is the capital of Canada?',choices:['Toronto','Ottawa','Vancouver','Montreal'],correct:1},
+ {cat:'GEOGRAPHY',q:'Which desert is the largest hot desert?',choices:['Gobi','Sahara','Atacama','Kalahari'],correct:1},
+ {cat:'GEOGRAPHY',q:'Which river runs through London?',choices:['Seine','Thames','Danube','Rhine'],correct:1},
+ {cat:'SCIENCE',q:'What planet is known as the Red Planet?',choices:['Venus','Jupiter','Mars','Saturn'],correct:2},
+ {cat:'SCIENCE',q:'What is H2O?',choices:['Salt','Water','Oxygen','Hydrogen'],correct:1},
+ {cat:'SCIENCE',q:'How many legs does a spider have?',choices:['6','8','10','4'],correct:1},
+ {cat:'SCIENCE',q:'What gas do plants absorb?',choices:['Oxygen','Carbon Dioxide','Nitrogen','Helium'],correct:1},
+ {cat:'SCIENCE',q:'What is the fastest land animal?',choices:['Lion','Cheetah','Horse','Tiger'],correct:1},
+ {cat:'SCIENCE',q:'Which animal is a mammal?',choices:['Penguin','Shark','Dolphin','Lizard'],correct:2},
+ {cat:'HISTORY',q:'Who was the first man on the Moon?',choices:['Buzz Aldrin','Yuri Gagarin','Neil Armstrong','Michael Collins'],correct:2},
+ {cat:'HISTORY',q:'Which ancient civilisation built the pyramids?',choices:['Romans','Egyptians','Greeks','Vikings'],correct:1},
+ {cat:'HISTORY',q:'In which year did World War II end?',choices:['1943','1944','1945','1946'],correct:2},
+ {cat:'FILMS',q:'Which film has a clownfish called Nemo?',choices:['Up','Finding Nemo','Toy Story','Shrek'],correct:1},
+ {cat:'FILMS',q:'Who plays Iron Man in Marvel?',choices:['Chris Evans','Robert Downey Jr','Chris Hemsworth','Mark Ruffalo'],correct:1},
+ {cat:'FILMS',q:'What house is Harry Potter in?',choices:['Slytherin','Ravenclaw','Hufflepuff','Gryffindor'],correct:3},
+ {cat:'MUSIC',q:'Which band sang Bohemian Rhapsody?',choices:['ABBA','The Beatles','Queen','Oasis'],correct:2},
+ {cat:'MUSIC',q:'How many members are in The Beatles?',choices:['3','4','5','6'],correct:1},
+ {cat:'MUSIC',q:'Which instrument has 88 keys?',choices:['Guitar','Piano','Violin','Drums'],correct:1},
+ {cat:'FOOD',q:'Which fruit keeps the doctor away if you eat one a day?',choices:['Banana','Apple','Orange','Grape'],correct:1},
+ {cat:'FOOD',q:'What is the main ingredient in guacamole?',choices:['Tomato','Avocado','Onion','Pepper'],correct:1},
+ {cat:'FOOD',q:'Which country invented pizza?',choices:['France','Spain','Italy','Greece'],correct:2},
+ {cat:'SPORT',q:'How many players are on a football team on the pitch?',choices:['9','10','11','12'],correct:2},
+ {cat:'SPORT',q:'In which sport would you do a slam dunk?',choices:['Football','Tennis','Basketball','Golf'],correct:2},
+ {cat:'SPORT',q:'How often are the Olympic Games held?',choices:['Every 2 years','Every 3 years','Every 4 years','Every 5 years'],correct:2},
+ {cat:'NATURE',q:'What do bees make?',choices:['Milk','Honey','Silk','Jam'],correct:1},
+ {cat:'NATURE',q:'Which bird can fly backwards?',choices:['Eagle','Penguin','Hummingbird','Owl'],correct:2},
+ {cat:'NATURE',q:'What is a baby dog called?',choices:['Kitten','Puppy','Cub','Calf'],correct:1},
+ {cat:'BOOKS',q:'Who wrote Harry Potter?',choices:['Roald Dahl','J.K. Rowling','Dr Seuss','David Walliams'],correct:1},
+ {cat:'BOOKS',q:'Who wrote Matilda?',choices:['Roald Dahl','J.K. Rowling','Enid Blyton','Julia Donaldson'],correct:0},
+ {cat:'GAMES',q:'What does Minecraft use to build?',choices:['Bricks','Blocks','Cards','Coins'],correct:1},
+ {cat:'GAMES',q:'Which character says "It\'s-a me, Mario!"?',choices:['Luigi','Sonic','Mario','Kirby'],correct:2},
+ {cat:'EVERYDAY',q:'What colour do you get by mixing blue and yellow?',choices:['Purple','Green','Orange','Pink'],correct:1},
+ {cat:'FACTS',q:'How many days are in a leap year?',choices:['365','366','367','364'],correct:1},
+ {cat:'FACTS',q:'How many colours are in a rainbow?',choices:['6','7','8','5'],correct:1},
+ {cat:'LOGIC',q:'What is 7 + 8?',choices:['14','15','16','13'],correct:1},
+ {cat:'LOGIC',q:'What comes next: 2, 4, 6, 8...?',choices:['9','10','11','12'],correct:1}
 ];
 var dogBreeds=[
  {name:'Default Doggo',file:'images/dogs/defaultdoggo.png.png',price:0,desc:'The original good pup.'},
@@ -539,12 +529,17 @@ function accImgHTML(acc){
   var p=ACC_POS[acc.name]||{top:'50%',left:'50%',w:'40%'};
   return '<img src="'+acc.file+'" onerror="imgFallback(this)" style="position:absolute;top:'+p.top+';left:'+p.left+';width:'+p.w+';transform:translate(-50%,-50%);image-rendering:pixelated;object-fit:contain;pointer-events:none">';
 }
-var themes=[{name:'Neon Night',price:0},{name:'Bubblegum',price:100},{name:'Lime Light',price:100},{name:'Midnight Pink',price:150},{name:'Ocean Blue',price:100},{name:'Sunset Orange',price:100},{name:'Christmas Cheer',price:250},{name:'Winter Wonderland',price:250},{name:'Golden Luxe',price:1000}];
+var themes=[
+ {name:'Bubblegum',price:100,desc:'Neon pink + magenta. No snow.'},
+ {name:'Ocean',price:100,desc:'Blue + turquoise + bubbles. No snow.'},
+ {name:'Arcade',price:150,desc:'Retro 2000s arcade. Neon on dark. No snow.'},
+ {name:'Christmas',price:0,desc:'Green + red + white. Keeps snow + baubles.'},
+ {name:'Neon Night',price:0,desc:'Original dark neon.'}
+];
 var fillerWords=["Sleepy","Funny","Corn","Hot","Cute","Energetic","Happy","Tiny","Giant","Silly","Jumpy","Weird","Confident","Bouncy","Goofy","Lazy","Spicy","Fluffy","Wiggly","Chill","Cheesy","Zoomy","Lucky","Grumpy","Muddy","Sneaky","Cosmic"];
 function getRandomName(){var w=fillerWords[Math.floor(Math.random()*fillerWords.length)];return w+" Doggo";}
 function rerollName(){document.getElementById('generatedName').textContent=getRandomName();document.getElementById('accountResult').textContent='';}
 function isCEOName(n){var p=parseLeaderTag(n);return p.name.toLowerCase()==='funkydoggo ceo';}
-function cleanLeaderName(n){return parseLeaderTag(n).name;}
 function unlockCreator(){
   var input=document.getElementById('creatorCodeInput').value.trim().toUpperCase();
   var res=document.getElementById('creatorResult');
@@ -699,7 +694,7 @@ var TOTAL_Q=10;
 var COINS_PER_CORRECT=500;
 var timer=null,timeLeft=TOTAL_TIME,score=0,correct=0,round=[],questionIndex=0,locked=false,practice=false,archivePlaying=false;
 var tagSyncDone=false;
-function persist(){localStorage.setItem(SAVE_KEY,JSON.stringify(save));updateCoins()}
+function persist(){localStorage.setItem(SAVE_KEY,JSON.stringify(save));updateCoins();applyTheme();}
 function updateCoins(){
   document.getElementById('coinCount').textContent=save.coins;
   document.getElementById('homeName').textContent=save.name;
@@ -714,7 +709,7 @@ function showScreen(id){
   var screens=document.querySelectorAll('.screen');
   for(var i=0;i<screens.length;i++){screens[i].classList.remove('active')}
   document.getElementById(id).classList.add('active');
-  updateSnow(id);
+  applyTheme();
   if(id==='customize'){renderShop()}
   if(id==='themes'){renderThemes()}
   if(id==='achievements'){renderAchievements()}
@@ -724,8 +719,9 @@ function showScreen(id){
   updateCoins();
 }
 function goHome(){showScreen('home')}
-function getTodayString(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
-function getDailySeed(){var d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();}
+function getTodayString(d){var dd=d||new Date();return dd.getFullYear()+'-'+(dd.getMonth()+1)+'-'+dd.getDate();}
+function getDailySeedFor(d){return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();}
+function getDailySeed(){return getDailySeedFor(new Date());}
 function seededRandom(seed){var x=Math.sin(seed)*10000;return x-Math.floor(x);}
 function shuffle(a,seed){
   var copy=a.slice();
@@ -734,25 +730,40 @@ function shuffle(a,seed){
   for(var i=copy.length-1;i>0;i--){s+=1;var j=Math.floor(seededRandom(s)*(i+1));var temp=copy[i];copy[i]=copy[j];copy[j]=temp;}
   return copy;
 }
-function shuffleDaily(a){return shuffle(a,getDailySeed());}
-function saveDailyToArchive(questions){
+function shuffleDaily(a,seed){return shuffle(a,seed===undefined?getDailySeed():seed);}
+function saveDailyToArchive(questions,dateObj){
   if(!Array.isArray(save.archivePuzzles)){save.archivePuzzles=[]}
-  var today=getTodayString();
+  var today=getTodayString(dateObj||new Date());
   for(var i=0;i<save.archivePuzzles.length;i++){if(save.archivePuzzles[i].date===today){return}}
   var id=save.archivePuzzles.length+1;
   var copy=[];
-  for(var j=0;j<questions.length;j++){copy.push({cat:questions[j].cat,topic:questions[j].topic,choices:questions[j].choices.slice(),fake:questions[j].fake})}
+  for(var j=0;j<questions.length;j++){copy.push({cat:questions[j].cat,q:questions[j].q,choices:questions[j].choices.slice(),correct:questions[j].correct})}
   save.archivePuzzles.push({id:id,date:today,questions:copy});
 }
+// FIX ARCHIVE: auto-create yesterday as Puzzle #1 even if you didn't play yesterday
+function ensureArchive(){
+  if(!Array.isArray(save.archivePuzzles)){save.archivePuzzles=[]}
+  var yesterday=new Date(); yesterday.setDate(yesterday.getDate()-1);
+  var yStr=getTodayString(yesterday);
+  var hasY=false; for(var i=0;i<save.archivePuzzles.length;i++){if(save.archivePuzzles[i].date===yStr){hasY=true}}
+  if(!hasY){
+    var yQ=shuffleDaily(bank, getDailySeedFor(yesterday)).slice(0,TOTAL_Q);
+    // Insert at front as Puzzle #1, renumber
+    var copy=[]; for(var j=0;j<yQ.length;j++){copy.push({cat:yQ[j].cat,q:yQ[j].q,choices:yQ[j].choices.slice(),correct:yQ[j].correct})}
+    save.archivePuzzles.unshift({id:1,date:yStr,questions:copy});
+    for(var k=0;k<save.archivePuzzles.length;k++){save.archivePuzzles[k].id=k+1}
+    persist();
+  }
+}
 function renderArchive(){
+  ensureArchive();
   var el=document.getElementById('archiveList');
   if(!el){return}
-  if(!Array.isArray(save.archivePuzzles)){save.archivePuzzles=[]}
-  if(!save.archivePuzzles.length){el.innerHTML='<p class="muted">No past puzzles yet. Play today\'s Daily and it will save here as Puzzle #1.</p>';return}
+  if(!save.archivePuzzles.length){el.innerHTML='<p class="muted">No past puzzles yet.</p>';return}
   var html='';
   for(var i=0;i<save.archivePuzzles.length;i++){
     var p=save.archivePuzzles[i];
-    html+='<div class="list-row"><span><strong>Puzzle #'+p.id+'</strong><br><span class="small">'+p.date+' • 10 questions • Practice</span></span><button class="btn lime" style="padding:10px 14px" onclick="playArchivePuzzle('+p.id+')">▶ PLAY</button></div>';
+    html+='<div class="list-row"><span><strong>Puzzle #'+p.id+'</strong><br><span class="small">'+p.date+' • 10 trivia • Practice</span></span><button class="btn lime" style="padding:10px 14px" onclick="playArchivePuzzle('+p.id+')">▶ PLAY</button></div>';
   }
   el.innerHTML=html;
 }
@@ -783,7 +794,7 @@ function startGame(isPractice){
   score=0;correct=0;questionIndex=0;timeLeft=TOTAL_TIME;
   if(practice){round=shuffle(bank).slice(0,TOTAL_Q);document.getElementById('gameModeLabel').textContent='PRACTICE — 0 coins, unlimited. Daily is 1 a day.';}
   else if(isCreatorMode){round=shuffle(bank).slice(0,TOTAL_Q);document.getElementById('gameModeLabel').textContent='CREATOR MODE — Unlimited, 500 coins per correct';}
-  else{round=shuffleDaily(bank).slice(0,TOTAL_Q);saveDailyToArchive(round);document.getElementById('gameModeLabel').textContent='DAILY — 20 seconds for ALL 10. 500 coins per correct.';}
+  else{round=shuffleDaily(bank).slice(0,TOTAL_Q);saveDailyToArchive(round);document.getElementById('gameModeLabel').textContent='DAILY TRIVIA — 20 seconds for ALL 10. 500 coins per correct.';}
   locked=false;showScreen('game');
   document.getElementById('score').textContent='0';document.getElementById('feedback').textContent='';
   document.getElementById('shareResult').textContent='';
@@ -795,7 +806,7 @@ function renderQuestion(){
   if(questionIndex>=round.length){endGame();return}
   var q=round[questionIndex];locked=false;
   document.getElementById('category').textContent=q.cat;
-  document.getElementById('question').textContent='Which one is FAKE? '+q.topic;
+  document.getElementById('question').textContent=q.q;
   var mapped=[];
   for(var i=0;i<q.choices.length;i++){mapped.push({v:q.choices[i],idx:i})}
   var order=shuffle(mapped);
@@ -810,11 +821,11 @@ function renderQuestion(){
 function answer(index,button,q){
   if(locked||timeLeft<=0){return}
   locked=true;
-  var good=index===q.fake;
+  var good=index===q.correct;
   var buttons=document.querySelectorAll('.answer');
-  for(var i=0;i<buttons.length;i++){if(buttons[i].textContent===q.choices[q.fake]){buttons[i].classList.add('correct')}buttons[i].disabled=true}
+  for(var i=0;i<buttons.length;i++){if(buttons[i].textContent===q.choices[q.correct]){buttons[i].classList.add('correct')}buttons[i].disabled=true}
   if(good){correct++;document.getElementById('feedback').textContent=practice?'✓ Correct! (Practice — 0 coins)':'✓ Correct! +500 coins'}
-  else{button.classList.add('wrong');document.getElementById('feedback').textContent='Not quite! The fake was '+q.choices[q.fake]}
+  else{button.classList.add('wrong');document.getElementById('feedback').textContent='Not quite! The answer was '+q.choices[q.correct]}
   document.getElementById('score').textContent=correct;questionIndex++;
   if(questionIndex>=TOTAL_Q){setTimeout(endGame,350);return}
   setTimeout(function(){if(timeLeft>0){renderQuestion()}},350);
@@ -919,31 +930,23 @@ function renderShop(){
 }
 function renderThemes(){
   var el=document.getElementById('themeList');el.innerHTML='';
+  var emojis={'Bubblegum':'💖','Ocean':'🌊','Arcade':'🕹️','Christmas':'🎄','Neon Night':'🌙'};
   for(var i=0;i<themes.length;i++){
     (function(t){
       var owned=t.price===0||save.owned.indexOf('Theme: '+t.name)!==-1;
       var d=document.createElement('div');d.className='item';
-      d.innerHTML='<div class="emoji">🎨</div><strong>'+t.name+'</strong><div class="small">'+(t.price?'🪙 '+t.price:'FREE')+'</div>';
+      d.innerHTML='<div class="emoji">'+(emojis[t.name]||'🎨')+'</div><strong>'+t.name+'</strong><div class="small">'+t.desc+'</div><div class="small">'+(t.price?'🪙 '+t.price:'FREE')+'</div>';
       var b=document.createElement('button');b.className='btn light';
       b.textContent=save.theme===t.name?'SELECTED':owned?'USE':'UNLOCK';
       b.onclick=function(){
         if(!owned&&save.coins>=t.price){save.coins-=t.price;save.owned.push('Theme: '+t.name);owned=true}
+        else if(!owned){alert('Not enough coins yet!');return}
         if(owned){save.theme=t.name}
-        persist();renderThemes();checkShopComplete();
+        persist();renderThemes();applyTheme();checkShopComplete();
       };
       d.appendChild(b);el.appendChild(d);
     })(themes[i]);
   }
-  var cyan='#54f4ff';
-  if(save.theme==='Bubblegum'){cyan='#ff78d2'}
-  if(save.theme==='Lime Light'){cyan='#c7ff59'}
-  if(save.theme==='Midnight Pink'){cyan='#ff58c8'}
-  if(save.theme==='Ocean Blue'){cyan='#4da6ff'}
-  if(save.theme==='Sunset Orange'){cyan='#ff8c42'}
-  if(save.theme==='Christmas Cheer'){cyan='#ff3b3b'}
-  if(save.theme==='Winter Wonderland'){cyan='#aeeaff'}
-  if(save.theme==='Golden Luxe'){cyan='#ffe66d'}
-  document.documentElement.style.setProperty('--cyan',cyan);
 }
 function renderAchievements(){
   var a=[
@@ -968,25 +971,35 @@ function setLeaderboardTab(tab){
   document.getElementById('leaderboardLabel').textContent=tab==='daily'?'Top scores today — 1 per player':'Top scores this week — 1 per player (best score)';
   renderLeaderboard();
 }
+// FIX LEADERBOARD DATE: filter by LOCAL date, not UTC toISOString()
+function localDateOf(isoStr){
+  var d=new Date(isoStr); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+}
 function renderLeaderboard(){
   var el=document.getElementById('leaderList');
   el.innerHTML='<div class="card muted">Loading global scores…</div>';
-  var now=new Date();var startDate;
-  if(leaderboardTab==='daily'){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate());startDate=d.toISOString()}
-  else{startDate=new Date(now.getTime()-7*24*60*60*1000).toISOString()}
   if(!tagSyncDone && save.name && save.name!=='Player' && (save.nameTag || save.equipped!=='Default Doggo')){
     tagSyncDone=true; pushTagAndDogToDB();
   }
-  fetch(LEADERBOARD_URL+'?select=player_name,score,created_at&order=score.desc&limit=100&created_at=gte.'+encodeURIComponent(startDate),{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(function(res){
+  // Fetch last 200, filter locally - fixes today missing + timezone shift
+  fetch(LEADERBOARD_URL+'?select=player_name,score,created_at&order=created_at.desc&limit=200',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(function(res){
     if(!res.ok){throw new Error('Could not load scores ('+res.status+').')}
     return res.json();
   }).then(function(rows){
+    var todayStr=getTodayString();
+    var weekAgo=new Date(); weekAgo.setDate(weekAgo.getDate()-7);
+    var filtered=[];
+    for(var r=0;r<rows.length;r++){
+      var dstr=localDateOf(rows[r].created_at);
+      if(leaderboardTab==='daily'){ if(dstr===todayStr){filtered.push(rows[r])} }
+      else { var rd=new Date(rows[r].created_at); if(rd>=weekAgo){filtered.push(rows[r])} }
+    }
     var bestByName={};
-    for(var k=0;k<rows.length;k++){
-      var parsed=parseLeaderTag(rows[k].player_name||'Player');
+    for(var k=0;k<filtered.length;k++){
+      var parsed=parseLeaderTag(filtered[k].player_name||'Player');
       var key=parsed.name.toLowerCase();
-      var sc=Number(rows[k].score)||0;
-      var when=rows[k].created_at||'';
+      var sc=Number(filtered[k].score)||0;
+      var when=filtered[k].created_at||'';
       if(!bestByName[key]){
         bestByName[key]={name:parsed.name,score:sc,tag:parsed.tag,dog:parsed.dog,latest:when};
       } else {
@@ -1044,9 +1057,11 @@ function submitQuestion(){
   m.textContent='Suggestion saved on this device. Thanks!';
   document.getElementById('suggestCategory').value='';document.getElementById('suggestTopic').value='';document.getElementById('suggestFake').value='';
 }
+ensureArchive();
 updateCoins();
+applyTheme();
 if(!save.name||save.name==='Player'){document.getElementById('generatedName').textContent=getRandomName()}
-updatePreview();updateCreatorUI();updateSnow('home');
+updatePreview();updateCreatorUI();
 </script>
 </body>
 </html>
