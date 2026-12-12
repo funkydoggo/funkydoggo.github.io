@@ -7,7 +7,7 @@
 <title>Funky Doggo</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#090b12;--panel:#141a27;--ink:#f4f7ff;--muted:#aab5c9;--cyan:#54f4ff;--pink:#ff58c8;--lime:#c7ff59;--yellow:#ffe66d;--red:#ff626f;--line:#34445d}
+:root{--bg:#090b12;--panel:#141a27;--ink:#f4f7ff;--muted:#aab5c9;--cyan:#54f4ff;--pink:#ff58c8;--lime:#c7ff59;--yellow:#ffe66d;--red:#ff626f;--line:#34445d;--btn2:#f1f5ff;--btn2ink:#172438}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(circle at 12% 15%,#17243a 0,transparent 26rem),radial-gradient(circle at 90% 85%,#21152e 0,transparent 28rem),var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
 button,input,textarea,select{font:inherit}
@@ -55,6 +55,8 @@ h1{font-size:clamp(32px,7vw,54px);line-height:1.02;margin:10px 0}
 .home-big{width:100%;min-height:66px;font-size:clamp(19px,4.5vw,24px);padding:20px 14px;text-align:center}
 .home-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .home-row .btn{min-height:66px;font-size:15px}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.menu-grid .btn{min-height:66px;font-size:15px}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0 18px}
 .section-head h2{font-size:clamp(25px,5vw,36px);margin:0}
 .back{background:transparent;border:1px solid var(--line);color:var(--muted);padding:9px 12px;font-weight:800}
@@ -85,8 +87,11 @@ label{font-weight:800;font-size:14px}
 .small{font-size:12px;color:var(--muted)}
 .list-row{display:flex;justify-content:space-between;gap:10px;padding:12px;border-bottom:1px solid var(--line);align-items:center}
 .notice{border-left:4px solid var(--cyan);padding:10px 13px;background:#132334;color:#dceeff;margin:12px 0}
+.footer{text-align:center;color:#71819a;font-size:12px;margin:24px 0 0}
 .ceo-badge{display:inline-block;background:#ff58c8;color:#fff;font-size:11px;font-weight:900;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:middle}
 .ceo-row{border:2px solid #ff58c8 !important;background:#2a1224 !important}
+.tag-silver{color:#e8eef7 !important;text-shadow:0 0 8px #c0c8d8;font-weight:1000}
+.tag-gold{color:#ffe66d !important;text-shadow:0 0 10px #ffd700;font-weight:1000}
 .tag-badge-silver{display:inline-block;background:#d7dee8;color:#111827;font-size:11px;font-weight:900;padding:2px 7px;border-radius:99px;margin-left:6px}
 .tag-badge-gold{display:inline-block;background:#ffe66d;color:#171407;font-size:11px;font-weight:900;padding:2px 7px;border-radius:99px;margin-left:6px}
 .leader-dog{width:32px;height:32px;object-fit:contain;image-rendering:pixelated;background:#0b111d;border:1px solid #47617f;border-radius:8px;vertical-align:middle;margin-right:6px}
@@ -115,7 +120,7 @@ label{font-weight:800;font-size:14px}
 #bubbles.show{display:block}
 .bubble{position:absolute;bottom:-30px;border:2px solid #aeeaff;border-radius:50%;background:rgba(0,229,255,.15);animation:rise linear infinite}
 @keyframes rise{to{transform:translateY(-110vh)}}
-@media(max-width:520px){.shell{width:calc(100% - 16px);margin:8px auto;padding:15px}.coins{font-size:14px}.brand{font-size:26px}.home-row .btn{font-size:13px;padding:12px 8px}}
+@media(max-width:520px){.shell{width:calc(100% - 16px);margin:8px auto;padding:15px}.menu-grid{gap:9px}.menu-grid .btn{padding:12px 8px;font-size:13px}.coins{font-size:14px}.brand{font-size:26px}.home-row .btn{font-size:13px;padding:12px 8px}}
 </style>
 </head>
 <body>
@@ -223,9 +228,9 @@ label{font-weight:800;font-size:14px}
       <button id="tabWeekly" class="btn light" style="width:100%" onclick="setLeaderboardTab('weekly')">🗓️ WEEKLY</button>
     </div>
     <p id="leaderboardLabel" class="muted" style="text-align:center">Top scores today</p>
+    <p id="leaderboardStatus" style="text-align:center;font-weight:800"></p>
     <button class="btn light" style="width:100%;margin-bottom:12px" onclick="renderLeaderboard()">↻ REFRESH SCORES</button>
-    <button class="btn yellow" style="width:100%;margin-bottom:12px" onclick="forceSyncScore()">🔄 SYNC MY SCORE TO LEADERBOARD</button>
-    <p id="syncResult" style="text-align:center;font-weight:800"></p>
+    <button class="btn lime" style="width:100%;margin-bottom:12px" onclick="syncMyScore()">🔄 SYNC MY SCORE</button>
     <div id="leaderList"></div>
   </section>
 
@@ -276,14 +281,9 @@ label{font-weight:800;font-size:14px}
 
   <section id="submit" class="screen">
     <div class="section-head"><h2>Suggest a Question</h2><button class="back" onclick="goHome()">← HOME</button></div>
-    <p class="muted" style="text-align:center">Write your trivia question here — it goes straight to me! ✏️</p>
-    <div class="card" style="padding:8px">
-      <iframe src="https://docs.google.com/forms/d/e/1FAIpQLScQD_rCfir8WHDTOt8gSvhBLHnlGyn4GskAl-lXKRFlQPm8Ww/viewform?embedded=true" width="100%" height="750" style="border:0;background:#fff;border-radius:12px" frameborder="0" marginheight="0" marginwidth="0">Loading…</iframe>
-    </div>
-    <button class="btn light" style="width:100%" onclick="window.open('https://docs.google.com/forms/d/e/1FAIpQLScQD_rCfir8WHDTOt8gSvhBLHnlGyn4GskAl-lXKRFlQPm8Ww/viewform','_blank')">↗ OPEN FORM IN NEW TAB IF IT DOESN'T LOAD</button>
-    <p class="small" style="text-align:center;margin-top:8px">After you press Submit in the form, you can go back Home and keep playing!</p>
+    <p class="muted">Got a good trivia idea? Save it as a suggestion on this device.</p>
+    <div class="card"><label>Category</label><input id="suggestCategory" maxlength="35" placeholder="e.g. Films"><label>Question</label><input id="suggestTopic" maxlength="70" placeholder="e.g. What is the capital of France?"><label>Correct answer</label><input id="suggestFake" maxlength="70" placeholder="The correct answer"><button class="btn primary" onclick="submitQuestion()">SAVE SUGGESTION</button><p id="submitMessage" class="feedback"></p></div>
   </section>
-
   <section id="how" class="screen">
     <div class="section-head"><h2>How to Play</h2><button class="back" onclick="goHome()">← HOME</button></div>
     <div class="card"><h3>🐾 Trivia</h3><p class="muted">10 trivia questions. 20 seconds TOTAL. Read fast and tap the correct answer.</p><h3>⚡ 500 coins per correct</h3><p class="muted">Every correct answer in the Daily = 500 coins. Get 10/10 = 5,000 coins. Daily is 1 a day, resets at midnight.</p><h3>🏅 Name Tags</h3><p class="muted">Gold = Bought It All. Silver = Conqueror. They show in COLOUR on Daily + Weekly leaderboards for everyone in the world, with your dog next to your name.</p></div>
@@ -292,8 +292,7 @@ label{font-weight:800;font-size:14px}
 <script>
 var SAVE_KEY='funkydoggo-save-v2';
 var SUPABASE_URL='https://ayxkjvcudbtvweiogjhc.supabase.co';
-const SUPABASE_URL = "https://ayxkjvcudbtvweiogjhc.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5eGtqdmN1ZGJ0dndlaW9namhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MzI2ODIsImV4cCI6MjExMjUwODY4Mn0.tyJX3hNE3ZqelxVC1zvXQwuUyUDqBUYYhFHhxb4ku8I";
+var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5eGtqdmN1ZGJ0dndlaW9namhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MzI2ODIsImV4cCI6MjExMjUwODY4Mn0.tyJX3hNE3ZqelxVC1zvXQwuUyUDqBUYYhFHhxb4ku8I';
 var LEADERBOARD_URL=SUPABASE_URL+'/rest/v1/leaderboard';
 var ACCOUNTS_URL=SUPABASE_URL+'/rest/v1/accounts';
 var CREATOR_CODE='FUNKYBOSS';
@@ -301,10 +300,6 @@ var CEO_NAME='funkydoggo CEO';
 var defaultSave={coins:0,name:'Player',best:0,games:0,totalCorrect:0,owned:['Default Doggo'],equipped:'Default Doggo',equippedAccs:[],theme:'Christmas',claimedDay:'',claimedAdvent:[],scores:[],suggestions:[],lastDailyDate:'',lastDailyScore:0,lastDailyCorrect:0,isCreator:false,archivePuzzles:[],nameTag:'',unlockedAchievements:[]};
 var save;
 try{save=Object.assign({},defaultSave,JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'))}catch(e){save=Object.assign({},defaultSave)}
-// FIX: clamp corrupted scores - best / lastDailyCorrect must be 0-10, never 180
-if(typeof save.best!=='number' || save.best<0 || save.best>10){save.best=Math.min(10,Math.max(0,Number(save.best)||0)); if(save.best>10){save.best=10}}
-if(typeof save.lastDailyCorrect!=='number' || save.lastDailyCorrect<0 || save.lastDailyCorrect>10){save.lastDailyCorrect=Math.min(10,Math.max(0,Number(save.lastDailyCorrect)||0))}
-if(typeof save.lastDailyScore!=='number' || save.lastDailyScore<0 || save.lastDailyScore>5000){save.lastDailyScore=Math.min(5000,Math.max(0,Number(save.lastDailyScore)||0))}
 if(!Array.isArray(save.claimedAdvent)){save.claimedAdvent=[]}
 if(!Array.isArray(save.equippedAccs)){save.equippedAccs=[]}
 if(!Array.isArray(save.archivePuzzles)){save.archivePuzzles=[]}
@@ -314,7 +309,6 @@ if(save.equipped==='Classic Doggo'){save.equipped='Default Doggo'}
 if(save.owned.indexOf('Classic Doggo')!==-1){save.owned=['Default Doggo']}
 save.equippedAccs=save.equippedAccs.filter(function(n){return ['Angel Wings','Mini Robot Friend','Football','Devil Horns','Mini Cat Friend','Sparkles'].indexOf(n)===-1});
 if(save.equipped==='Vampire Doggo'){save.equipped='Default Doggo'}
-function clampScore(n){n=Math.floor(Number(n)||0); if(n<0){n=0} if(n>10){n=10} return n}
 function imgFallback(el){
   var src=el.getAttribute('src')||'';
   if(src.indexOf('.png.png')!==-1){el.onerror=function(){el.style.display='none'};el.src=src.replace('.png.png','.jpg');return}
@@ -322,6 +316,7 @@ function imgFallback(el){
   if(src.slice(-4)==='.jpg'){el.onerror=function(){el.style.display='none'};return}
   el.style.display='none';
 }
+function escapeHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function applyTheme(){
   var t=save.theme||'Christmas';
   document.body.classList.remove('theme-bubblegum','theme-ocean','theme-arcade','theme-christmas','theme-neon');
@@ -373,7 +368,7 @@ function shareScore(){
 }
 function pushTagAndDogToDB(){
   if(!save.name || save.name==='Player'){return}
-  var scoreToPush=clampScore(Math.max(0, save.lastDailyCorrect||0, save.best||0));
+  var scoreToPush=Math.max(0, save.lastDailyCorrect||0, save.best||0);
   if(scoreToPush===0){scoreToPush=1}
   submitGlobalScore(save.name, scoreToPush);
 }
@@ -404,7 +399,6 @@ function parseLeaderTag(raw){
   if(m){dog=m[1];name=name.replace(m[0],'').trim()}
   return {tag:tag,name:name,dog:dog};
 }
-function tagPriority(t){if(t==='gold'){return 2} if(t==='silver'){return 1} return 0}
 function tagStyle(t){
   if(t==='gold'){return 'color:#ffe66d !important;text-shadow:0 0 10px #ffd700;font-weight:1000;'}
   if(t==='silver'){return 'color:#e8eef7 !important;text-shadow:0 0 8px #c0c8d8;font-weight:1000;'}
@@ -414,6 +408,31 @@ function tagBadgeHTML(t){
   if(t==='gold'){return '<span class="tag-badge-gold">⭐ GOLD</span>'}
   if(t==='silver'){return '<span class="tag-badge-silver">🥈 SILVER</span>'}
   return '';
+}
+function buildLeaderName(){
+  var n=save.name||'Player';
+  var prefix='';
+  if(save.nameTag==='gold'){prefix='[GOLD] '}
+  else if(save.nameTag==='silver'){prefix='[SILVER] '}
+  var dogPrefix='[DOG:'+(save.equipped||'Default Doggo')+'] ';
+  if(save.isCreator || n.toLowerCase()===CEO_NAME.toLowerCase()){return prefix+dogPrefix+CEO_NAME}
+  return prefix+dogPrefix+n;
+}
+function submitGlobalScore(name,scoreVal){
+  if(!name || name==='Player'){return Promise.resolve()}
+  var payload={player_name:buildLeaderName(),score:scoreVal};
+  return fetch(LEADERBOARD_URL,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(payload)}).then(function(res){if(!res.ok){throw new Error('Supabase said: '+res.status)} return res}).catch(function(e){console.log('leaderboard save failed',e); throw e});
+}
+function syncMyScore(){
+  var st=document.getElementById('leaderboardStatus');
+  if(st){st.textContent='Sending...'}
+  var s=Math.max(save.lastDailyCorrect||0, save.best||0, 1);
+  submitGlobalScore(save.name,s).then(function(){
+    if(st){st.textContent='✅ Sent '+s+'/10 to global leaderboard! Tap REFRESH.'}
+    renderLeaderboard();
+  }).catch(function(e){
+    if(st){st.textContent='❌ '+e.message+' — check Supabase policies / key.'}
+  });
 }
 var bank=[
  {cat:'GEOGRAPHY',q:'What is the capital of France?',choices:['Paris','Berlin','Madrid','Rome'],correct:0},
@@ -463,7 +482,7 @@ var dogBreeds=[
  {name:'Chess Doggo',file:'images/dogs/chessdoggo.png.png',price:250,desc:'Always thinking.'},
  {name:'Chocolate Doggo',file:'images/dogs/chocolatedoggo.png.png',price:250,desc:'Sweet pup.'},
  {name:'Christmas Doggo',file:'images/dogs/christmasdoggo.png.png',price:250,desc:'Festive pup.'},
- {name:'Elf Doggo',file:'images/dogs/elfdoggo.png.png',price:250,desc:'Santa\'s helper.'},
+ {name:'Elf Doggo',file:'images/dogs/elfdoggo.png.png',price:250,desc:"Santa's helper."},
  {name:'Firey Doggo',file:'images/dogs/fireydoggo.png.png',price:300,desc:'Hot pup.'},
  {name:'Fluffy Doggo',file:'images/dogs/fluffydoggo.png.png',price:300,desc:'Maximum fluff.'},
  {name:'Foxy Doggo',file:'images/dogs/foxydoggo.png.png',price:300,desc:'Sly pup.'},
@@ -540,7 +559,6 @@ var themes=[
 var fillerWords=["Sleepy","Funny","Corn","Hot","Cute","Energetic","Happy","Tiny","Giant","Silly","Jumpy","Weird","Confident","Bouncy","Goofy","Lazy","Spicy","Fluffy","Wiggly","Chill","Cheesy","Zoomy","Lucky","Grumpy","Muddy","Sneaky","Cosmic"];
 function getRandomName(){var w=fillerWords[Math.floor(Math.random()*fillerWords.length)];return w+" Doggo";}
 function rerollName(){document.getElementById('generatedName').textContent=getRandomName();document.getElementById('accountResult').textContent='';}
-function isCEOName(n){var p=parseLeaderTag(n);return p.name.toLowerCase()==='funkydoggo ceo';}
 function unlockCreator(){
   var input=document.getElementById('creatorCodeInput').value.trim().toUpperCase();
   var res=document.getElementById('creatorResult');
@@ -694,7 +712,7 @@ var TOTAL_TIME=20;
 var TOTAL_Q=10;
 var COINS_PER_CORRECT=500;
 var timer=null,timeLeft=TOTAL_TIME,score=0,correct=0,round=[],questionIndex=0,locked=false,practice=false,archivePlaying=false;
-var tagSyncDone=false;
+var leaderboardTab='daily';
 function persist(){localStorage.setItem(SAVE_KEY,JSON.stringify(save));updateCoins();applyTheme();}
 function updateCoins(){
   document.getElementById('coinCount').textContent=save.coins;
@@ -831,10 +849,9 @@ function answer(index,button,q){
 }
 function endGame(){
   clearInterval(timer);
-  correct=clampScore(correct);
   var earned=0;
   if(!practice){earned=correct*COINS_PER_CORRECT;save.coins+=earned;if(!save.isCreator){save.lastDailyDate=getTodayString();}save.lastDailyScore=earned;save.lastDailyCorrect=correct;}
-  save.games++;save.totalCorrect+=correct;save.best=Math.max(save.best,correct); save.best=clampScore(save.best);
+  save.games++;save.totalCorrect+=correct;save.best=Math.max(save.best,correct);
   if(!practice){
     save.scores.push({name:save.name,score:correct,date:new Date().toLocaleDateString()});
     save.scores.sort(function(a,b){return b.score-a.score});save.scores=save.scores.slice(0,10);
@@ -848,10 +865,7 @@ function endGame(){
   else if(correct===TOTAL_Q){document.getElementById('resultTitle').textContent='PERFECT! 5,000 COINS! 🏆'}
   else{document.getElementById('resultTitle').textContent='NICE! '+correct+'/10 = '+earned+' COINS!';}
   showScreen('results');
-  if(!practice){
-    submitGlobalScore(save.name,correct);
-    setTimeout(function(){submitGlobalScore(save.name,correct);},1500);
-  }
+  if(!practice){submitGlobalScore(save.name,correct).catch(function(){})}
 }
 var customizeTab='chars';
 function setCustomizeTab(tab){
@@ -893,13 +907,13 @@ function renderShop(){
         var owned=save.owned.indexOf(item.name)!==-1||item.price===0;
         var equipped=save.equipped===item.name;
         var d=document.createElement('div');d.className='item';
-        d.innerHTML='<img src="'+item.file+'" onerror="imgFallback(this)"><strong>'+item.name+'</strong><div class="small">'+item.desc+'</div><div style="margin-top:8px;font-weight:900">'+(item.price===0?'FREE':'🪙 '+item.price)+'</div>';
+        d.innerHTML='<img src="'+item.file+'" onerror="imgFallback(this)"><strong>'+escapeHtml(item.name)+'</strong><div class="small">'+escapeHtml(item.desc)+'</div><div style="margin-top:8px;font-weight:900">'+(item.price===0?'FREE':'🪙 '+item.price)+'</div>';
         var b=document.createElement('button');
         b.className='btn '+(equipped?'lime':owned?'light':'pink');
         b.textContent=equipped?'EQUIPPED':owned?'EQUIP':'BUY';
         b.onclick=function(){
-          if(owned){save.equipped=item.name; tagSyncDone=false; pushTagAndDogToDB();}
-          else if(save.coins>=item.price){save.coins-=item.price;save.owned.push(item.name);save.equipped=item.name; tagSyncDone=false; pushTagAndDogToDB();}
+          if(owned){save.equipped=item.name; pushTagAndDogToDB();}
+          else if(save.coins>=item.price){save.coins-=item.price;save.owned.push(item.name);save.equipped=item.name; pushTagAndDogToDB();}
           else{alert('Not enough coins yet!');return}
           persist();renderShop();checkShopComplete();
         };
@@ -912,7 +926,7 @@ function renderShop(){
         var owned=save.owned.indexOf(item.name)!==-1||save.owned.indexOf('Accessory: '+item.name)!==-1;
         var equipped=save.equippedAccs.indexOf(item.name)!==-1;
         var d=document.createElement('div');d.className='item';
-        d.innerHTML='<img src="'+item.file+'" onerror="imgFallback(this)"><strong>'+item.name+'</strong><div class="small">'+item.desc+'</div><div style="margin-top:8px;font-weight:900">'+(item.price===0?'FREE':'🪙 '+item.price)+'</div>';
+        d.innerHTML='<img src="'+item.file+'" onerror="imgFallback(this)"><strong>'+escapeHtml(item.name)+'</strong><div class="small">'+escapeHtml(item.desc)+'</div><div style="margin-top:8px;font-weight:900">'+(item.price===0?'FREE':'🪙 '+item.price)+'</div>';
         var b=document.createElement('button');
         b.className='btn '+(equipped?'lime':owned?'light':'pink');
         b.textContent=equipped?'EQUIPPED ✓':owned?'EQUIP':'BUY';
@@ -933,144 +947,96 @@ function renderShop(){
 }
 function renderThemes(){
   var el=document.getElementById('themeList');el.innerHTML='';
-  var emojis={'Bubblegum':'💖','Ocean':'🌊','Arcade':'🕹️','Christmas':'🎄','Neon Night':'🌙'};
+  var emojis={'Bubblegum':'💖','Ocean':'🌊','Arcade':'🕹️','Christmas':'🎄','Neon Night':'🌃'};
   for(var i=0;i<themes.length;i++){
-    (function(t){
-      var owned=t.price===0||save.owned.indexOf('Theme: '+t.name)!==-1;
+    (function(item){
+      var owned=save.owned.indexOf('Theme: '+item.name)!==-1||item.price===0;
+      var active=save.theme===item.name;
       var d=document.createElement('div');d.className='item';
-      d.innerHTML='<div class="emoji">'+(emojis[t.name]||'🎨')+'</div><strong>'+t.name+'</strong><div class="small">'+t.desc+'</div><div class="small">'+(t.price?'🪙 '+t.price:'FREE')+'</div>';
-      var b=document.createElement('button');b.className='btn light';
-      b.textContent=save.theme===t.name?'SELECTED':owned?'USE':'UNLOCK';
+      d.innerHTML='<div class="emoji">'+(emojis[item.name]||'🎨')+'</div><strong>'+escapeHtml(item.name)+'</strong><div class="small">'+escapeHtml(item.desc)+'</div><div style="margin-top:8px;font-weight:900">'+(item.price===0?'FREE':'🪙 '+item.price)+'</div>';
+      var b=document.createElement('button');
+      b.className='btn '+(active?'lime':owned?'light':'pink');
+      b.textContent=active?'ACTIVE':owned?'USE':'BUY';
       b.onclick=function(){
-        if(!owned&&save.coins>=t.price){save.coins-=t.price;save.owned.push('Theme: '+t.name);owned=true}
-        else if(!owned){alert('Not enough coins yet!');return}
-        if(owned){save.theme=t.name}
-        persist();renderThemes();applyTheme();checkShopComplete();
+        if(!owned){
+          if(save.coins>=item.price){save.coins-=item.price;save.owned.push('Theme: '+item.name);owned=true}
+          else{alert('Not enough coins yet!');return}
+        }
+        save.theme=item.name;persist();renderThemes();checkShopComplete();
       };
       d.appendChild(b);el.appendChild(d);
     })(themes[i]);
   }
 }
 function renderAchievements(){
-  var a=[
-    ['First Steps',save.games>=1,'Play your first round'],
-    ['Getting the Hang of It',save.totalCorrect>=10,'Get 10 correct answers'],
-    ['Coin Collector',save.coins>=100,'Have 100 coins'],
-    ['Top Dog',save.best>=10,'Get 10/10 in a round'],
-    ['Regular Pup',save.games>=5,'Play 5 rounds'],
-    ['look look look!',hasAchievement('looklook'),'Share your score — Reward: 12,000 coins'],
-    ['The Conqueror',hasAchievement('conqueror'),'Top of the leaderboard at any time — Reward: Permanent SILVER name tag'],
-    ['Bought It All!',hasAchievement('boughtall'),'Buy everything in the item shop — Reward: 500 coins + GOLD name tag']
+  var el=document.getElementById('achievementList');if(!el){return}
+  var list=[
+    {id:'looklook',name:'look look look!',desc:'Share your score — +12,000 coins',emoji:'📣'},
+    {id:'boughtall',name:'Bought It All',desc:'Buy everything — +500 coins + GOLD tag',emoji:'🏆'},
+    {id:'conqueror',name:'The Conqueror',desc:'Reach #1 on leaderboard — SILVER tag',emoji:'🥈'}
   ];
   var html='';
-  for(var i=0;i<a.length;i++){html+='<div class="card"><div class="list-row"><strong>'+(a[i][1]?'🏅':'🔒')+' '+a[i][0]+'</strong><span>'+(a[i][1]?'UNLOCKED':'LOCKED')+'</span></div><p class="muted">'+a[i][2]+'</p></div>'}
-  document.getElementById('achievementList').innerHTML=html;
+  for(var i=0;i<list.length;i++){
+    var a=list[i];var got=hasAchievement(a.id);
+    html+='<div class="card" style="'+(got?'border-color:#c7ff59':'')+'"><h3>'+a.emoji+' '+a.name+' '+(got?'✅ UNLOCKED':'🔒 LOCKED')+'</h3><p class="muted">'+a.desc+'</p></div>';
+  }
+  html+='<div class="card"><h3>📊 Your Stats</h3><p class="muted">Games: '+save.games+' • Total correct: '+save.totalCorrect+' • Best: '+save.best+'/10 • Coins: '+save.coins+'</p></div>';
+  el.innerHTML=html;
 }
-var leaderboardTab='daily';
 function setLeaderboardTab(tab){
   leaderboardTab=tab;
   document.getElementById('tabDaily').className='btn '+(tab==='daily'?'lime':'light');
   document.getElementById('tabWeekly').className='btn '+(tab==='weekly'?'lime':'light');
-  document.getElementById('leaderboardLabel').textContent=tab==='daily'?'Top scores today — 1 per player':'Top scores this week — 1 per player (best score)';
+  document.getElementById('leaderboardLabel').textContent=tab==='daily'?'Top scores today':'Top scores this week';
   renderLeaderboard();
 }
-function localDateOf(isoStr){
-  var d=new Date(isoStr); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-}
 function renderLeaderboard(){
-  var el=document.getElementById('leaderList');
-  el.innerHTML='<div class="card muted">Loading global scores…</div>';
-  if(!tagSyncDone && save.name && save.name!=='Player' && (save.nameTag || save.equipped!=='Default Doggo')){
-    tagSyncDone=true; pushTagAndDogToDB();
-  }
-  fetch(LEADERBOARD_URL+'?select=player_name,score,created_at&order=created_at.desc&limit=200',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(function(res){
-    if(!res.ok){throw new Error('Could not load scores ('+res.status+').')}
-    return res.json();
-  }).then(function(rows){
-    var todayStr=getTodayString();
-    var weekAgo=new Date(); weekAgo.setDate(weekAgo.getDate()-7);
-    var filtered=[];
-    for(var r=0;r<rows.length;r++){
-      var dstr=localDateOf(rows[r].created_at);
-      if(leaderboardTab==='daily'){ if(dstr===todayStr){filtered.push(rows[r])} }
-      else { var rd=new Date(rows[r].created_at); if(rd>=weekAgo){filtered.push(rows[r])} }
-    }
+  var el=document.getElementById('leaderList');if(!el){return}
+  el.innerHTML='<p class="muted" style="text-align:center">Loading global scores...</p>';
+  var url=LEADERBOARD_URL+'?select=player_name,score,created_at&order=score.desc&limit=50';
+  fetch(url,{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(function(r){return r.json()}).then(function(rows){
+    if(!rows || !rows.length){el.innerHTML='<p class="muted" style="text-align:center">No scores yet — be the first! Play Daily then SYNC MY SCORE.</p>';return}
+    var now=new Date();
+    var filtered=rows.filter(function(row){
+      if(leaderboardTab==='daily'){var d=new Date(row.created_at);return d.toDateString()===now.toDateString()}
+      else{var d2=new Date(row.created_at);var diff=(now-d2)/(1000*60*60*24);return diff<7}
+    });
+    if(!filtered.length){filtered=rows}
     var bestByName={};
-    for(var k=0;k<filtered.length;k++){
-      var parsed=parseLeaderTag(filtered[k].player_name||'Player');
-      var key=parsed.name.toLowerCase();
-      var sc=clampScore(Number(filtered[k].score)||0);
-      var when=filtered[k].created_at||'';
-      if(!bestByName[key]){
-        bestByName[key]={name:parsed.name,score:sc,tag:parsed.tag,dog:parsed.dog,latest:when};
-      } else {
-        if(sc>bestByName[key].score){bestByName[key].score=sc}
-        if(when>=bestByName[key].latest){
-          bestByName[key].latest=when;
-          if(parsed.dog){bestByName[key].dog=parsed.dog}
-          if(parsed.tag){bestByName[key].tag=parsed.tag}
-        }
-        if(tagPriority(parsed.tag)>tagPriority(bestByName[key].tag)){bestByName[key].tag=parsed.tag}
-      }
-    }
-    var uniq=[];
-    for(var key2 in bestByName){uniq.push(bestByName[key2])}
-    uniq.sort(function(a,b){return b.score-a.score});
-    if(uniq.length){checkConqueror(uniq[0].name)}
-    uniq=uniq.slice(0,10);
-    if(!uniq.length){el.innerHTML='<div class="card muted">'+(leaderboardTab==='daily'?'No scores yet today. Play a round to be first!':'No scores yet this week. Play a round to be first!')+'</div>';return}
+    for(var i=0;i<filtered.length;i++){var k=parseLeaderTag(filtered[i].player_name).name.toLowerCase();if(!bestByName[k]||filtered[i].score>bestByName[k].score){bestByName[k]=filtered[i]}}
+    var list=Object.keys(bestByName).map(function(k){return bestByName[k]});
+    list.sort(function(a,b){return b.score-a.score});
+    list=list.slice(0,20);
     var html='';
-    for(var i=0;i<uniq.length;i++){
-      var isCEO=isCEOName(uniq[i].name);
-      var rowClass=isCEO?'list-row ceo-row':'list-row';
-      var badge=isCEO?'<span class="ceo-badge">👑 CEO</span>':'';
-      var style=tagStyle(uniq[i].tag);
-      var tagBadge=tagBadgeHTML(uniq[i].tag);
-      var dogFile='';
-      if(uniq[i].dog){var b=getBreedByName(uniq[i].dog); dogFile=b.file}
-      else{dogFile=getBreedByName('Default Doggo').file}
-      var dogImg='<img src="'+dogFile+'" onerror="imgFallback(this)" class="leader-dog" alt="">';
-      html+='<div class="'+rowClass+'"><strong style="'+style+'">'+dogImg+(i+1)+'. '+escapeHtml(uniq[i].name)+badge+tagBadge+'</strong><span>'+uniq[i].score+' pts</span></div>';
+    for(var j=0;j<list.length;j++){
+      var parsed=parseLeaderTag(list[j].player_name);
+      var isCEO=parsed.name.toLowerCase()===CEO_NAME.toLowerCase();
+      var dogImg='';
+      if(parsed.dog){var br=getBreedByName(parsed.dog);dogImg='<img class="leader-dog" src="'+br.file+'" onerror="this.style.display=\'none\'">'}
+      html+='<div class="list-row '+(isCEO?'ceo-row':'')+'"><span>'+(j+1)+'. '+dogImg+'<span style="'+tagStyle(parsed.tag)+'">'+escapeHtml(parsed.name)+'</span> '+tagBadgeHTML(parsed.tag)+(isCEO?' <span class="ceo-badge">👑 CEO</span>':'')+'</span><strong>'+list[j].score+' pts</strong></div>';
     }
     el.innerHTML=html;
-  }).catch(function(error){
-    el.innerHTML='<div class="card muted">Could not load the global leaderboard. Check your connection and Supabase table permissions, then refresh.</div><p class="small">'+escapeHtml(error.message)+'</p>';
+    if(list.length){checkConqueror(parseLeaderTag(list[0].player_name).name)}
+  }).catch(function(){
+    el.innerHTML='<p class="muted" style="text-align:center">Could not load leaderboard. Check internet / Supabase.</p>';
   });
 }
-function submitGlobalScore(name,points){
-  var cleanName=String(name||'Player').trim().slice(0,18)||'Player';
-  if(save.isCreator){cleanName=CEO_NAME;}
-  var storedName=cleanName;
-  var safeScore=clampScore(points);
-  if(save.nameTag==='gold'){storedName='[GOLD][DOG:'+save.equipped+']'+cleanName}
-  else if(save.nameTag==='silver'){storedName='[SILVER][DOG:'+save.equipped+']'+cleanName}
-  else{storedName='[DOG:'+save.equipped+']'+cleanName}
-  return fetch(LEADERBOARD_URL,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({player_name:storedName,score:safeScore})}).then(function(res){
-    var el=document.getElementById('syncResult');
-    if(!res.ok && el){el.textContent='❌ Supabase said: '+res.status+' — check leaderboard table RLS / policies in Supabase';}
-    return res;
-  }).catch(function(e){var el=document.getElementById('syncResult'); if(el){el.textContent='❌ Network error sending score';} console.log(e);});
+function submitQuestion(){
+  var cat=document.getElementById('suggestCategory').value.trim();
+  var q=document.getElementById('suggestTopic').value.trim();
+  var a=document.getElementById('suggestFake').value.trim();
+  var msg=document.getElementById('submitMessage');
+  if(!cat||!q||!a){msg.textContent='Fill in all 3 boxes!';return}
+  save.suggestions.push({cat:cat,q:q,answer:a,date:new Date().toLocaleDateString()});
+  persist();
+  msg.textContent='✅ Saved! Thanks for suggesting!';
+  document.getElementById('suggestCategory').value='';
+  document.getElementById('suggestTopic').value='';
+  document.getElementById('suggestFake').value='';
 }
-function forceSyncScore(){
-  var el=document.getElementById('syncResult');
-  if(!save.name || save.name==='Player'){if(el){el.textContent='❌ Make an Account first — your name is still Player!';}return}
-  // FIXED: always clamp to 0-10, never 180
-  var s=clampScore(Math.max(1, save.lastDailyCorrect||0, save.best||0));
-  // also repair saved values so it never says 180 again
-  save.best=clampScore(save.best); save.lastDailyCorrect=clampScore(save.lastDailyCorrect); persist();
-  if(el){el.textContent='⏳ Sending '+s+'/10 for '+save.name+'...';}
-  submitGlobalScore(save.name, s).then(function(){
-    if(el && el.textContent.indexOf('Supabase said')===-1){el.textContent='✅ Sent '+s+'/10 for '+save.name+' — tap REFRESH in 3 seconds!';}
-  });
-  setTimeout(renderLeaderboard, 3000);
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){var m={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};return m[c]})}
-function submitQuestion(){}
-ensureArchive();
 updateCoins();
 applyTheme();
-if(!save.name||save.name==='Player'){document.getElementById('generatedName').textContent=getRandomName()}
-updatePreview();updateCreatorUI();
+if(document.getElementById('generatedName') && save.name==='Player'){document.getElementById('generatedName').textContent=getRandomName();}
 </script>
 </body>
 </html>
