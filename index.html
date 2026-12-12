@@ -13,6 +13,7 @@ body{margin:0;min-height:100vh;background:radial-gradient(circle at 12% 15%,#172
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .shell{width:min(900px,calc(100% - 28px));margin:24px auto;padding:clamp(16px,4vw,32px);border:2px solid #26364c;background:rgba(13,18,29,.94);box-shadow:0 0 0 1px #101827,0 18px 70px #0008;position:relative;z-index:2}
+/* THEMES - whole site */
 body.theme-bubblegum{--bg:#1a001a;--panel:#2b0a2e;--ink:#ffe6f7;--muted:#ffb3e6;--cyan:#ff2fb6;--pink:#ff58c8;--lime:#ff7ad9;--yellow:#ffe66d;--line:#ff2fb6}
 body.theme-bubblegum .shell{background:rgba(35,0,35,.94);border-color:#ff2fb6}
 body.theme-bubblegum .btn.light{background:#ff2fb6;color:#fff;border-color:#fff}
@@ -31,6 +32,7 @@ body.theme-christmas .shell{background:rgba(7,19,10,.94);border-color:#c62828}
 body.theme-christmas .btn.primary{background:#ff3b3b;color:#fff;box-shadow:5px 5px 0 #2e9e4a}
 body.theme-christmas .btn.lime{background:#2e9e4a;color:#fff}
 body.theme-christmas .btn.light{background:#fff;color:#07130a}
+/* HOMEPAGE ONLY - cute font, tiny change */
 #home h1,#home .eyebrow,#home .home-stack .btn,#home .player-tag{font-family:'Fredoka',Arial,sans-serif;letter-spacing:.2px}
 #home h1{font-weight:700}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
@@ -228,10 +230,7 @@ label{font-weight:800;font-size:14px}
       <button id="tabWeekly" class="btn light" style="width:100%" onclick="setLeaderboardTab('weekly')">🗓️ WEEKLY</button>
     </div>
     <p id="leaderboardLabel" class="muted" style="text-align:center">Top scores today</p>
-    <p id="leaderboardStatus" style="text-align:center;font-weight:800"></p>
-    <button class="btn light" style="width:100%;margin-bottom:12px" onclick="renderLeaderboard()">↻ REFRESH SCORES</button>
-    <button class="btn lime" style="width:100%;margin-bottom:12px" onclick="syncMyScore()">🔄 SYNC MY SCORE</button>
-    <div id="leaderList"></div>
+    <button class="btn light" style="width:100%;margin-bottom:12px" onclick="renderLeaderboard()">↻ REFRESH SCORES</button><div id="leaderList"></div>
   </section>
 
   <section id="account" class="screen">
@@ -292,7 +291,7 @@ label{font-weight:800;font-size:14px}
 <script>
 var SAVE_KEY='funkydoggo-save-v2';
 var SUPABASE_URL='https://ayxkjvcudbtvweiogjhc.supabase.co';
-var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5eGtqdmN1ZGJ0dndlaW9namhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MzI2ODIsImV4cCI6MjExMjUwODY4Mn0.tyJX3hNE3ZqelxVC1zvXQwuUyUDqBUYYhFHhxb4ku8I';
+var SUPABASE_KEY='sb_publishable_SrL3EpR592I6yId63xe2Jg_yywXvCMI';
 var LEADERBOARD_URL=SUPABASE_URL+'/rest/v1/leaderboard';
 var ACCOUNTS_URL=SUPABASE_URL+'/rest/v1/accounts';
 var CREATOR_CODE='FUNKYBOSS';
@@ -316,7 +315,7 @@ function imgFallback(el){
   if(src.slice(-4)==='.jpg'){el.onerror=function(){el.style.display='none'};return}
   el.style.display='none';
 }
-function escapeHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+// THEME ENGINE - controls whole site + snow/baubles/bubbles
 function applyTheme(){
   var t=save.theme||'Christmas';
   document.body.classList.remove('theme-bubblegum','theme-ocean','theme-arcade','theme-christmas','theme-neon');
@@ -346,6 +345,10 @@ function makeBubbles(){
     var sz=8+Math.random()*26; s.style.width=sz+'px';s.style.height=sz+'px';s.style.left=(Math.random()*100)+'%';
     s.style.animationDuration=(5+Math.random()*6)+'s';s.style.animationDelay=(Math.random()*5)+'s';box.appendChild(s);
   }
+}
+function updateSnow(id){
+  // Only Christmas shows snow/baubles. Others: Ocean shows bubbles, others show none.
+  applyTheme();
 }
 function hasAchievement(id){return save.unlockedAchievements.indexOf(id)!==-1}
 function unlockAchievement(id,coins){
@@ -399,6 +402,7 @@ function parseLeaderTag(raw){
   if(m){dog=m[1];name=name.replace(m[0],'').trim()}
   return {tag:tag,name:name,dog:dog};
 }
+function tagPriority(t){if(t==='gold'){return 2} if(t==='silver'){return 1} return 0}
 function tagStyle(t){
   if(t==='gold'){return 'color:#ffe66d !important;text-shadow:0 0 10px #ffd700;font-weight:1000;'}
   if(t==='silver'){return 'color:#e8eef7 !important;text-shadow:0 0 8px #c0c8d8;font-weight:1000;'}
@@ -409,31 +413,7 @@ function tagBadgeHTML(t){
   if(t==='silver'){return '<span class="tag-badge-silver">🥈 SILVER</span>'}
   return '';
 }
-function buildLeaderName(){
-  var n=save.name||'Player';
-  var prefix='';
-  if(save.nameTag==='gold'){prefix='[GOLD] '}
-  else if(save.nameTag==='silver'){prefix='[SILVER] '}
-  var dogPrefix='[DOG:'+(save.equipped||'Default Doggo')+'] ';
-  if(save.isCreator || n.toLowerCase()===CEO_NAME.toLowerCase()){return prefix+dogPrefix+CEO_NAME}
-  return prefix+dogPrefix+n;
-}
-function submitGlobalScore(name,scoreVal){
-  if(!name || name==='Player'){return Promise.resolve()}
-  var payload={player_name:buildLeaderName(),score:scoreVal};
-  return fetch(LEADERBOARD_URL,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(payload)}).then(function(res){if(!res.ok){throw new Error('Supabase said: '+res.status)} return res}).catch(function(e){console.log('leaderboard save failed',e); throw e});
-}
-function syncMyScore(){
-  var st=document.getElementById('leaderboardStatus');
-  if(st){st.textContent='Sending...'}
-  var s=Math.max(save.lastDailyCorrect||0, save.best||0, 1);
-  submitGlobalScore(save.name,s).then(function(){
-    if(st){st.textContent='✅ Sent '+s+'/10 to global leaderboard! Tap REFRESH.'}
-    renderLeaderboard();
-  }).catch(function(e){
-    if(st){st.textContent='❌ '+e.message+' — check Supabase policies / key.'}
-  });
-}
+// NEW: TRIVIA BANK - question + 4 choices, 1 correct. No more fake.
 var bank=[
  {cat:'GEOGRAPHY',q:'What is the capital of France?',choices:['Paris','Berlin','Madrid','Rome'],correct:0},
  {cat:'GEOGRAPHY',q:'What is the capital of Japan?',choices:['Seoul','Beijing','Tokyo','Bangkok'],correct:2},
@@ -482,7 +462,7 @@ var dogBreeds=[
  {name:'Chess Doggo',file:'images/dogs/chessdoggo.png.png',price:250,desc:'Always thinking.'},
  {name:'Chocolate Doggo',file:'images/dogs/chocolatedoggo.png.png',price:250,desc:'Sweet pup.'},
  {name:'Christmas Doggo',file:'images/dogs/christmasdoggo.png.png',price:250,desc:'Festive pup.'},
- {name:'Elf Doggo',file:'images/dogs/elfdoggo.png.png',price:250,desc:"Santa's helper."},
+ {name:'Elf Doggo',file:'images/dogs/elfdoggo.png.png',price:250,desc:'Santa\'s helper.'},
  {name:'Firey Doggo',file:'images/dogs/fireydoggo.png.png',price:300,desc:'Hot pup.'},
  {name:'Fluffy Doggo',file:'images/dogs/fluffydoggo.png.png',price:300,desc:'Maximum fluff.'},
  {name:'Foxy Doggo',file:'images/dogs/foxydoggo.png.png',price:300,desc:'Sly pup.'},
@@ -559,6 +539,7 @@ var themes=[
 var fillerWords=["Sleepy","Funny","Corn","Hot","Cute","Energetic","Happy","Tiny","Giant","Silly","Jumpy","Weird","Confident","Bouncy","Goofy","Lazy","Spicy","Fluffy","Wiggly","Chill","Cheesy","Zoomy","Lucky","Grumpy","Muddy","Sneaky","Cosmic"];
 function getRandomName(){var w=fillerWords[Math.floor(Math.random()*fillerWords.length)];return w+" Doggo";}
 function rerollName(){document.getElementById('generatedName').textContent=getRandomName();document.getElementById('accountResult').textContent='';}
+function isCEOName(n){var p=parseLeaderTag(n);return p.name.toLowerCase()==='funkydoggo ceo';}
 function unlockCreator(){
   var input=document.getElementById('creatorCodeInput').value.trim().toUpperCase();
   var res=document.getElementById('creatorResult');
@@ -712,7 +693,7 @@ var TOTAL_TIME=20;
 var TOTAL_Q=10;
 var COINS_PER_CORRECT=500;
 var timer=null,timeLeft=TOTAL_TIME,score=0,correct=0,round=[],questionIndex=0,locked=false,practice=false,archivePlaying=false;
-var leaderboardTab='daily';
+var tagSyncDone=false;
 function persist(){localStorage.setItem(SAVE_KEY,JSON.stringify(save));updateCoins();applyTheme();}
 function updateCoins(){
   document.getElementById('coinCount').textContent=save.coins;
@@ -759,6 +740,7 @@ function saveDailyToArchive(questions,dateObj){
   for(var j=0;j<questions.length;j++){copy.push({cat:questions[j].cat,q:questions[j].q,choices:questions[j].choices.slice(),correct:questions[j].correct})}
   save.archivePuzzles.push({id:id,date:today,questions:copy});
 }
+// FIX ARCHIVE: auto-create yesterday as Puzzle #1 even if you didn't play yesterday
 function ensureArchive(){
   if(!Array.isArray(save.archivePuzzles)){save.archivePuzzles=[]}
   var yesterday=new Date(); yesterday.setDate(yesterday.getDate()-1);
@@ -766,6 +748,7 @@ function ensureArchive(){
   var hasY=false; for(var i=0;i<save.archivePuzzles.length;i++){if(save.archivePuzzles[i].date===yStr){hasY=true}}
   if(!hasY){
     var yQ=shuffleDaily(bank, getDailySeedFor(yesterday)).slice(0,TOTAL_Q);
+    // Insert at front as Puzzle #1, renumber
     var copy=[]; for(var j=0;j<yQ.length;j++){copy.push({cat:yQ[j].cat,q:yQ[j].q,choices:yQ[j].choices.slice(),correct:yQ[j].correct})}
     save.archivePuzzles.unshift({id:1,date:yStr,questions:copy});
     for(var k=0;k<save.archivePuzzles.length;k++){save.archivePuzzles[k].id=k+1}
@@ -865,7 +848,7 @@ function endGame(){
   else if(correct===TOTAL_Q){document.getElementById('resultTitle').textContent='PERFECT! 5,000 COINS! 🏆'}
   else{document.getElementById('resultTitle').textContent='NICE! '+correct+'/10 = '+earned+' COINS!';}
   showScreen('results');
-  if(!practice){submitGlobalScore(save.name,correct).catch(function(){})}
+  if(!practice){submitGlobalScore(save.name,correct)}
 }
 var customizeTab='chars';
 function setCustomizeTab(tab){
@@ -907,13 +890,13 @@ function renderShop(){
         var owned=save.owned.indexOf(item.name)!==-1||item.price===0;
         var equipped=save.equipped===item.name;
         var d=document.createElement('div');d.className='item';
-        d.innerHTML='<img src="'+item.file+'" onerror="imgFallback(this)"><strong>'+escapeHtml(item.name)+'</strong><div class="small">'+escapeHtml(item.desc)+'</div><div style="margin-top:8px;font-weight:900">'+(item.price===0?'FREE':'🪙 '+item.price)+'</div>';
+        d.innerHTML='<img src="'+item.file+'" onerror="imgFallback(this)"><strong>'+item.name+'</strong><div class="small">'+item.desc+'</div><div style="margin-top:8px;font-weight:900">'+(item.price===0?'FREE':'🪙 '+item.price)+'</div>';
         var b=document.createElement('button');
         b.className='btn '+(equipped?'lime':owned?'light':'pink');
         b.textContent=equipped?'EQUIPPED':owned?'EQUIP':'BUY';
         b.onclick=function(){
-          if(owned){save.equipped=item.name; pushTagAndDogToDB();}
-          else if(save.coins>=item.price){save.coins-=item.price;save.owned.push(item.name);save.equipped=item.name; pushTagAndDogToDB();}
+          if(owned){save.equipped=item.name; tagSyncDone=false; pushTagAndDogToDB();}
+          else if(save.coins>=item.price){save.coins-=item.price;save.owned.push(item.name);save.equipped=item.name; tagSyncDone=false; pushTagAndDogToDB();}
           else{alert('Not enough coins yet!');return}
           persist();renderShop();checkShopComplete();
         };
@@ -926,7 +909,7 @@ function renderShop(){
         var owned=save.owned.indexOf(item.name)!==-1||save.owned.indexOf('Accessory: '+item.name)!==-1;
         var equipped=save.equippedAccs.indexOf(item.name)!==-1;
         var d=document.createElement('div');d.className='item';
-        d.innerHTML='<img src="'+item.file+'" onerror="imgFallback(this)"><strong>'+escapeHtml(item.name)+'</strong><div class="small">'+escapeHtml(item.desc)+'</div><div style="margin-top:8px;font-weight:900">'+(item.price===0?'FREE':'🪙 '+item.price)+'</div>';
+        d.innerHTML='<img src="'+item.file+'" onerror="imgFallback(this)"><strong>'+item.name+'</strong><div class="small">'+item.desc+'</div><div style="margin-top:8px;font-weight:900">'+(item.price===0?'FREE':'🪙 '+item.price)+'</div>';
         var b=document.createElement('button');
         b.className='btn '+(equipped?'lime':owned?'light':'pink');
         b.textContent=equipped?'EQUIPPED ✓':owned?'EQUIP':'BUY';
@@ -947,96 +930,138 @@ function renderShop(){
 }
 function renderThemes(){
   var el=document.getElementById('themeList');el.innerHTML='';
-  var emojis={'Bubblegum':'💖','Ocean':'🌊','Arcade':'🕹️','Christmas':'🎄','Neon Night':'🌃'};
+  var emojis={'Bubblegum':'💖','Ocean':'🌊','Arcade':'🕹️','Christmas':'🎄','Neon Night':'🌙'};
   for(var i=0;i<themes.length;i++){
-    (function(item){
-      var owned=save.owned.indexOf('Theme: '+item.name)!==-1||item.price===0;
-      var active=save.theme===item.name;
+    (function(t){
+      var owned=t.price===0||save.owned.indexOf('Theme: '+t.name)!==-1;
       var d=document.createElement('div');d.className='item';
-      d.innerHTML='<div class="emoji">'+(emojis[item.name]||'🎨')+'</div><strong>'+escapeHtml(item.name)+'</strong><div class="small">'+escapeHtml(item.desc)+'</div><div style="margin-top:8px;font-weight:900">'+(item.price===0?'FREE':'🪙 '+item.price)+'</div>';
-      var b=document.createElement('button');
-      b.className='btn '+(active?'lime':owned?'light':'pink');
-      b.textContent=active?'ACTIVE':owned?'USE':'BUY';
+      d.innerHTML='<div class="emoji">'+(emojis[t.name]||'🎨')+'</div><strong>'+t.name+'</strong><div class="small">'+t.desc+'</div><div class="small">'+(t.price?'🪙 '+t.price:'FREE')+'</div>';
+      var b=document.createElement('button');b.className='btn light';
+      b.textContent=save.theme===t.name?'SELECTED':owned?'USE':'UNLOCK';
       b.onclick=function(){
-        if(!owned){
-          if(save.coins>=item.price){save.coins-=item.price;save.owned.push('Theme: '+item.name);owned=true}
-          else{alert('Not enough coins yet!');return}
-        }
-        save.theme=item.name;persist();renderThemes();checkShopComplete();
+        if(!owned&&save.coins>=t.price){save.coins-=t.price;save.owned.push('Theme: '+t.name);owned=true}
+        else if(!owned){alert('Not enough coins yet!');return}
+        if(owned){save.theme=t.name}
+        persist();renderThemes();applyTheme();checkShopComplete();
       };
       d.appendChild(b);el.appendChild(d);
     })(themes[i]);
   }
 }
 function renderAchievements(){
-  var el=document.getElementById('achievementList');if(!el){return}
-  var list=[
-    {id:'looklook',name:'look look look!',desc:'Share your score — +12,000 coins',emoji:'📣'},
-    {id:'boughtall',name:'Bought It All',desc:'Buy everything — +500 coins + GOLD tag',emoji:'🏆'},
-    {id:'conqueror',name:'The Conqueror',desc:'Reach #1 on leaderboard — SILVER tag',emoji:'🥈'}
+  var a=[
+    ['First Steps',save.games>=1,'Play your first round'],
+    ['Getting the Hang of It',save.totalCorrect>=10,'Get 10 correct answers'],
+    ['Coin Collector',save.coins>=100,'Have 100 coins'],
+    ['Top Dog',save.best>=10,'Get 10/10 in a round'],
+    ['Regular Pup',save.games>=5,'Play 5 rounds'],
+    ['look look look!',hasAchievement('looklook'),'Share your score — Reward: 12,000 coins'],
+    ['The Conqueror',hasAchievement('conqueror'),'Top of the leaderboard at any time — Reward: Permanent SILVER name tag'],
+    ['Bought It All!',hasAchievement('boughtall'),'Buy everything in the item shop — Reward: 500 coins + GOLD name tag']
   ];
   var html='';
-  for(var i=0;i<list.length;i++){
-    var a=list[i];var got=hasAchievement(a.id);
-    html+='<div class="card" style="'+(got?'border-color:#c7ff59':'')+'"><h3>'+a.emoji+' '+a.name+' '+(got?'✅ UNLOCKED':'🔒 LOCKED')+'</h3><p class="muted">'+a.desc+'</p></div>';
-  }
-  html+='<div class="card"><h3>📊 Your Stats</h3><p class="muted">Games: '+save.games+' • Total correct: '+save.totalCorrect+' • Best: '+save.best+'/10 • Coins: '+save.coins+'</p></div>';
-  el.innerHTML=html;
+  for(var i=0;i<a.length;i++){html+='<div class="card"><div class="list-row"><strong>'+(a[i][1]?'🏅':'🔒')+' '+a[i][0]+'</strong><span>'+(a[i][1]?'UNLOCKED':'LOCKED')+'</span></div><p class="muted">'+a[i][2]+'</p></div>'}
+  document.getElementById('achievementList').innerHTML=html;
 }
+var leaderboardTab='daily';
 function setLeaderboardTab(tab){
   leaderboardTab=tab;
   document.getElementById('tabDaily').className='btn '+(tab==='daily'?'lime':'light');
   document.getElementById('tabWeekly').className='btn '+(tab==='weekly'?'lime':'light');
-  document.getElementById('leaderboardLabel').textContent=tab==='daily'?'Top scores today':'Top scores this week';
+  document.getElementById('leaderboardLabel').textContent=tab==='daily'?'Top scores today — 1 per player':'Top scores this week — 1 per player (best score)';
   renderLeaderboard();
 }
+// FIX LEADERBOARD DATE: filter by LOCAL date, not UTC toISOString()
+function localDateOf(isoStr){
+  var d=new Date(isoStr); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+}
 function renderLeaderboard(){
-  var el=document.getElementById('leaderList');if(!el){return}
-  el.innerHTML='<p class="muted" style="text-align:center">Loading global scores...</p>';
-  var url=LEADERBOARD_URL+'?select=player_name,score,created_at&order=score.desc&limit=50';
-  fetch(url,{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(function(r){return r.json()}).then(function(rows){
-    if(!rows || !rows.length){el.innerHTML='<p class="muted" style="text-align:center">No scores yet — be the first! Play Daily then SYNC MY SCORE.</p>';return}
-    var now=new Date();
-    var filtered=rows.filter(function(row){
-      if(leaderboardTab==='daily'){var d=new Date(row.created_at);return d.toDateString()===now.toDateString()}
-      else{var d2=new Date(row.created_at);var diff=(now-d2)/(1000*60*60*24);return diff<7}
-    });
-    if(!filtered.length){filtered=rows}
+  var el=document.getElementById('leaderList');
+  el.innerHTML='<div class="card muted">Loading global scores…</div>';
+  if(!tagSyncDone && save.name && save.name!=='Player' && (save.nameTag || save.equipped!=='Default Doggo')){
+    tagSyncDone=true; pushTagAndDogToDB();
+  }
+  // Fetch last 200, filter locally - fixes today missing + timezone shift
+  fetch(LEADERBOARD_URL+'?select=player_name,score,created_at&order=created_at.desc&limit=200',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(function(res){
+    if(!res.ok){throw new Error('Could not load scores ('+res.status+').')}
+    return res.json();
+  }).then(function(rows){
+    var todayStr=getTodayString();
+    var weekAgo=new Date(); weekAgo.setDate(weekAgo.getDate()-7);
+    var filtered=[];
+    for(var r=0;r<rows.length;r++){
+      var dstr=localDateOf(rows[r].created_at);
+      if(leaderboardTab==='daily'){ if(dstr===todayStr){filtered.push(rows[r])} }
+      else { var rd=new Date(rows[r].created_at); if(rd>=weekAgo){filtered.push(rows[r])} }
+    }
     var bestByName={};
-    for(var i=0;i<filtered.length;i++){var k=parseLeaderTag(filtered[i].player_name).name.toLowerCase();if(!bestByName[k]||filtered[i].score>bestByName[k].score){bestByName[k]=filtered[i]}}
-    var list=Object.keys(bestByName).map(function(k){return bestByName[k]});
-    list.sort(function(a,b){return b.score-a.score});
-    list=list.slice(0,20);
+    for(var k=0;k<filtered.length;k++){
+      var parsed=parseLeaderTag(filtered[k].player_name||'Player');
+      var key=parsed.name.toLowerCase();
+      var sc=Number(filtered[k].score)||0;
+      var when=filtered[k].created_at||'';
+      if(!bestByName[key]){
+        bestByName[key]={name:parsed.name,score:sc,tag:parsed.tag,dog:parsed.dog,latest:when};
+      } else {
+        if(sc>bestByName[key].score){bestByName[key].score=sc}
+        if(when>=bestByName[key].latest){
+          bestByName[key].latest=when;
+          if(parsed.dog){bestByName[key].dog=parsed.dog}
+          if(parsed.tag){bestByName[key].tag=parsed.tag}
+        }
+        if(tagPriority(parsed.tag)>tagPriority(bestByName[key].tag)){bestByName[key].tag=parsed.tag}
+      }
+    }
+    var uniq=[];
+    for(var key2 in bestByName){uniq.push(bestByName[key2])}
+    uniq.sort(function(a,b){return b.score-a.score});
+    if(uniq.length){checkConqueror(uniq[0].name)}
+    uniq=uniq.slice(0,10);
+    if(!uniq.length){el.innerHTML='<div class="card muted">'+(leaderboardTab==='daily'?'No scores yet today. Play a round to be first!':'No scores yet this week. Play a round to be first!')+'</div>';return}
     var html='';
-    for(var j=0;j<list.length;j++){
-      var parsed=parseLeaderTag(list[j].player_name);
-      var isCEO=parsed.name.toLowerCase()===CEO_NAME.toLowerCase();
-      var dogImg='';
-      if(parsed.dog){var br=getBreedByName(parsed.dog);dogImg='<img class="leader-dog" src="'+br.file+'" onerror="this.style.display=\'none\'">'}
-      html+='<div class="list-row '+(isCEO?'ceo-row':'')+'"><span>'+(j+1)+'. '+dogImg+'<span style="'+tagStyle(parsed.tag)+'">'+escapeHtml(parsed.name)+'</span> '+tagBadgeHTML(parsed.tag)+(isCEO?' <span class="ceo-badge">👑 CEO</span>':'')+'</span><strong>'+list[j].score+' pts</strong></div>';
+    for(var i=0;i<uniq.length;i++){
+      var isCEO=isCEOName(uniq[i].name);
+      var rowClass=isCEO?'list-row ceo-row':'list-row';
+      var badge=isCEO?'<span class="ceo-badge">👑 CEO</span>':'';
+      var style=tagStyle(uniq[i].tag);
+      var tagBadge=tagBadgeHTML(uniq[i].tag);
+      var dogFile='';
+      if(uniq[i].dog){var b=getBreedByName(uniq[i].dog); dogFile=b.file}
+      else{dogFile=getBreedByName('Default Doggo').file}
+      var dogImg='<img src="'+dogFile+'" onerror="imgFallback(this)" class="leader-dog" alt="">';
+      html+='<div class="'+rowClass+'"><strong style="'+style+'">'+dogImg+(i+1)+'. '+escapeHtml(uniq[i].name)+badge+tagBadge+'</strong><span>'+uniq[i].score+' pts</span></div>';
     }
     el.innerHTML=html;
-    if(list.length){checkConqueror(parseLeaderTag(list[0].player_name).name)}
-  }).catch(function(){
-    el.innerHTML='<p class="muted" style="text-align:center">Could not load leaderboard. Check internet / Supabase.</p>';
+  }).catch(function(error){
+    el.innerHTML='<div class="card muted">Could not load the global leaderboard. Check your connection and Supabase table permissions, then refresh.</div><p class="small">'+escapeHtml(error.message)+'</p>';
   });
 }
-function submitQuestion(){
-  var cat=document.getElementById('suggestCategory').value.trim();
-  var q=document.getElementById('suggestTopic').value.trim();
-  var a=document.getElementById('suggestFake').value.trim();
-  var msg=document.getElementById('submitMessage');
-  if(!cat||!q||!a){msg.textContent='Fill in all 3 boxes!';return}
-  save.suggestions.push({cat:cat,q:q,answer:a,date:new Date().toLocaleDateString()});
-  persist();
-  msg.textContent='✅ Saved! Thanks for suggesting!';
-  document.getElementById('suggestCategory').value='';
-  document.getElementById('suggestTopic').value='';
-  document.getElementById('suggestFake').value='';
+function submitGlobalScore(name,points){
+  var cleanName=String(name||'Player').trim().slice(0,18)||'Player';
+  if(save.isCreator){cleanName=CEO_NAME;}
+  var storedName=cleanName;
+  if(save.nameTag==='gold'){storedName='[GOLD][DOG:'+save.equipped+']'+cleanName}
+  else if(save.nameTag==='silver'){storedName='[SILVER][DOG:'+save.equipped+']'+cleanName}
+  else{storedName='[DOG:'+save.equipped+']'+cleanName}
+  fetch(LEADERBOARD_URL,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({player_name:storedName,score:Math.max(0,Math.min(10,Math.floor(points)))})}).catch(function(e){console.log(e)});
 }
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){var m={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};return m[c]})}
+function claimDaily(){}
+function submitQuestion(){
+  var c=document.getElementById('suggestCategory').value.trim();
+  var t=document.getElementById('suggestTopic').value.trim();
+  var f=document.getElementById('suggestFake').value.trim();
+  var m=document.getElementById('submitMessage');
+  if(!c||!t||!f){m.textContent='Fill in all three boxes first.';return}
+  save.suggestions.push({category:c,topic:t,fake:f});persist();
+  m.textContent='Suggestion saved on this device. Thanks!';
+  document.getElementById('suggestCategory').value='';document.getElementById('suggestTopic').value='';document.getElementById('suggestFake').value='';
+}
+ensureArchive();
 updateCoins();
 applyTheme();
-if(document.getElementById('generatedName') && save.name==='Player'){document.getElementById('generatedName').textContent=getRandomName();}
+if(!save.name||save.name==='Player'){document.getElementById('generatedName').textContent=getRandomName()}
+updatePreview();updateCreatorUI();
 </script>
 </body>
 </html>
