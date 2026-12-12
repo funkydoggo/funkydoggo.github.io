@@ -300,6 +300,10 @@ var CEO_NAME='funkydoggo CEO';
 var defaultSave={coins:0,name:'Player',best:0,games:0,totalCorrect:0,owned:['Default Doggo'],equipped:'Default Doggo',equippedAccs:[],theme:'Christmas',claimedDay:'',claimedAdvent:[],scores:[],suggestions:[],lastDailyDate:'',lastDailyScore:0,lastDailyCorrect:0,isCreator:false,archivePuzzles:[],nameTag:'',unlockedAchievements:[]};
 var save;
 try{save=Object.assign({},defaultSave,JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'))}catch(e){save=Object.assign({},defaultSave)}
+// FIX: clamp corrupted scores - best / lastDailyCorrect must be 0-10, never 180
+if(typeof save.best!=='number' || save.best<0 || save.best>10){save.best=Math.min(10,Math.max(0,Number(save.best)||0)); if(save.best>10){save.best=10}}
+if(typeof save.lastDailyCorrect!=='number' || save.lastDailyCorrect<0 || save.lastDailyCorrect>10){save.lastDailyCorrect=Math.min(10,Math.max(0,Number(save.lastDailyCorrect)||0))}
+if(typeof save.lastDailyScore!=='number' || save.lastDailyScore<0 || save.lastDailyScore>5000){save.lastDailyScore=Math.min(5000,Math.max(0,Number(save.lastDailyScore)||0))}
 if(!Array.isArray(save.claimedAdvent)){save.claimedAdvent=[]}
 if(!Array.isArray(save.equippedAccs)){save.equippedAccs=[]}
 if(!Array.isArray(save.archivePuzzles)){save.archivePuzzles=[]}
@@ -309,6 +313,7 @@ if(save.equipped==='Classic Doggo'){save.equipped='Default Doggo'}
 if(save.owned.indexOf('Classic Doggo')!==-1){save.owned=['Default Doggo']}
 save.equippedAccs=save.equippedAccs.filter(function(n){return ['Angel Wings','Mini Robot Friend','Football','Devil Horns','Mini Cat Friend','Sparkles'].indexOf(n)===-1});
 if(save.equipped==='Vampire Doggo'){save.equipped='Default Doggo'}
+function clampScore(n){n=Math.floor(Number(n)||0); if(n<0){n=0} if(n>10){n=10} return n}
 function imgFallback(el){
   var src=el.getAttribute('src')||'';
   if(src.indexOf('.png.png')!==-1){el.onerror=function(){el.style.display='none'};el.src=src.replace('.png.png','.jpg');return}
@@ -367,7 +372,7 @@ function shareScore(){
 }
 function pushTagAndDogToDB(){
   if(!save.name || save.name==='Player'){return}
-  var scoreToPush=Math.max(0, save.lastDailyCorrect||0, save.best||0);
+  var scoreToPush=clampScore(Math.max(0, save.lastDailyCorrect||0, save.best||0));
   if(scoreToPush===0){scoreToPush=1}
   submitGlobalScore(save.name, scoreToPush);
 }
@@ -825,9 +830,10 @@ function answer(index,button,q){
 }
 function endGame(){
   clearInterval(timer);
+  correct=clampScore(correct);
   var earned=0;
   if(!practice){earned=correct*COINS_PER_CORRECT;save.coins+=earned;if(!save.isCreator){save.lastDailyDate=getTodayString();}save.lastDailyScore=earned;save.lastDailyCorrect=correct;}
-  save.games++;save.totalCorrect+=correct;save.best=Math.max(save.best,correct);
+  save.games++;save.totalCorrect+=correct;save.best=Math.max(save.best,correct); save.best=clampScore(save.best);
   if(!practice){
     save.scores.push({name:save.name,score:correct,date:new Date().toLocaleDateString()});
     save.scores.sort(function(a,b){return b.score-a.score});save.scores=save.scores.slice(0,10);
@@ -842,7 +848,6 @@ function endGame(){
   else{document.getElementById('resultTitle').textContent='NICE! '+correct+'/10 = '+earned+' COINS!';}
   showScreen('results');
   if(!practice){
-    // Try twice - if first fails (network), retry after 1.5s
     submitGlobalScore(save.name,correct);
     setTimeout(function(){submitGlobalScore(save.name,correct);},1500);
   }
@@ -993,7 +998,7 @@ function renderLeaderboard(){
     for(var k=0;k<filtered.length;k++){
       var parsed=parseLeaderTag(filtered[k].player_name||'Player');
       var key=parsed.name.toLowerCase();
-      var sc=Number(filtered[k].score)||0;
+      var sc=clampScore(Number(filtered[k].score)||0);
       var when=filtered[k].created_at||'';
       if(!bestByName[key]){
         bestByName[key]={name:parsed.name,score:sc,tag:parsed.tag,dog:parsed.dog,latest:when};
@@ -1035,18 +1040,27 @@ function submitGlobalScore(name,points){
   var cleanName=String(name||'Player').trim().slice(0,18)||'Player';
   if(save.isCreator){cleanName=CEO_NAME;}
   var storedName=cleanName;
+  var safeScore=clampScore(points);
   if(save.nameTag==='gold'){storedName='[GOLD][DOG:'+save.equipped+']'+cleanName}
   else if(save.nameTag==='silver'){storedName='[SILVER][DOG:'+save.equipped+']'+cleanName}
   else{storedName='[DOG:'+save.equipped+']'+cleanName}
-  fetch(LEADERBOARD_URL,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({player_name:storedName,score:Math.max(0,Math.min(10,Math.floor(points)))})}).then(function(res){ if(!res.ok){console.log('Leaderboard post failed',res.status)} }).catch(function(e){console.log('Leaderboard post error',e)});
+  return fetch(LEADERBOARD_URL,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({player_name:storedName,score:safeScore})}).then(function(res){
+    var el=document.getElementById('syncResult');
+    if(!res.ok && el){el.textContent='❌ Supabase said: '+res.status+' — check leaderboard table RLS / policies in Supabase';}
+    return res;
+  }).catch(function(e){var el=document.getElementById('syncResult'); if(el){el.textContent='❌ Network error sending score';} console.log(e);});
 }
 function forceSyncScore(){
   var el=document.getElementById('syncResult');
   if(!save.name || save.name==='Player'){if(el){el.textContent='❌ Make an Account first — your name is still Player!';}return}
-  var s=Math.max(1, save.lastDailyCorrect||0, save.best||0);
-  submitGlobalScore(save.name, s);
-  setTimeout(function(){submitGlobalScore(save.name, s);},1200);
-  if(el){el.textContent='✅ Sent '+s+'/10 for '+save.name+' — tap REFRESH in 3 seconds!';}
+  // FIXED: always clamp to 0-10, never 180
+  var s=clampScore(Math.max(1, save.lastDailyCorrect||0, save.best||0));
+  // also repair saved values so it never says 180 again
+  save.best=clampScore(save.best); save.lastDailyCorrect=clampScore(save.lastDailyCorrect); persist();
+  if(el){el.textContent='⏳ Sending '+s+'/10 for '+save.name+'...';}
+  submitGlobalScore(save.name, s).then(function(){
+    if(el && el.textContent.indexOf('Supabase said')===-1){el.textContent='✅ Sent '+s+'/10 for '+save.name+' — tap REFRESH in 3 seconds!';}
+  });
   setTimeout(renderLeaderboard, 3000);
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){var m={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};return m[c]})}
