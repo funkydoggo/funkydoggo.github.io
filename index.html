@@ -13,7 +13,6 @@ body{margin:0;min-height:100vh;background:radial-gradient(circle at 12% 15%,#172
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .shell{width:min(900px,calc(100% - 28px));margin:24px auto;padding:clamp(16px,4vw,32px);border:2px solid #26364c;background:rgba(13,18,29,.94);box-shadow:0 0 0 1px #101827,0 18px 70px #0008;position:relative;z-index:2}
-/* THEMES - whole site */
 body.theme-bubblegum{--bg:#1a001a;--panel:#2b0a2e;--ink:#ffe6f7;--muted:#ffb3e6;--cyan:#ff2fb6;--pink:#ff58c8;--lime:#ff7ad9;--yellow:#ffe66d;--line:#ff2fb6}
 body.theme-bubblegum .shell{background:rgba(35,0,35,.94);border-color:#ff2fb6}
 body.theme-bubblegum .btn.light{background:#ff2fb6;color:#fff;border-color:#fff}
@@ -32,7 +31,6 @@ body.theme-christmas .shell{background:rgba(7,19,10,.94);border-color:#c62828}
 body.theme-christmas .btn.primary{background:#ff3b3b;color:#fff;box-shadow:5px 5px 0 #2e9e4a}
 body.theme-christmas .btn.lime{background:#2e9e4a;color:#fff}
 body.theme-christmas .btn.light{background:#fff;color:#07130a}
-/* HOMEPAGE ONLY - cute font, tiny change */
 #home h1,#home .eyebrow,#home .home-stack .btn,#home .player-tag{font-family:'Fredoka',Arial,sans-serif;letter-spacing:.2px}
 #home h1{font-weight:700}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
@@ -92,8 +90,6 @@ label{font-weight:800;font-size:14px}
 .footer{text-align:center;color:#71819a;font-size:12px;margin:24px 0 0}
 .ceo-badge{display:inline-block;background:#ff58c8;color:#fff;font-size:11px;font-weight:900;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:middle}
 .ceo-row{border:2px solid #ff58c8 !important;background:#2a1224 !important}
-.tag-silver{color:#e8eef7 !important;text-shadow:0 0 8px #c0c8d8;font-weight:1000}
-.tag-gold{color:#ffe66d !important;text-shadow:0 0 10px #ffd700;font-weight:1000}
 .tag-badge-silver{display:inline-block;background:#d7dee8;color:#111827;font-size:11px;font-weight:900;padding:2px 7px;border-radius:99px;margin-left:6px}
 .tag-badge-gold{display:inline-block;background:#ffe66d;color:#171407;font-size:11px;font-weight:900;padding:2px 7px;border-radius:99px;margin-left:6px}
 .leader-dog{width:32px;height:32px;object-fit:contain;image-rendering:pixelated;background:#0b111d;border:1px solid #47617f;border-radius:8px;vertical-align:middle;margin-right:6px}
@@ -278,11 +274,17 @@ label{font-weight:800;font-size:14px}
     <div class="card"><h3>🎁 How it works</h3><p class="muted">Dec 1 = Day 1, Dec 2 = Day 2, and so on. Today is <b id="adventTodayLabel"></b> so you can open up to Day <b id="adventMaxLabel"></b>. Tomorrow, the next door unlocks. The reward is a mystery until you open it!</p></div>
   </section>
 
+  <!-- SUGGEST A QUESTION - GOOGLE FORM EMBEDDED -->
   <section id="submit" class="screen">
     <div class="section-head"><h2>Suggest a Question</h2><button class="back" onclick="goHome()">← HOME</button></div>
-    <p class="muted">Got a good trivia idea? Save it as a suggestion on this device.</p>
-    <div class="card"><label>Category</label><input id="suggestCategory" maxlength="35" placeholder="e.g. Films"><label>Question</label><input id="suggestTopic" maxlength="70" placeholder="e.g. What is the capital of France?"><label>Correct answer</label><input id="suggestFake" maxlength="70" placeholder="The correct answer"><button class="btn primary" onclick="submitQuestion()">SAVE SUGGESTION</button><p id="submitMessage" class="feedback"></p></div>
+    <p class="muted" style="text-align:center">Write your trivia question here — it goes straight to me! ✏️</p>
+    <div class="card" style="padding:8px">
+      <iframe src="https://docs.google.com/forms/d/e/1FAIpQLScQD_rCfir8WHDTOt8gSvhBLHnlGyn4GskAl-lXKRFlQPm8Ww/viewform?embedded=true" width="100%" height="750" style="border:0;background:#fff;border-radius:12px" frameborder="0" marginheight="0" marginwidth="0">Loading…</iframe>
+    </div>
+    <button class="btn light" style="width:100%" onclick="window.open('https://docs.google.com/forms/d/e/1FAIpQLScQD_rCfir8WHDTOt8gSvhBLHnlGyn4GskAl-lXKRFlQPm8Ww/viewform','_blank')">↗ OPEN FORM IN NEW TAB IF IT DOESN'T LOAD</button>
+    <p class="small" style="text-align:center;margin-top:8px">After you press Submit in the form, you can go back Home and keep playing!</p>
   </section>
+
   <section id="how" class="screen">
     <div class="section-head"><h2>How to Play</h2><button class="back" onclick="goHome()">← HOME</button></div>
     <div class="card"><h3>🐾 Trivia</h3><p class="muted">10 trivia questions. 20 seconds TOTAL. Read fast and tap the correct answer.</p><h3>⚡ 500 coins per correct</h3><p class="muted">Every correct answer in the Daily = 500 coins. Get 10/10 = 5,000 coins. Daily is 1 a day, resets at midnight.</p><h3>🏅 Name Tags</h3><p class="muted">Gold = Bought It All. Silver = Conqueror. They show in COLOUR on Daily + Weekly leaderboards for everyone in the world, with your dog next to your name.</p></div>
@@ -315,7 +317,6 @@ function imgFallback(el){
   if(src.slice(-4)==='.jpg'){el.onerror=function(){el.style.display='none'};return}
   el.style.display='none';
 }
-// THEME ENGINE - controls whole site + snow/baubles/bubbles
 function applyTheme(){
   var t=save.theme||'Christmas';
   document.body.classList.remove('theme-bubblegum','theme-ocean','theme-arcade','theme-christmas','theme-neon');
@@ -345,10 +346,6 @@ function makeBubbles(){
     var sz=8+Math.random()*26; s.style.width=sz+'px';s.style.height=sz+'px';s.style.left=(Math.random()*100)+'%';
     s.style.animationDuration=(5+Math.random()*6)+'s';s.style.animationDelay=(Math.random()*5)+'s';box.appendChild(s);
   }
-}
-function updateSnow(id){
-  // Only Christmas shows snow/baubles. Others: Ocean shows bubbles, others show none.
-  applyTheme();
 }
 function hasAchievement(id){return save.unlockedAchievements.indexOf(id)!==-1}
 function unlockAchievement(id,coins){
@@ -413,7 +410,6 @@ function tagBadgeHTML(t){
   if(t==='silver'){return '<span class="tag-badge-silver">🥈 SILVER</span>'}
   return '';
 }
-// NEW: TRIVIA BANK - question + 4 choices, 1 correct. No more fake.
 var bank=[
  {cat:'GEOGRAPHY',q:'What is the capital of France?',choices:['Paris','Berlin','Madrid','Rome'],correct:0},
  {cat:'GEOGRAPHY',q:'What is the capital of Japan?',choices:['Seoul','Beijing','Tokyo','Bangkok'],correct:2},
@@ -740,7 +736,6 @@ function saveDailyToArchive(questions,dateObj){
   for(var j=0;j<questions.length;j++){copy.push({cat:questions[j].cat,q:questions[j].q,choices:questions[j].choices.slice(),correct:questions[j].correct})}
   save.archivePuzzles.push({id:id,date:today,questions:copy});
 }
-// FIX ARCHIVE: auto-create yesterday as Puzzle #1 even if you didn't play yesterday
 function ensureArchive(){
   if(!Array.isArray(save.archivePuzzles)){save.archivePuzzles=[]}
   var yesterday=new Date(); yesterday.setDate(yesterday.getDate()-1);
@@ -748,7 +743,6 @@ function ensureArchive(){
   var hasY=false; for(var i=0;i<save.archivePuzzles.length;i++){if(save.archivePuzzles[i].date===yStr){hasY=true}}
   if(!hasY){
     var yQ=shuffleDaily(bank, getDailySeedFor(yesterday)).slice(0,TOTAL_Q);
-    // Insert at front as Puzzle #1, renumber
     var copy=[]; for(var j=0;j<yQ.length;j++){copy.push({cat:yQ[j].cat,q:yQ[j].q,choices:yQ[j].choices.slice(),correct:yQ[j].correct})}
     save.archivePuzzles.unshift({id:1,date:yStr,questions:copy});
     for(var k=0;k<save.archivePuzzles.length;k++){save.archivePuzzles[k].id=k+1}
@@ -971,7 +965,6 @@ function setLeaderboardTab(tab){
   document.getElementById('leaderboardLabel').textContent=tab==='daily'?'Top scores today — 1 per player':'Top scores this week — 1 per player (best score)';
   renderLeaderboard();
 }
-// FIX LEADERBOARD DATE: filter by LOCAL date, not UTC toISOString()
 function localDateOf(isoStr){
   var d=new Date(isoStr); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 }
@@ -981,7 +974,6 @@ function renderLeaderboard(){
   if(!tagSyncDone && save.name && save.name!=='Player' && (save.nameTag || save.equipped!=='Default Doggo')){
     tagSyncDone=true; pushTagAndDogToDB();
   }
-  // Fetch last 200, filter locally - fixes today missing + timezone shift
   fetch(LEADERBOARD_URL+'?select=player_name,score,created_at&order=created_at.desc&limit=200',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(function(res){
     if(!res.ok){throw new Error('Could not load scores ('+res.status+').')}
     return res.json();
@@ -1046,17 +1038,7 @@ function submitGlobalScore(name,points){
   fetch(LEADERBOARD_URL,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({player_name:storedName,score:Math.max(0,Math.min(10,Math.floor(points)))})}).catch(function(e){console.log(e)});
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){var m={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};return m[c]})}
-function claimDaily(){}
-function submitQuestion(){
-  var c=document.getElementById('suggestCategory').value.trim();
-  var t=document.getElementById('suggestTopic').value.trim();
-  var f=document.getElementById('suggestFake').value.trim();
-  var m=document.getElementById('submitMessage');
-  if(!c||!t||!f){m.textContent='Fill in all three boxes first.';return}
-  save.suggestions.push({category:c,topic:t,fake:f});persist();
-  m.textContent='Suggestion saved on this device. Thanks!';
-  document.getElementById('suggestCategory').value='';document.getElementById('suggestTopic').value='';document.getElementById('suggestFake').value='';
-}
+function submitQuestion(){ /* now handled by Google Form iframe */ }
 ensureArchive();
 updateCoins();
 applyTheme();
